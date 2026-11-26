@@ -12531,13 +12531,27 @@ window.fermaVoceBollarioElsa = fermaVoceBollarioElsa;
     };
 
     window.eseguiSpegnimentoSicuroCareAssist = async function() {
+        const btn = event && event.currentTarget ? event.currentTarget : null;
+        if (btn) {
+            btn.innerHTML = '<span>⏳</span> <span>Spegnimento in corso...</span>';
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.85';
+        }
         try {
             await fetch('/api/backup-inventario', { method: 'POST' });
         } catch(e){}
         try {
             await fetch('/api/shutdown', { method: 'POST' });
         } catch(e){}
-        window.location.href = '/launcher.html';
+
+        // Tenta la chiusura diretta della finestra
+        try { window.close(); } catch(e){}
+        
+        // Se la finestra non si chiude (restrizione browser), torna alla schermata di arrivederci protetta della Suite
+        setTimeout(() => {
+            try { window.close(); } catch(e){}
+            window.location.href = '/launcher.html';
+        }, 400);
     };
 
     // Intercetta Tasto ESC oppure ALT+F4 / CTRL+W per aprire la modale
