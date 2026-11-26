@@ -3676,7 +3676,7 @@ async function inviaPushMobileEmergenza(titolo, messaggio, priorita = 5, tag = '
                 const req = https.request(ntfyUrl, {
                     method: 'POST',
                     headers: {
-                        'Title': titolo,
+                        'Title': (titolo || '').replace(/[^\x20-\x7E]/g, ''),
                         'Priority': String(priorita), // 5 = Urgent/Max, suona anche in non disturbare
                         'Tags': tag,
                         'Click': 'https://careassist-suite-pmze.onrender.com/careassist/',

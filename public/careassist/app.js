@@ -2943,9 +2943,20 @@ function sincronizzaDbDalServer(callback) {
           })
           .then(function (data) { reconcileData(data); })
           .catch(function () {
-            _isSyncingInProgress = false;
-            aggiornaBadgeStatoSync(false);
-            if (callback) callback(false);
+            // Fallback terziario direttamente su file locale statico careassist_database.json (per esecuzione offline su USB / file://)
+            fetch('./careassist_database.json?_t=' + Date.now(), { cache: 'no-store' })
+              .then(function (localFileRes) {
+                if (!localFileRes.ok) throw new Error('HTTP ' + localFileRes.status);
+                return localFileRes.json();
+              })
+              .then(function (localFileData) {
+                reconcileData(localFileData);
+              })
+              .catch(function () {
+                _isSyncingInProgress = false;
+                aggiornaBadgeStatoSync(false);
+                if (callback) callback(false);
+              });
           });
       });
   } catch (e) {
@@ -4383,6 +4394,7 @@ function cestinoAggiornaBadge() {
 }
 
 function apriModalCestino() {
+  try { precaricaAudioCestinoImmediato(); } catch(e){}
   try {
     if (typeof chiudiMenuStrumenti === 'function') chiudiMenuStrumenti();
     if (typeof chiudiMenuOSSTop === 'function') chiudiMenuOSSTop();
@@ -18422,8 +18434,7 @@ function renderAll() {
   if (pAttivo && typeof renderMobileNativeView === 'function') renderMobileNativeView(pAttivo.terapie || [], pAttivo);
 }
 
-window._initialSyncDone = false;
-window.addEventListener('DOMContentLoaded', () => {
+function bootstrapCareAssist() {
   // SSO INTEGRATION: allinea utente e ruolo passati dal Launcher della Suite
   try {
     const _p = new URLSearchParams(window.location.search);
@@ -18521,7 +18532,6 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('pageshow', () => {
     sincronizzaDbDalServer();
   });
-
   // Monitoraggio continuo in tempo reale (Data/Orologio ogni secondo, Postura ogni secondo, Terapie globali)
   aggiornaDataGiornoTerapia();
   setInterval(() => {
@@ -18530,7 +18540,14 @@ window.addEventListener('DOMContentLoaded', () => {
     controllaTerapieGlobaliTuttiPazienti();
     verificaRintoccoOrarioTerapiaAttuale();
   }, 1000);
-});
+}
+
+window._initialSyncDone = false;
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootstrapCareAssist);
+} else {
+  bootstrapCareAssist();
+}
 
 function sbloccaAudioManualmente() {
   const ctx = getAudioContext();
@@ -37306,6 +37323,30 @@ window.stampaBollarioScortePDF = function () {
 // GUIDA VOCALE CESTINO CLINICO CON VOCE NATURALE HD
 // ==============================================================================
 var _isGuidaCestinoInRiproduzione = false;
+var _audioCestinoPrecaricato = null;
+var _testoCestinoFisso = "A cosa serve questa funzione. " +
+    "Il Cestino è la Camera di Sicurezza Clinica di CareAssist Pro. " +
+    "Quando un operatore o un familiare cancella per errore o sostituisce un farmaco, una visita specialistica oppure una nota di diario, " +
+    "l'elemento non viene perso, ma viene trattenuto qui per sessanta giorni. " +
+    "Da questa schermata puoi ripristinarlo con un solo tocco esattamente al suo posto originario. " +
+    "Cosa si rischia cliccando su Svuota Cestino? " +
+    "Si rischia la cancellazione definitiva e irreversibile della cronologia terapeutica e dei dati clinici archiviati. " +
+    "Questa azione non può essere annullata. " +
+    "Se hai dubbi su una terapia passata o su una prescrizione, lascia gli elementi nel cestino: " +
+    "verranno ripuliti in automatico dopo sessanta giorni senza alcun rischio per le terapie attive.";
+
+function precaricaAudioCestinoImmediato() {
+  try {
+    if (_audioCestinoPrecaricato) return;
+    var encoded = encodeURIComponent(_testoCestinoFisso);
+    var isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
+    var url = (isLocal ? '/api/tts-umano' : 'https://careassist-suite-pmze.onrender.com/api/tts-umano') + '?voice=elsa&text=' + encoded;
+    _audioCestinoPrecaricato = new Audio(url);
+    _audioCestinoPrecaricato.preload = 'auto';
+    _audioCestinoPrecaricato.load();
+  } catch(e) {}
+}
+
 function ascoltaGuidaCestinoVocale() {
   const btn = document.getElementById('btn-ascolta-guida-cestino');
   const ico = document.getElementById('ico-audio-cestino');
@@ -37343,7 +37384,25 @@ function ascoltaGuidaCestinoVocale() {
     if (btn) btn.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
   };
 
-  if (typeof riproduciVoceNaturaleHD === 'function') {
+  // RIPRODUZIONE ISTANTANEA (ZERO ATTESA): Usa audio precaricato
+  if (_audioCestinoPrecaricato) {
+    if (typeof fermaVoceHDGlobale === 'function') fermaVoceHDGlobale();
+    window._audioElementCareAssistAttivo = _audioCestinoPrecaricato;
+    _audioCestinoPrecaricato.currentTime = 0;
+    _audioCestinoPrecaricato.onended = function() {
+      resetStato();
+      window._audioElementCareAssistAttivo = null;
+    };
+    _audioCestinoPrecaricato.onerror = function() {
+      if (typeof parlaFallbackBrowserCareAssist === 'function') parlaFallbackBrowserCareAssist(testo);
+    };
+    var p = _audioCestinoPrecaricato.play();
+    if (p !== undefined) {
+      p.catch(function() {
+        if (typeof parlaFallbackBrowserCareAssist === 'function') parlaFallbackBrowserCareAssist(testo);
+      });
+    }
+  } else if (typeof riproduciVoceNaturaleHD === 'function') {
     riproduciVoceNaturaleHD(testo, resetStato);
   } else if (typeof parlaFallbackBrowserCareAssist === 'function') {
     parlaFallbackBrowserCareAssist(testo);
