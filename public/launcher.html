@@ -1073,6 +1073,27 @@ body::-webkit-scrollbar,
 }
 </style>
 
+
+<style id="gate-responsive-mobile-accessible">
+@media (max-width: 600px) {
+    #gateBloccoIngresso {
+        padding: 0.6rem !important;
+        align-items: flex-start !important;
+        padding-top: 1rem !important;
+    }
+    #gateBloccoIngresso > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 1.2rem 1rem !important;
+        border-radius: 20px !important;
+    }
+    .btn-gate-esci-mobile {
+        min-height: 54px !important;
+        font-size: 15px !important;
+        padding: 14px 16px !important;
+    }
+}
+</style>
 </head>
 <body>
 <script>
@@ -1261,7 +1282,7 @@ body::-webkit-scrollbar,
 
                 <!-- Footer Assistenza -->
                 <div style="margin-top:1.4rem; width:100%;">
-                      <button type="button" onclick="mostraMascheraArrivederci()" title="Termina o blocca la sessione e proteggi i dati" style="width:100%; min-height:50px; background:linear-gradient(135deg, rgba(185,28,28,0.4) 0%, rgba(127,29,29,0.7) 100%); border:2px solid #ef4444; color:#ffffff; font-size:14.5px; font-weight:800; padding:12px 20px; border-radius:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 6px 20px rgba(239,68,68,0.35); transition:all 0.2s; letter-spacing:0.3px;" onmouseover="this.style.background='linear-gradient(135deg, rgba(220,38,38,0.65) 0%, rgba(153,27,27,0.85) 100%)'; this.style.transform='scale(1.02)'; this.style.borderColor='#fca5a5';" onmouseout="this.style.background='linear-gradient(135deg, rgba(185,28,28,0.4) 0%, rgba(127,29,29,0.7) 100%)'; this.style.transform='scale(1)'; this.style.borderColor='#ef4444';">
+                      <button type="button" onclick="mostraMascheraArrivederci()" class="btn-gate-esci-mobile" title="Termina o blocca la sessione e proteggi i dati" style="width:100%; min-height:50px; background:linear-gradient(135deg, rgba(185,28,28,0.4) 0%, rgba(127,29,29,0.7) 100%); border:2px solid #ef4444; color:#ffffff; font-size:14.5px; font-weight:800; padding:12px 20px; border-radius:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 6px 20px rgba(239,68,68,0.35); transition:all 0.2s; letter-spacing:0.3px;" onmouseover="this.style.background='linear-gradient(135deg, rgba(220,38,38,0.65) 0%, rgba(153,27,27,0.85) 100%)'; this.style.transform='scale(1.02)'; this.style.borderColor='#fca5a5';" onmouseout="this.style.background='linear-gradient(135deg, rgba(185,28,28,0.4) 0%, rgba(127,29,29,0.7) 100%)'; this.style.transform='scale(1)'; this.style.borderColor='#ef4444';">
                           <span style="font-size:22px;">🛑</span> 
                           <span>ESCI / CHIUDI POSTAZIONE (SPEGNI)</span>
                       </button>

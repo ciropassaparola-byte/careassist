@@ -688,6 +688,12 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
           onmouseover="this.style.transform='translateY(-1px) scale(1.03)';" onmouseout="this.style.transform='none';">
           <span>🏠</span> <span>Home Suite</span>
         </button>
+        <button class="btn btn-header-utility btn-menu-esci-careassist" onclick="apriModaleConfermaUscitaCareAssist()"
+          title="Esci in sicurezza e metti in protezione la postazione"
+          style="background:linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important; color:#ffffff !important; font-weight:900 !important; font-size:12.5px !important; padding:6px 14px !important; border-radius:10px !important; border:1.5px solid #fca5a5 !important; box-shadow:0 3px 10px rgba(239,68,68,0.45) !important; display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.15s ease;"
+          onmouseover="this.style.transform='translateY(-1px) scale(1.04)';" onmouseout="this.style.transform='none';">
+          <span style="font-size:14px;">🔒</span> <span>Esci / Spegni</span>
+        </button>
         <button class="btn btn-header-utility btn-notifiche" id="header-btn-notifiche"
           onclick="abilitaNotificheEAudioSmartphone()"
           title="Attiva o testa notifiche push, allarmi sonori e vibrazione per farmaci e visite">
@@ -9941,10 +9947,9 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <script src="qrcode_data_uri.js"></script>
-  <script src="/auth_token.js"></script>
-  <script src="./auth_token.js"></script>
-  <script src="app.js?v=1795445783025"></script>
-  <script src="turnario_admin.js?v=369"></script>
+  <script src="auth_token.js"></script>
+  <script src="app.js?v=1795547181265"></script>
+  <script src="turnario_admin.js?v=1795547181265"></script>
   <script>
     if ('serviceWorker' in navigator) {
       var _reloadingSw = false;
@@ -9954,7 +9959,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
         window.location.reload();
       });
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=1795436074249', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('./sw.js?v=1795547181265', { updateViaCache: 'none' }).then(function (reg) {
           console.log('CareAssist Pro Offline Service Worker registrato:', reg.scope);
           try { reg.update(); } catch (e) { }
         }).catch(function (err) {
@@ -9965,8 +9970,8 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
   </script>
 
   <!-- Universal Suite Mobile Bottom Navigation & Security Gate -->
-  <script src="/suite_security_gate.js"></script>
-  <script src="/suite_nav.js"></script>
+  <script src="suite_security_gate.js"></script>
+  <script src="suite_nav.js"></script>
   <!-- STILE SPECIFICO PER STAMPA DOSSIER CLINICO A4 -->
   <style>
     @media print {
@@ -12481,6 +12486,78 @@ window.fermaVoceBollarioElsa = fermaVoceBollarioElsa;
     </div>
   </div>
   
+
+<!-- MODALE UFFICIALE DI SICUREZZA & SPEGNIMENTO CAREASSIST PRO C. MILELLA -->
+<div id="modalConfermaUscitaCareAssist" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(3,6,15,0.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); z-index:9999999999; align-items:center; justify-content:center; padding:1.2rem; box-sizing:border-box;">
+    <div style="background:radial-gradient(circle at 50% 20%, #1e293b 0%, #0b1120 75%, #020617 100%); border:2px solid #d4af37; border-radius:28px; max-width:480px; width:100%; padding:2.2rem; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.95), 0 0 50px rgba(212,175,55,0.3); position:relative; overflow:hidden;" onclick="event.stopPropagation();">
+        <div style="position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg, transparent, #d4af37, #fef08a, #d4af37, transparent);"></div>
+        
+        <div style="width:76px; height:76px; margin:0 auto 1.1rem auto; border-radius:50%; background:linear-gradient(145deg, #1e293b, #0f172a); border:2px solid #d4af37; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 25px rgba(212,175,55,0.35);">
+            <img src="/suite_mc_official_logo.png" onerror="this.src='/icon-512.png'" alt="MC" style="width:100%; height:100%; object-fit:contain; border-radius:50%;">
+        </div>
+
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:2.5px; color:#d4af37; font-weight:800; margin-bottom:4px;">SICUREZZA & CHIUSURA POSTAZIONE</div>
+        <h2 style="font-size:1.6rem; font-weight:900; color:#ffffff; margin:0 0 10px 0; letter-spacing:0.5px;">Confermi lo Spegnimento?</h2>
+
+        <p style="color:#cbd5e1; font-size:13.5px; line-height:1.55; margin:0 0 1.8rem 0;">
+            Il sistema eseguirà il <strong>backup automatico e la sincronizzazione di tutti i dati</strong>, arresterà i server in background e chiuderà l'applicazione in sicurezza.
+        </p>
+
+        <div style="display:flex; gap:12px; justify-content:center;">
+            <button type="button" onclick="chiudiModaleConfermaUscitaCareAssist()" style="flex:1; background:rgba(255,255,255,0.08); color:#e2e8f0; border:1.5px solid rgba(255,255,255,0.2); padding:13px 18px; border-radius:14px; font-size:13.5px; font-weight:700; cursor:pointer; transition:all 0.2s;">
+                Annulla
+            </button>
+            <button type="button" onclick="eseguiSpegnimentoSicuroCareAssist()" style="flex:1.2; background:linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color:#ffffff; border:none; padding:13px 18px; border-radius:14px; font-size:13.5px; font-weight:800; cursor:pointer; box-shadow:0 6px 20px rgba(239,68,68,0.45); display:flex; align-items:center; justify-content:center; gap:8px;">
+                <span>🛑</span> <span>Sì, Spegni Ora</span>
+            </button>
+        </div>
+        
+        <div style="margin-top:1.4rem; font-size:11px; color:#64748b;">
+            Protezione Dati & Crittografia C. Milella Management
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    window.apriModaleConfermaUscitaCareAssist = function() {
+        const m = document.getElementById('modalConfermaUscitaCareAssist');
+        if (m) m.style.display = 'flex';
+    };
+
+    window.chiudiModaleConfermaUscitaCareAssist = function() {
+        const m = document.getElementById('modalConfermaUscitaCareAssist');
+        if (m) m.style.display = 'none';
+    };
+
+    window.eseguiSpegnimentoSicuroCareAssist = async function() {
+        try {
+            await fetch('/api/backup-inventario', { method: 'POST' });
+        } catch(e){}
+        try {
+            await fetch('/api/shutdown', { method: 'POST' });
+        } catch(e){}
+        window.location.href = '/launcher.html';
+    };
+
+    // Intercetta Tasto ESC oppure ALT+F4 / CTRL+W per aprire la modale
+    window.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' || (e.altKey && e.key === 'F4') || (e.ctrlKey && (e.key === 'w' || e.key === 'W' || e.key === 'q' || e.key === 'Q'))) {
+            e.preventDefault();
+            e.stopPropagation();
+            const m = document.getElementById('modalConfermaUscitaCareAssist');
+            if (m) {
+                if (m.style.display === 'flex' && e.key === 'Escape') {
+                    m.style.display = 'none';
+                } else {
+                    m.style.display = 'flex';
+                }
+            }
+            return false;
+        }
+    }, true);
+})();
+</script>
 </body>
 
 </html>
