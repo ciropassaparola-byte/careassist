@@ -3281,7 +3281,7 @@ app.get(['/api/tts-umano', '/careassist/api/tts-umano'], async (req, res) => {
         const rawText = String(req.query.text || '').slice(0, 1800);
         const voiceParam = String(req.query.voice || 'elsa').toLowerCase();
         const voiceName = voiceParam === 'diego' ? 'it-IT-DiegoNeural'
-            : (voiceParam === 'giuseppe' ? 'it-IT-GiuseppeNeural' : (voiceParam === 'isabella' ? 'it-IT-IsabellaNeural' : 'it-IT-ElsaNeural'));
+            : (voiceParam === 'giuseppe' ? 'it-IT-GiuseppeNeural' : (voiceParam === 'enea' || voiceParam === 'ciro' ? 'it-IT-EneaNeural' : (voiceParam === 'isabella' ? 'it-IT-IsabellaNeural' : 'it-IT-ElsaNeural'));
         if (!rawText.trim()) {
             return res.status(400).json({ error: 'Testo mancante' });
         }
@@ -3361,7 +3361,7 @@ app.get(['/api/tts-umano', '/careassist/api/tts-umano'], async (req, res) => {
                 if (/^Isabella\s*:/i.test(seg)) {
                     currentVoice = 'it-IT-IsabellaNeural';
                 } else if (/^Ciro\s*:/i.test(seg)) {
-                    currentVoice = 'it-IT-GiuseppeNeural';
+                    currentVoice = 'it-IT-EneaNeural';
                 } else if (seg) {
                     battute.push({ voce: currentVoice, testo: seg.replace(/^—\s*/, '').trim() });
                 }
@@ -3460,7 +3460,8 @@ app.post(['/api/genera-dialogo-audio', '/careassist/api/genera-dialogo-audio'], 
             'elsa':     { voice: 'it-IT-ElsaNeural', label: 'Elsa' },
             'elena':    { voice: 'it-IT-IsabellaNeural', options: { pitch: '+18Hz', rate: '+5%' }, label: 'Elena' },
             'anna':     { voice: 'it-IT-ElsaNeural', options: { pitch: '-15Hz', rate: '-4%' }, label: 'Anna' },
-            'ciro':     { voice: 'it-IT-GiuseppeNeural', label: 'Ciro' },
+            'ciro':     { voice: 'it-IT-EneaNeural', label: 'Ciro (Enea)' },
+            'enea':     { voice: 'it-IT-EneaNeural', label: 'Enea' },
             'giuseppe': { voice: 'it-IT-GiuseppeNeural', label: 'Giuseppe' },
             'diego':    { voice: 'it-IT-DiegoNeural', label: 'Diego' },
             'marco':    { voice: 'it-IT-GiuseppeNeural', options: { pitch: '-20Hz', rate: '-5%' }, label: 'Marco' },
@@ -3476,7 +3477,7 @@ app.post(['/api/genera-dialogo-audio', '/careassist/api/genera-dialogo-audio'], 
         ];
 
         const maleVoicePool = [
-            { voice: 'it-IT-GiuseppeNeural', label: 'Voce Maschile 1' },
+            { voice: 'it-IT-EneaNeural', label: 'Voce Maschile 1 (Enea/Ciro)' },
             { voice: 'it-IT-DiegoNeural', label: 'Voce Maschile 2' },
             { voice: 'it-IT-GiuseppeNeural', options: { pitch: '-20Hz', rate: '-5%' }, label: 'Voce Maschile 3' },
             { voice: 'it-IT-DiegoNeural', options: { pitch: '+20Hz', rate: '+6%' }, label: 'Voce Maschile 4' }

@@ -1090,6 +1090,21 @@ body::-webkit-scrollbar,
     }
 }
 </style>
+<style>
+        /* FORCE MOBILE VISIBILITY FOR ADMIN BUTTONS */
+        @media (max-width: 680px) {
+            .top-command-grid-actions {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .top-command-grid-actions .top-action-chip {
+                flex: 1 1 calc(50% - 6px) !important;
+                min-width: 140px !important;
+                max-width: 100% !important;
+            }
+        }
+        </style>
 </head>
 <body>
 <script>
@@ -4207,6 +4222,9 @@ body::-webkit-scrollbar,
             badgeText.parentElement.style.borderColor = '#d4af37';
             btnSwitch.style.display = 'none';
             btnManage.style.display = 'inline-flex';
+                if (btnProjects) btnProjects.style.display = 'inline-flex';
+                const btnPres = document.getElementById('btnOpenPresentation');
+                if (btnPres) btnPres.style.display = 'inline-flex';
             if (btnProjects) btnProjects.style.display = 'inline-flex';
             const btnPres = document.getElementById('btnOpenPresentation');
             if (btnPres) btnPres.style.display = 'inline-flex';
@@ -8459,6 +8477,9 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
     </div>
 </div>
 
+
+    <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
+    <script src="/suite_shield.js"></script>
 </body>
 </html>
 

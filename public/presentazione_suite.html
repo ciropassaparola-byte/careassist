@@ -659,7 +659,7 @@
             <button type="button" onclick="document.getElementById('sec-aplus').scrollIntoView({behavior:'smooth'})">💡 Tutte le 8 Schede A+</button>
         </div>
         <button type="button" onclick="apriRegiaVociModal()" class="subbar-voice-pill" style="background:rgba(253,224,71,0.12); border:1px solid rgba(253,224,71,0.5); color:#fde047; padding:6px 14px; border-radius:20px; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.2s ease;" onmouseover="this.style.background='rgba(253,224,71,0.25)'" onmouseout="this.style.background='rgba(253,224,71,0.12)'" title="Clicca per aprire la Regia Voci e personalizzare audio o testi">
-            <span id="subbarVoiceIcon">🔊</span> <span id="subbarVoiceLabel">Voci Studio HD Neurali (Isabella &amp; Ciro)</span> <span style="background:#fde047; color:#0f172a; padding:2px 7px; border-radius:10px; font-size:10.5px;">🎛️ Gestisci</span>
+            <span id="subbarVoiceIcon">🔊</span> <span id="subbarVoiceLabel">Voci Studio HD Neurali (Isabella &amp; Ciro - Voce Enea)</span> <span style="background:#fde047; color:#0f172a; padding:2px 7px; border-radius:10px; font-size:10.5px;">🎛️ Gestisci</span>
         </button>
     </nav>
 
@@ -776,7 +776,7 @@
                             <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:700;">
                                 <span>Modalità Voce:</span>
                                 <select id="selectVoiceMode" onchange="cambiaVoiceMode(this.value)" style="background:#1e293b; color:#ffd814; border:1px solid #d4af37; padding:4px 8px; border-radius:6px; font-size:12px; font-weight:800;">
-                                    <option value="neural" selected>🎙️ Voci Reali Studio Umane HD (Isabella &amp; Ciro - Consigliato)</option>
+                                    <option value="neural" selected>🎙️ Voci Reali Studio Umane HD (Isabella &amp; Ciro - Voce Enea)</option>
                                     
                                     <option value="silent">🔇 Modalità Silenziosa (Solo Sottotitoli)</option>
                                 </select>
@@ -1120,7 +1120,7 @@
                         <div>
                             <label style="display:block; font-weight:700; color:#cbd5e1; margin-bottom:6px;">Sorgente Vocale:</label>
                             <select id="modalSelectVoiceMode" onchange="cambiaVoiceMode(this.value); document.getElementById('selectVoiceMode').value=this.value;" style="width:100%; background:#1e293b; color:#ffd814; border:1px solid #a855f7; padding:8px 10px; border-radius:8px; font-weight:800;">
-                                <option value="neural">🎙️ Voci Studio HD Neurali (Isabella &amp; Ciro)</option>
+                                <option value="neural">🎙️ Voci Studio HD Neurali (Isabella &amp; Ciro - Voce Enea)</option>
                                 
                                 <option value="silent">🔇 Solo Sottotitoli (Muto)</option>
                             </select>
@@ -1986,6 +1986,44 @@
             if (el) el.classList.add('active');
         }
 
+        
+        function vaiAHomeSuite() {
+            try { fermaAudioSuite(); } catch(e) {}
+            try {
+                // Imposta la navigazione interna fidata per non far scattare il blocco PIN
+                window.name = 'milella_internal_nav';
+                sessionStorage.setItem('milella_session_unlocked', 'true');
+                sessionStorage.setItem('salute_session_unlocked', 'true');
+                sessionStorage.removeItem('milella_app_locked');
+                localStorage.removeItem('milella_app_locked');
+            } catch(e) {}
+            if (window.location.protocol === 'file:') {
+                window.location.href = '../launcher.html';
+            } else {
+                window.location.href = '/launcher.html';
+            }
+        }
+
+        function selezionaSituazioneDirect(idx) {
+            attivaModalitaFilm(idx, false);
+            for (let i = 0; i < 5; i++) {
+                const b = document.getElementById('btnSitQuick_' + i);
+                if (b) {
+                    if (i === idx) {
+                        b.style.background = '#0284c7';
+                        b.style.color = '#ffffff';
+                        b.style.borderColor = '#38bdf8';
+                        b.style.boxShadow = '0 0 10px rgba(56,189,248,0.5)';
+                    } else {
+                        b.style.background = '#fff';
+                        b.style.color = '#334155';
+                        b.style.borderColor = '#cbd5e1';
+                        b.style.boxShadow = 'none';
+                    }
+                }
+            }
+        }
+    
         function attivaModalitaFilm(sceneIdx = 0, autoPlay = false) {
             viewMode = 'film';
             currentSceneIdx = sceneIdx;
@@ -3018,5 +3056,161 @@
             }
         });
     </script>
+
+    <!-- BARRA FLUTTUANTE RAPIDA PER CAMBIO SCENA E HOME -->
+    <div style="position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:99999; background:rgba(15,23,42,0.95); backdrop-filter:blur(10px); border:2px solid #38bdf8; border-radius:40px; padding:8px 20px; display:flex; align-items:center; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,0.7);">
+        <button type="button" onclick="vaiAHomeSuite()" style="background:linear-gradient(135deg, #0284c7, #2563eb); color:#fff; border:none; padding:8px 18px; border-radius:20px; font-weight:900; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 3px 10px rgba(2,132,199,0.5);">
+            🏠 HOME
+        </button>
+        <span style="color:rgba(255,255,255,0.3); font-weight:700;">|</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:12px; color:#cbd5e1; font-weight:800;">Scene:</span>
+            <button type="button" onclick="selezionaSituazioneDirect(0)" style="background:#1e293b; color:#ffd814; border:1px solid rgba(255,255,255,0.2); width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:900; cursor:pointer;" title="1. Portale">1</button>
+            <button type="button" onclick="selezionaSituazioneDirect(1)" style="background:#1e293b; color:#ffd814; border:1px solid rgba(255,255,255,0.2); width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:900; cursor:pointer;" title="2. CareAssist">2</button>
+            <button type="button" onclick="selezionaSituazioneDirect(2)" style="background:#1e293b; color:#ffd814; border:1px solid rgba(255,255,255,0.2); width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:900; cursor:pointer;" title="3. Auto & Merci">3</button>
+            <button type="button" onclick="selezionaSituazioneDirect(3)" style="background:#1e293b; color:#ffd814; border:1px solid rgba(255,255,255,0.2); width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:900; cursor:pointer;" title="4. Cucina & Salute">4</button>
+            <button type="button" onclick="selezionaSituazioneDirect(4)" style="background:#1e293b; color:#ffd814; border:1px solid rgba(255,255,255,0.2); width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:900; cursor:pointer;" title="5. Backup & AI">5</button>
+        </div>
+        <span style="color:rgba(255,255,255,0.3); font-weight:700;">|</span>
+        <button type="button" onclick="scenaPrecedente()" style="background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">⏮️ Prec</button>
+        <button type="button" onclick="scenaSuccessiva()" style="background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">Succ ⏭️</button>
+    </div>
+    
+
+    <!-- KIOSK ENTERPRISE SHIELD & SUITE UNIFORM PROTECTION (ALT+F4, F5, CTRL+R, SHIFT+CTRL+R, ESC) -->
+    <style>
+        @keyframes fadeInGate {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+    <script>
+        (function () {
+            window.__suiteShuttingDown = false;
+
+            // 1. Modale Elegante di Chiusura / Uscita Suite C. Milella (Identica al Launcher)
+            window.apriModaleConfermaUscitaSuite = function () {
+                let m = document.getElementById('modaleUscitaLuxurySuite');
+                if (!m) {
+                    m = document.createElement('div');
+                    m.id = 'modaleUscitaLuxurySuite';
+                    m.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(3,6,15,0.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); z-index:9999999999; display:flex; align-items:center; justify-content:center; padding:1.2rem; box-sizing:border-box; animation:fadeInGate 0.25s ease-out;';
+                    m.innerHTML = `
+                    <div style="background:radial-gradient(circle at 50% 20%, #1e293b 0%, #0b1120 75%, #020617 100%); border:2px solid #d4af37; border-radius:28px; max-width:480px; width:100%; padding:2.2rem 2.2rem; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.95), 0 0 50px rgba(212,175,55,0.3); position:relative; overflow:hidden;" onclick="event.stopPropagation();">
+                        <!-- Profilo Luce Oro Superiore -->
+                        <div style="position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg, transparent, #d4af37, #fef08a, #d4af37, transparent);"></div>
+
+                        <!-- Marchio Rotondo C. Milella -->
+                        <div style="width:76px; height:76px; margin:0 auto 1.1rem auto; border-radius:50%; background:linear-gradient(145deg, #1e293b, #0f172a); border:2px solid #d4af37; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 25px rgba(212,175,55,0.35);">
+                            <img src="/suite_mc_official_logo.png" onerror="this.src='/icon-512.png'" alt="Suite C. Milella" style="width:100%; height:100%; object-fit:contain; border-radius:50%;">
+                        </div>
+
+                        <div style="font-size:11px; text-transform:uppercase; letter-spacing:3px; color:#d4af37; font-weight:800; margin-bottom:5px;">SISTEMA INFORMATIVO C. MILELLA</div>
+                        <h2 style="font-size:1.6rem; font-weight:900; color:#ffffff; margin:0 0 10px 0; letter-spacing:0.5px;">Vuoi davvero uscire?</h2>
+
+                        <p style="color:#cbd5e1; font-size:14px; line-height:1.55; margin:0 0 1.8rem 0;">
+                            Tutti i dati e le cartelle sono <strong style="color:#4ade80;">salvati e protetti</strong> al sicuro.<br>
+                            Scegli come desideri procedere per la corretta chiusura:
+                        </p>
+
+                        <div style="display:flex; flex-direction:column; gap:12px;">
+                            <!-- Rimani nella Suite (Continua) -->
+                            <button type="button" onclick="document.getElementById('modaleUscitaLuxurySuite').style.display='none';" style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; font-weight:900; font-size:15px; padding:15px 20px; border:none; border-radius:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 6px 20px rgba(16,185,129,0.4); transition:all 0.15s;">
+                                <span style="font-size:19px;">✨</span> <span>Rimani nella Presentazione (Continua)</span>
+                            </button>
+
+                            <!-- Torna al Cruscotto Home / Launcher -->
+                            <button type="button" onclick="document.getElementById('modaleUscitaLuxurySuite').style.display='none'; vaiAHomeSuite();" style="width:100%; background:linear-gradient(135deg, #0284c7 0%, #1e40af 100%); color:#ffffff; font-weight:900; font-size:14px; padding:13px 18px; border:none; border-radius:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 4px 15px rgba(2,132,199,0.35); transition:all 0.15s;">
+                                <span style="font-size:18px;">🏠</span> <span>Torna al Cruscotto Home (Launcher)</span>
+                            </button>
+
+                            <!-- Spegni Postazione / Chiudi Definitivamente -->
+                            <button type="button" onclick="window.__suiteShuttingDown=true; try{ window.close(); }catch(e){} setTimeout(()=>{ window.location.href='about:blank'; }, 300);" style="width:100%; background:rgba(239,68,68,0.14); border:1.5px solid rgba(239,68,68,0.4); color:#fca5a5; font-weight:800; font-size:13px; padding:11px 16px; border-radius:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.15s;" onmouseover="this.style.background='rgba(239,68,68,0.25)'" onmouseout="this.style.background='rgba(239,68,68,0.14)'">
+                                <span>🛑</span> <span>Chiudi / Spegni Postazione Definitivamente</span>
+                            </button>
+                        </div>
+
+                        <div style="margin-top:1.4rem; font-size:11px; color:#64748b;">
+                            Protezione Dati & Crittografia C. Milella Management
+                        </div>
+                    </div>
+                    `;
+                    document.body.appendChild(m);
+                } else {
+                    m.style.display = 'flex';
+                }
+            };
+
+            // 2. Modale Elegante di Ricarica della Suite (Identica al Launcher su F5 / Ctrl+R / Ctrl+Shift+R)
+            window.mostraModaleRicaricaAffascinante = function () {
+                let m = document.getElementById('modaleRicaricaSuite');
+                if (!m) {
+                    m = document.createElement('div');
+                    m.id = 'modaleRicaricaSuite';
+                    m.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(2,6,23,0.85); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); z-index:9999999999; display:flex; align-items:center; justify-content:center; animation:fadeInGate 0.25s ease-out;';
+                    m.innerHTML = `
+                    <div style="background:linear-gradient(145deg, #0f172a 0%, #030712 100%); border:1.5px solid rgba(212,175,55,0.4); border-radius:26px; padding:2rem 2.2rem; max-width:440px; width:90%; text-align:center; box-shadow:0 25px 70px rgba(0,0,0,0.9), 0 0 35px rgba(212,175,55,0.2); position:relative; overflow:hidden;" onclick="event.stopPropagation();">
+                        <div style="position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg, transparent, #d4af37, #f3e5ab, #d4af37, transparent);"></div>
+                        <div style="width:68px; height:68px; margin:0 auto 1.2rem auto; border-radius:20px; background:linear-gradient(145deg, #1e293b, #0f172a); border:1.5px solid rgba(212,175,55,0.35); display:flex; align-items:center; justify-content:center; font-size:32px; box-shadow:0 8px 24px rgba(212,175,55,0.2);">
+                            🔄
+                        </div>
+                        <div style="font-size:11px; text-transform:uppercase; letter-spacing:2.5px; color:#d4af37; font-weight:800; margin-bottom:6px;">SISTEMA INFORMATIVO C. MILELLA</div>
+                        <h3 style="font-size:1.45rem; font-weight:900; color:#fff; margin:0 0 8px 0; letter-spacing:0.5px;">Ricaricare la Presentazione?</h3>
+                        <p style="font-size:13px; color:#94a3b8; line-height:1.5; margin:0 0 1.6rem 0;">I dati e le impostazioni vocali verranno mantenuti e l'interfaccia si sincronizzerà con l'ultima versione disponibile.</p>
+                        <div style="display:flex; gap:12px; justify-content:center;">
+                            <button type="button" onclick="document.getElementById('modaleRicaricaSuite').style.display='none'" style="flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); color:#cbd5e1; padding:12px; border-radius:14px; font-weight:700; font-size:13px; cursor:pointer; transition:all 0.2s;">Annulla</button>
+                            <button type="button" onclick="window.location.reload();" style="flex:1; background:linear-gradient(135deg, #d4af37 0%, #aa7c11 100%); border:none; color:#0b0f19; padding:12px; border-radius:14px; font-weight:900; font-size:13.5px; cursor:pointer; box-shadow:0 4px 18px rgba(212,175,55,0.35);">✨ Ricarica Ora</button>
+                        </div>
+                    </div>
+                    `;
+                    document.body.appendChild(m);
+                } else {
+                    m.style.display = 'flex';
+                }
+            };
+
+            // 3. Ascoltatore globale degli eventi da tastiera (F5, Ctrl+R, Shift+Ctrl+R, Alt+F4, Ctrl+W, Ctrl+Q, Escape)
+            window.addEventListener('keydown', function (e) {
+                // Ricarica: F5, Ctrl+R, Shift+Ctrl+R
+                if (e.key === 'F5' || (e.ctrlKey && (e.key === 'r' || e.key === 'R'))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.mostraModaleRicaricaAffascinante();
+                    return false;
+                }
+
+                // Chiusura/Uscita: Alt+F4, Ctrl+W, Ctrl+Q, Escape
+                if (e.key === 'Escape' || (e.altKey && e.key === 'F4') || (e.ctrlKey && (e.key === 'w' || e.key === 'W' || e.key === 'q' || e.key === 'Q'))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const mExit = document.getElementById('modaleUscitaLuxurySuite');
+                    if (mExit && mExit.style.display === 'flex' && e.key === 'Escape') {
+                        mExit.style.display = 'none';
+                    } else {
+                        window.apriModaleConfermaUscitaSuite();
+                    }
+                    return false;
+                }
+
+                // Blocco F11 accidentale
+                if (e.key === 'F11') {
+                    e.preventDefault();
+                    return false;
+                }
+            }, true);
+
+            // 4. Salvataggio protetto in prima chiusura
+            window.addEventListener('beforeunload', function (e) {
+                if (window.__suiteShuttingDown) return;
+                try {
+                    if (typeof fermaAudioSuite === 'function') fermaAudioSuite();
+                } catch (err) {}
+            });
+        })();
+    </script>
+
+
+    <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
+    <script src="/suite_shield.js"></script>
 </body>
 </html>

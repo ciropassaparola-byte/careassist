@@ -110,7 +110,10 @@
                 var htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
                 htmlContent = htmlContent.replace(/<hta:application[^>]*>/gi, "");
                 var autoPrintScript = '<script>window.onload=function(){window.print();};<\/script>';
-                htmlContent = htmlContent.replace("</body>", autoPrintScript + "</body>");
+                htmlContent = htmlContent.replace("
+    <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
+    <script src="/suite_shield.js"></script>
+</body>", autoPrintScript + "</body>");
                 var stream = new ActiveXObject("ADODB.Stream");
                 stream.Type = 2;
                 stream.Charset = "utf-8";
