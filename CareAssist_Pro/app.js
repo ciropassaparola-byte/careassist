@@ -4083,6 +4083,11 @@ function renderPazientiSelector() {
               <span style="font-size:15px;">📋</span> <span>Visite (${(activeP.visite || []).length})</span>
             </button>
 
+            <!-- TASTO GUIDA URINE PER FAMILIARI & AMICI -->
+            <button class="btn" onclick="apriGuidaColoreUrineModal()" style="background:linear-gradient(135deg, #fef3c7 0%, #fde047 100%); color:#78350f; font-weight:900; font-size:13px; padding:8px 16px; border-radius:10px; border:1.5px solid #f59e0b; box-shadow:0 3px 8px rgba(245,158,11,0.3); display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Apri Guida Visiva a Provetta con Spiegazione Vocale Elsa">
+              <span style="font-size:16px;">🧪</span> <span>Guida Colore Urine</span>
+            </button>
+
             <!-- TASTO OSS 4: MODIFICA ANAGRAFICA -->
             <button class="btn" onclick="apriModificaAnagrafica()" style="background:#f1f5f9; color:#334155; font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; border:1.5px solid #cbd5e1; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Modifica dati anagrafici e clinici">
               <span style="font-size:15px;">✏️</span> <span>Modifica Anagrafica</span>

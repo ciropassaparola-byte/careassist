@@ -958,6 +958,8 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
     <button class="nav-tab active" data-target="tab-dashboard"
       style="font-weight:800; font-size:13px; padding:8px 16px; border-radius:10px;">📊 Dashboard OSS &amp;
       Alvo</button>
+    <button type="button" onclick="apriGuidaColoreUrineModal()" class="nav-tab" style="font-weight:900; font-size:13px; padding:8px 16px; border-radius:10px; background:linear-gradient(135deg, #fef3c7 0%, #fde047 100%); color:#78350f; border:1.5px solid #f59e0b; cursor:pointer;" title="Apri Guida Visiva con Provetta a Colori e Voce Elsa per Familiari e Caregiver">🧪 Guida Colore Urine (Elsa)</button>
+    <button type="button" onclick="apriGuidaScalaBristolModal()" class="nav-tab" style="font-weight:900; font-size:13px; padding:8px 16px; border-radius:10px; background:linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%); color:#7c2d12; border:1.5px solid #f97316; cursor:pointer;" title="Apri Guida Visiva alle Feci Scala di Bristol con Voce Elsa per Familiari e Caregiver">💩 Guida Feci & Bristol (Elsa)</button>
     <button class="nav-tab" data-target="tab-patologie" id="tab-btn-patologie"
       style="font-weight:800; font-size:13px; padding:8px 16px; border-radius:10px; background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd;">🩺
       Cartella &amp; Patologie</button>
@@ -1612,6 +1614,24 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
           <div class="tile-icon" style="background:#ffedd5; color:#c2410c;">🧪</div>
           <div class="tile-title" style="color:#9a3412;">Segna Diuresi</div>
           <div class="tile-sub" style="color:#c2410c;">Urine, Catetere & SILODYX</div>
+        </div>
+
+        <div class="tile"
+          onmouseenter="mostraLenteClinica('GUIDA COLORE DELLE URINE & IDRATAZIONE', 'Tabella comparativa visiva a provetta e guida vocale Elsa per familiari: interpretazione facile di idratazione, farmaci e alert clinici.', '🧪', () => apriGuidaColoreUrineModal(), 'Apri Guida Colore Urine')"
+          onmouseleave="nascondiLenteClinica()" onclick="apriGuidaColoreUrineModal()"
+          style="border-color:#38bdf8; background:#f0f9ff;">
+          <div class="tile-icon" style="background:#e0f2fe; color:#0284c7;">🧪</div>
+          <div class="tile-title" style="color:#0369a1;">Colore Urine</div>
+          <div class="tile-sub" style="color:#0284c7;">Guida Idratazione & Elsa</div>
+        </div>
+
+        <div class="tile"
+          onmouseenter="mostraLenteClinica('GUIDA SCALA DI BRISTOL &amp; FECI', 'Guida visiva descrittiva con codice semaforico e spiegazione vocale Elsa: per riconoscere stipsi, forma ideale e diarrea a casa.', '💩', () => apriGuidaScalaBristolModal(), 'Apri Guida Scala Bristol')"
+          onmouseleave="nascondiLenteClinica()" onclick="apriGuidaScalaBristolModal()"
+          style="border-color:#fdba74; background:#fff7ed;">
+          <div class="tile-icon" style="background:#ffedd5; color:#c2410c;">💩</div>
+          <div class="tile-title" style="color:#9a3412;">Guida Feci</div>
+          <div class="tile-sub" style="color:#c2410c;">Scala Bristol &amp; Elsa</div>
         </div>
 
         <div class="tile"
@@ -3842,7 +3862,12 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
       <form onsubmit="salvaAlvo(event)">
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label">Consistenza Feci (Scala di Bristol)</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label class="form-label" style="margin-bottom:0;">Consistenza Feci (Scala di Bristol)</label>
+              <button type="button" onclick="apriGuidaScalaBristolModal()" style="background:#fff7ed; color:#c2410c; border:1px solid #fdba74; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Apri Guida Visiva alle Feci Scala di Bristol">
+                <span>💩</span> <span>Consulta Guida Bristol</span>
+              </button>
+            </div>
             <select class="form-control" id="alvo-consistenza" required>
               <option value="Normale e Formata">Formata e Normale (Fisiologica)</option>
               <option value="Dura / Caprina (Stipsi)">Dura a palline / Caprina (Stipsi)</option>
@@ -5847,7 +5872,62 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
             </select>
           </div>
 
-          <div class="form-group">
+          
+          <!-- SEZIONE VISIVA PROVETTA & GUIDA RAPIDA FAMILIARE/AMICO -->
+          <div style="background:linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border:1.5px solid #86efac; border-radius:14px; padding:12px 14px; margin: 12px 0; box-shadow:0 3px 10px rgba(0,0,0,0.04);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #dcfce7; padding-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:18px;">🧪</span>
+                <span style="font-size:12.5px; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.5px;">Guida Visiva &amp; Idratazione Bedside</span>
+              </div>
+              <button type="button" onclick="toggleAudioGuidaColoreUrine()" style="background:#10b981; color:#fff; font-size:11px; font-weight:800; border:none; padding:4px 10px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                <span>🔊</span> <span>Spiegazione Elsa</span>
+              </button>
+            </div>
+
+            <!-- COMPARATORE TOUCH RAPIDO: I 6 COLORI PRINCIPALI DELLA PROVETTA -->
+            <div style="font-size:11.5px; color:#475569; margin-bottom:6px;">Tocca il colore per selezionarlo e leggere cosa fare:</div>
+            <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:6px; margin-bottom:10px;">
+              
+              <button type="button" onclick="impostaColoreDiuresiRapido('Trasparente / Incolore (Elevata idratazione)', '💧 Molto idratato: il paziente assume molti liquidi.', '#f8fafc', '#94a3b8')" style="height:38px; border-radius:8px; background:#ffffff; border:2px solid #cbd5e1; cursor:pointer; font-size:10px; font-weight:800; color:#475569; display:flex; flex-direction:column; align-items:center; justify-content:center;" title="Trasparente / Incolore">
+                <span style="font-size:12px;">💧</span>
+                <span>Incolore</span>
+              </button>
+
+              <button type="button" onclick="impostaColoreDiuresiRapido('Giallo paglierino limpido (Fisiologico)', '✨ Ideale: ottima idratazione e funzionalità renale perfetta.', '#fef9c3', '#ca8a04')" style="height:38px; border-radius:8px; background:#fef08a; border:2px solid #eab308; cursor:pointer; font-size:10px; font-weight:800; color:#854d0e; display:flex; flex-direction:column; align-items:center; justify-content:center;" title="Giallo Paglierino (Ideale)">
+                <span style="font-size:12px;">✨</span>
+                <span>Ideale</span>
+              </button>
+
+              <button type="button" onclick="impostaColoreDiuresiRapido('Ipercromiche / Giallo scuro (Disidratazione)', '⚠️ Poca acqua: disidratazione in corso. Offri acqua o tisane a piccoli sorsi!', '#ffedd5', '#ea580c')" style="height:38px; border-radius:8px; background:#f59e0b; border:2px solid #d97706; cursor:pointer; font-size:10px; font-weight:800; color:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center;" title="Giallo Scuro (Poca acqua)">
+                <span style="font-size:12px;">⚠️</span>
+                <span>Scuro</span>
+              </button>
+
+              <button type="button" onclick="impostaColoreDiuresiRapido('Ambrato (Disidratazione marcata)', '🟤 Disidratazione marcata: colore simile al tè. Necessario stimolare l'assunzione di liquidi.', '#ffedd5', '#c2410c')" style="height:38px; border-radius:8px; background:#ea580c; border:2px solid #c2410c; cursor:pointer; font-size:10px; font-weight:800; color:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center;" title="Ambrato (Disidratazione marcata)">
+                <span style="font-size:12px;">🟤</span>
+                <span>Ambrato</span>
+              </button>
+
+              <button type="button" onclick="impostaColoreDiuresiRapido('Rosa o Rosso chiaro (Tracce ematiche)', '🚨 Attenzione: possibile presenza di tracce di sangue o cistite. Contatta il medico curante!', '#ffe4e6', '#e11d48')" style="height:38px; border-radius:8px; background:#fb7185; border:2px solid #e11d48; cursor:pointer; font-size:10px; font-weight:800; color:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center;" title="Rosa / Rosso Chiaro (Alert Medico)">
+                <span style="font-size:12px;">🚨</span>
+                <span>Rosa</span>
+              </button>
+
+              <button type="button" onclick="impostaColoreDiuresiRapido('Ematuriche con tracce ematiche (Urgenza)', '🩸 Valutazione medica immediata: sangue visibile (ematuria franca). Richiede visita medica tempestiva.', '#fee2e2', '#991b1b')" style="height:38px; border-radius:8px; background:#991b1b; border:2px solid #7f1d1d; cursor:pointer; font-size:10px; font-weight:800; color:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center;" title="Rosso Scuro (Urgenza)">
+                <span style="font-size:12px;">🩸</span>
+                <span>Rosso</span>
+              </button>
+
+            </div>
+
+            <!-- BOX SPIEGAZIONE DINAMICO PER L'AMICO O FAMILIARE -->
+            <div id="boxDettaglioUrineRapido" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:8px 12px; font-size:12px; color:#334155; line-height:1.4;">
+              💡 <strong>Consiglio per chi assiste:</strong> Confronta il colore della sacca o dell'ausilio con i bottoni sopra. Se selezioni un colore, la tendina e le note si aggiornano automaticamente.
+            </div>
+          </div>
+
+<div class="form-group">
             <label class="form-label">Note Cliniche &amp; Sintomi Osservati</label>
             <textarea class="form-control" id="glicemia-note" rows="2"
               placeholder="Es. Paziente asintomatica, pasto leggero, sudorazione fredda, somministrata caramella zuccherata..."></textarea>
@@ -7305,7 +7385,12 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
 
           <div class="form-row">
             <div class="form-group" style="flex:1.2;">
-              <label class="form-label">Aspetto e Colore Urine</label>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label class="form-label" style="margin-bottom:0;">Aspetto e Colore Urine</label>
+                <button type="button" onclick="apriGuidaColoreUrineModal()" style="background:#f0f9ff; color:#0369a1; border:1px solid #7dd3fc; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Apri Guida Visiva Provetta Colore Urine">
+                  <span>🧪</span> <span>Guida Colore Urine</span>
+                </button>
+              </div>
               <select class="form-control" id="diuresi-aspetto" required>
                 <option value="Giallo paglierino limpido (Fisiologico)">Giallo paglierino limpido (Ben idratato)
                 </option>
@@ -9948,7 +10033,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
 
   <script src="qrcode_data_uri.js"></script>
   <script src="auth_token.js"></script>
-  <script src="app.js?v=1795547181265"></script>
+  <script src="app.js?v=1796038428936"></script>
   <script src="turnario_admin.js?v=1795547181265"></script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -9959,7 +10044,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
         window.location.reload();
       });
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=1795547181265', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('./sw.js?v=1796038428936', { updateViaCache: 'none' }).then(function (reg) {
           console.log('CareAssist Pro Offline Service Worker registrato:', reg.scope);
           try { reg.update(); } catch (e) { }
         }).catch(function (err) {
@@ -12537,21 +12622,23 @@ window.fermaVoceBollarioElsa = fermaVoceBollarioElsa;
             btn.style.pointerEvents = 'none';
             btn.style.opacity = '0.85';
         }
+        
+        // Mostra messaggio di spegnimento e chiusura a tutto schermo
+        const m = document.getElementById('modalConfermaUscitaCareAssist');
+        if (m) {
+            m.innerHTML = '<div style="background:radial-gradient(circle at 50% 20%, #1e293b 0%, #0b1120 75%, #020617 100%); border:2px solid #d4af37; border-radius:28px; max-width:440px; width:90%; padding:2.5rem; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,0.95);"><div style="font-size:42px; margin-bottom:12px;">🔒</div><h2 style="font-size:1.5rem; color:#ffffff; margin:0 0 10px 0; font-weight:900;">Chiusura Postazione</h2><p style="color:#cbd5e1; font-size:13.5px; line-height:1.5; margin:0;">Salvataggio automatico dei dati eseguito.<br>Chiusura della Suite in corso...</p></div>';
+        }
+
         try {
             await fetch('/api/backup-inventario', { method: 'POST' });
         } catch(e){}
+        
         try {
             await fetch('/api/shutdown', { method: 'POST' });
         } catch(e){}
 
-        // Tenta la chiusura diretta della finestra
+        // Tenta la chiusura finestra del browser
         try { window.close(); } catch(e){}
-        
-        // Se la finestra non si chiude (restrizione browser), torna alla schermata di arrivederci protetta della Suite
-        setTimeout(() => {
-            try { window.close(); } catch(e){}
-            window.location.href = '/launcher.html';
-        }, 400);
     };
 
     // Intercetta Tasto ESC oppure ALT+F4 / CTRL+W per aprire la modale
@@ -12575,6 +12662,839 @@ window.fermaVoceBollarioElsa = fermaVoceBollarioElsa;
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
     <script src="/suite_shield.js"></script>
+
+  <!-- MODAL GUIDA VISIVA E VOCALE COLORE URINE (PER FAMILIARI E CAREGIVER) -->
+  <div class="modal-overlay" id="modal-guida-colore-urine" style="z-index: 10006; display:none;">
+    <div class="modal-card" style="max-width: 860px; width:95%; max-height:92vh; display:flex; flex-direction:column; border-radius:20px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.45); border:1.5px solid #38bdf8;">
+      
+      <!-- HEADER DELLA MODALE -->
+      <div class="modal-header" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:22px; border:1px solid rgba(255,255,255,0.3);">
+            🧪
+          </div>
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.5px; opacity:0.85; font-weight:800;">Supporto Visivo &amp; Familiare</div>
+            <h3 style="margin:0; font-size:1.25rem; font-weight:900; color:#ffffff;">Colore delle Urine: Indicatore della Salute</h3>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <!-- TASTO AUDIO VOCE ELSA -->
+          <button type="button" id="btnAudioGuidaUrine" onclick="toggleAudioGuidaColoreUrine()" style="background:#10b981; color:#ffffff; border:1px solid #34d399; font-weight:800; font-size:12.5px; padding:7px 14px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
+            <span id="icoAudioGuidaUrine">🔊</span> <span id="txtAudioGuidaUrine">Ascolta con Elsa</span>
+          </button>
+          <button type="button" onclick="chiudiGuidaColoreUrineModal()" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1.5px solid rgba(255,255,255,0.6); font-size:18px; font-weight:900; line-height:1; width:36px; height:36px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all 0.2s; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Chiudi Finestra">✕</button>
+        </div>
+      </div>
+
+      <!-- CORPO DELLA MODALE -->
+      <div class="modal-body" style="padding:18px 20px; overflow-y:auto; background:#f8fafc;">
+        
+        <!-- INTRODUZIONE RASSICURANTE PER IL FAMILIARE -->
+        <div style="background:#ffffff; border-left:4px solid #0284c7; border-radius:10px; padding:12px 16px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:13px; color:#334155; line-height:1.45; flex:1; min-width:260px;">
+            <strong style="color:#0369a1;">Perché è utile questa guida?</strong><br>
+            Se stai assistendo il tuo caro a casa e controlli il pannolone, il pappagallo o la sacca, il colore delle urine ti dice subito se il paziente sta bevendo abbastanza o se è opportuno fare una telefonata al medico curante.
+          </div>
+          <div style="font-size:12px; background:#eff6ff; color:#0369a1; padding:6px 12px; border-radius:8px; font-weight:700; border:1px solid #bfdbfe;">
+            💡 Tocca una fascia di colore per approfondire
+          </div>
+        </div>
+
+        <!-- GRIGLIA PRINCIPALE: PROVETTA VISIVA A SINISTRA / SCHEDE DETTAGLIO A DESTRA -->
+        <div style="display:grid; grid-template-columns: minmax(280px, 320px) 1fr; gap:20px; align-items:start;">
+          
+          <!-- COLONNA 1: PROVETTA CLINICA ORIGINALE VETTORIALE (PROPRIETARIA CAREASSIST PRO) -->
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:16px; box-shadow:0 4px 16px rgba(0,0,0,0.06); text-align:center; display:flex; flex-direction:column; align-items:center;">
+            
+            <!-- BADGE PROPRIETARIO AZIENDALE -->
+            <div style="display:inline-flex; align-items:center; gap:6px; background:#f0f9ff; border:1px solid #bae6fd; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:800; color:#0369a1; margin-bottom:12px;">
+              <span>🛡️</span> <span>CareAssist Pro • Standard Clinico</span>
+            </div>
+
+            <div style="font-size:14px; font-weight:900; color:#0f172a; margin-bottom:4px; letter-spacing:0.5px;">
+              SCALA CROMATICA IDRATAZIONE
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-bottom:14px;">
+              Protocollo Monitoraggio Domiciliare C. Milella
+            </div>
+
+            <!-- PROVETTA VETTORIALE REALISTICA IN VETRO CON RIFLESSI -->
+            <div style="position:relative; width:100px; display:flex; flex-direction:column; align-items:center; margin:0 auto;">
+              
+              <!-- Tappo Medico a Vite della Provetta -->
+              <div style="width:78px; height:24px; background:linear-gradient(180deg, #f8fafc 0%, #cbd5e1 50%, #94a3b8 100%); border-radius:7px 7px 3px 3px; border:2px solid #64748b; box-shadow:0 3px 6px rgba(0,0,0,0.15); position:relative; z-index:3;">
+                <div style="position:absolute; top:4px; left:6px; right:6px; height:2px; background:rgba(255,255,255,0.8);"></div>
+                <div style="position:absolute; bottom:3px; left:8px; right:8px; height:1px; background:rgba(0,0,0,0.2);"></div>
+              </div>
+
+              <!-- Collo / Guarnizione Provetta -->
+              <div style="width:64px; height:6px; background:#e2e8f0; border-left:2px solid #94a3b8; border-right:2px solid #94a3b8; z-index:2;"></div>
+
+              <!-- Corpo Tubo in Vetro Graduato con Riflesso Clinico -->
+              <div style="position:relative; width:68px; height:340px; border:2.5px solid #94a3b8; border-top:none; border-radius:0 0 34px 34px; overflow:hidden; box-shadow:inset 3px 0 8px rgba(255,255,255,0.8), inset -3px 0 8px rgba(0,0,0,0.1), 0 10px 25px rgba(0,0,0,0.12); display:flex; flex-direction:column;">
+                
+                <!-- Riflesso di luce verticale sul vetro (effetto provetta reale) -->
+                <div style="position:absolute; top:0; left:6px; width:6px; height:100%; background:linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.1)); z-index:4; pointer-events:none;"></div>
+                <div style="position:absolute; top:0; right:6px; width:4px; height:100%; background:linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.4)); z-index:4; pointer-events:none;"></div>
+
+                <!-- 8 LIVELLI DI LIQUIDO CROMATICO GRADUATO -->
+                <!-- 1. Trasparente / Incolore -->
+                <div onclick="selezionaLivelloUrine('trasparente')" style="flex:1; background:linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); border-bottom:1px dashed rgba(148,163,184,0.4); cursor:pointer; position:relative;" title="1. Trasparente / Incolore: Elevata idratazione">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:800; color:#64748b; opacity:0.8;">1</span>
+                </div>
+
+                <!-- 2. Giallo Paglierino -->
+                <div onclick="selezionaLivelloUrine('paglierino')" style="flex:1; background:linear-gradient(180deg, #fef9c3 0%, #fef08a 100%); border-bottom:1px dashed rgba(202,138,4,0.3); cursor:pointer; position:relative;" title="2. Giallo Paglierino: Buona idratazione (Ideale)">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:900; color:#a16207;">2</span>
+                </div>
+
+                <!-- 3. Giallo Normale -->
+                <div onclick="selezionaLivelloUrine('giallo')" style="flex:1; background:linear-gradient(180deg, #fde047 0%, #facc15 100%); border-bottom:1px dashed rgba(202,138,4,0.3); cursor:pointer; position:relative;" title="3. Giallo: Normale">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:900; color:#854d0e;">3</span>
+                </div>
+
+                <!-- 4. Giallo Scuro -->
+                <div onclick="selezionaLivelloUrine('gialloscur')" style="flex:1; background:linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%); border-bottom:1px dashed rgba(217,119,6,0.3); cursor:pointer; position:relative;" title="4. Giallo Scuro: Possibile disidratazione">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:900; color:#78350f;">4</span>
+                </div>
+
+                <!-- 5. Ambrato -->
+                <div onclick="selezionaLivelloUrine('ambrato')" style="flex:1; background:linear-gradient(180deg, #f97316 0%, #ea580c 100%); border-bottom:1px dashed rgba(194,65,12,0.3); cursor:pointer; position:relative;" title="5. Ambrato: Disidratazione marcata">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:900; color:#ffffff;">5</span>
+                </div>
+
+                <!-- 6. Arancione -->
+                <div onclick="selezionaLivelloUrine('arancione')" style="flex:1; background:linear-gradient(180deg, #ea580c 0%, #c2410c 100%); border-bottom:1px dashed rgba(154,52,18,0.3); cursor:pointer; position:relative;" title="6. Arancione: Effetti farmaci o epatici">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:900; color:#ffffff;">6</span>
+                </div>
+
+                <!-- 7. Rosa / Rosso Chiaro -->
+                <div onclick="selezionaLivelloUrine('rosa')" style="flex:1; background:linear-gradient(180deg, #fb7185 0%, #f43f5e 100%); border-bottom:1px dashed rgba(225,29,72,0.3); cursor:pointer; position:relative;" title="7. Rosa o Rosso Chiaro: Possibile presenza di sangue">
+                  <span style="position:absolute; right:4px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:900; color:#ffffff;">7</span>
+                </div>
+
+                <!-- 8. Rosso Scuro / Marsala -->
+                <div onclick="selezionaLivelloUrine('rossoscuro')" style="flex:1.2; background:linear-gradient(180deg, #991b1b 0%, #581c87 40%, #7f1d1d 100%); cursor:pointer; position:relative;" title="8. Rosso Scuro: Valutazione medica immediata">
+                  <span style="position:absolute; right:4px; top:35%; font-size:9px; font-weight:900; color:#ffffff;">8</span>
+                </div>
+
+              </div>
+
+              <!-- Fondo Arrotondato Provetta Ombra -->
+              <div style="width:50px; height:6px; background:rgba(0,0,0,0.15); border-radius:50%; filter:blur(3px); margin-top:6px;"></div>
+            </div>
+
+            <!-- LEGENDA RAPIDA SOTTO LA PROVETTA -->
+            <div style="margin-top:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; width:100%; box-sizing:border-box;">
+              <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800;">
+                <span style="color:#0284c7;">💧 1-2 Idratato</span>
+                <span style="color:#d97706;">⚠️ 3-5 Acqua</span>
+                <span style="color:#dc2626;">🚨 6-8 Medico</span>
+              </div>
+            </div>
+
+            <div style="margin-top:8px; font-size:11px; color:#64748b;">
+              Tocca un livello numerato da 1 a 8 per evidenziare la spiegazione.
+            </div>
+          </div>
+
+          <!-- COLONNA 2: TABELLA DEI LIVELLI INTERATTIVA -->
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            
+            <!-- LIVELLO 1: TRASPARENTE -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('trasparente')" style="background:#ffffff; border:1.5px solid #e2e8f0; border-left:8px solid #f1f5f9; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#ffffff; border:2px solid #cbd5e1; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Trasparente / Incolore</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:6px;">Elevata idratazione</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Il paziente assume molti liquidi. È una condizione ottima, salvo se assume diuretici o se urina troppo frequentemente.
+              </div>
+            </div>
+
+            <!-- LIVELLO 2: GIALLO PAGLIERINO -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('paglierino')" style="background:#ffffff; border:1.5px solid #fef08a; border-left:8px solid #fef08a; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#fef08a; border:2px solid #facc15; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Giallo Paglierino</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#15803d; background:#dcfce7; padding:3px 8px; border-radius:6px;">Buona idratazione (Ideale)</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                <strong>Condizione perfetta.</strong> Equilibrio idrico ottimale, reni ben funzionanti. Continua con il normale apporto di acqua.
+              </div>
+            </div>
+
+            <!-- LIVELLO 3: GIALLO NORMALE -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('giallo')" style="background:#ffffff; border:1.5px solid #fde047; border-left:8px solid #facc15; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#facc15; border:2px solid #eab308; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Giallo</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#854d0e; background:#fef9c3; padding:3px 8px; border-radius:6px;">Normale</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Tutto regolare. Tonalità fisiologica standard delle urine.
+              </div>
+            </div>
+
+            <!-- LIVELLO 4: GIALLO SCURO -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('gialloscur')" style="background:#ffffff; border:1.5px solid #fed7aa; border-left:8px solid #f59e0b; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#f59e0b; border:2px solid #d97706; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Giallo Scuro</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#c2410c; background:#ffedd5; padding:3px 8px; border-radius:6px;">Possibile disidratazione</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                ⚠️ <strong>Cosa fare:</strong> Il paziente sta bevendo poco. Offri un bicchiere d'acqua, camomilla o tè tiepido a piccoli sorsi.
+              </div>
+            </div>
+
+            <!-- LIVELLO 5: AMBRATO -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('ambrato')" style="background:#ffffff; border:1.5px solid #fdba74; border-left:8px solid #ea580c; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#ea580c; border:2px solid #c2410c; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Ambrato (Simile al tè)</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#9a3412; background:#ffedd5; padding:3px 8px; border-radius:6px;">Disidratazione marcata</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Disidratazione evidente o possibile sovraccarico epatico/biliare. Stimola l'idratazione e controlla se compare febbre o spossatezza.
+              </div>
+            </div>
+
+            <!-- LIVELLO 6: ARANCIONE -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('arancione')" style="background:#ffffff; border:1.5px solid #fb923c; border-left:8px solid #c2410c; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#c2410c; border:2px solid #9a3412; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Arancione</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#9a3412; background:#fee2e2; padding:3px 8px; border-radius:6px;">Effetti farmaci o epatici</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Spesso correlato a farmaci specifici (es. rifampicina, lassativi, integratori di vitamina B/C) o disidratazione severa. Se persiste senza farmaci noti, avvisare il medico.
+              </div>
+            </div>
+
+            <!-- LIVELLO 7: ROSA O ROSSO CHIARO -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('rosa')" style="background:#fff1f2; border:1.5px solid #fecdd3; border-left:8px solid #f43f5e; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#fb7185; border:2px solid #e11d48; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#9f1239; font-size:13.5px;">Rosa o Rosso Chiaro</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:800; color:#be123c; background:#ffe4e6; padding:3px 8px; border-radius:6px;">🚨 Possibile sangue (Ematuria)</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Possibile infezione delle vie urinarie, cistite, calcoli o irritazione da catetere. <strong>Contatta il medico curante</strong> o l'infermiere ADI.
+              </div>
+            </div>
+
+            <!-- LIVELLO 8: ROSSO SCURO -->
+            <div class="urine-level-card" onclick="selezionaLivelloUrine('rossoscuro')" style="background:#fff1f2; border:1.5px solid #fda4af; border-left:8px solid #991b1b; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:50%; background:#881337; border:2px solid #4c0519; box-shadow:0 1px 3px rgba(0,0,0,0.1);"></span>
+                  <strong style="color:#881337; font-size:13.5px;">Rosso Scuro / Marsala</strong>
+                </div>
+                <span style="font-size:11.5px; font-weight:900; color:#ffffff; background:#991b1b; padding:3px 8px; border-radius:6px;">⚠️ Valutazione Medica Richiesta</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Presenza significativa di sangue o ematuria franca. <strong>Richiede urgente valutazione medica o contatto con il 118 / guardia medica</strong> se accompagnato da dolore o blocco urinario.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FOOTER DELLA MODALE CON PULSANTI DI AZIONE RAPIDA -->
+      <div class="modal-footer" style="background:#ffffff; border-top:1px solid #e2e8f0; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" onclick="chiudiGuidaColoreUrineModal(); openModal('modal-diuresi');" style="background:#ea580c; color:#ffffff; font-weight:800; font-size:12.5px; border:none; padding:8px 16px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          <span>✍️</span> <span>Compila Scheda Diuresi Paziente</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="chiudiGuidaColoreUrineModal()">Chiudi Guida</button>
+      </div>
+
+    </div>
+  </div>
+
+
+
+  <!-- MODAL GUIDA VISIVA E VOCALE SCALA DI BRISTOL (PER FAMILIARI E CAREGIVER) -->
+  <div class="modal-overlay" id="modal-guida-scala-bristol" style="z-index: 10006; display:none;">
+    <div class="modal-card" style="max-width: 900px; width:95%; max-height:92vh; display:flex; flex-direction:column; border-radius:20px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.45); border:1.5px solid #f97316;">
+      
+      <!-- HEADER DELLA MODALE -->
+      <div class="modal-header" style="background:linear-gradient(135deg, #ea580c 0%, #c2410c 100%); color:#ffffff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size:22px; border:1px solid rgba(255,255,255,0.3);">
+            💩
+          </div>
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.5px; opacity:0.9; font-weight:800;">Supporto Visivo &amp; Familiare</div>
+            <h3 style="margin:0; font-size:1.25rem; font-weight:900; color:#ffffff;">Scala di Bristol: Forma e Salute dell'Alvo</h3>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <!-- TASTO AUDIO VOCE ELSA -->
+          <button type="button" id="btnAudioGuidaBristol" onclick="toggleAudioGuidaScalaBristol()" style="background:#10b981; color:#ffffff; border:1px solid #34d399; font-weight:800; font-size:12.5px; padding:7px 14px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.2s;">
+            <span id="icoAudioGuidaBristol">🔊</span> <span id="txtAudioGuidaBristol">Ascolta con Elsa</span>
+          </button>
+          <button type="button" onclick="chiudiGuidaScalaBristolModal()" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1.5px solid rgba(255,255,255,0.6); font-size:18px; font-weight:900; line-height:1; width:36px; height:36px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all 0.2s; box-shadow:0 2px 6px rgba(0,0,0,0.2);" title="Chiudi Finestra">✕</button>
+        </div>
+      </div>
+
+      <!-- CORPO DELLA MODALE -->
+      <div class="modal-body" style="padding:18px 20px; overflow-y:auto; background:#f8fafc;">
+        
+        <!-- INTRODUZIONE RASSICURANTE PER IL FAMILIARE -->
+        <div style="background:#ffffff; border-left:4px solid #ea580c; border-radius:10px; padding:12px 16px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:13px; color:#334155; line-height:1.45; flex:1; min-width:260px;">
+            <strong style="color:#c2410c;">Come interpretare la consistenza a casa?</strong><br>
+            La forma e consistenza dell'evacuazione mostrano il tempo di transito intestinale e lo stato di idratazione del paziente. Confronta visivamente ciò che osservi nel pannolone o comoda per capire se intervenire con fibre e acqua o consultare il medico.
+          </div>
+          <div style="font-size:12px; background:#fff7ed; color:#c2410c; padding:6px 12px; border-radius:8px; font-weight:800; border:1px solid #fed7aa;">
+            💡 Clicca su un tipo per evidenziarlo
+          </div>
+        </div>
+
+        <!-- GRIGLIA PRINCIPALE: INFOGRAFICA A SINISTRA / SCHEDE DETTAGLIO A DESTRA -->
+        <div style="display:grid; grid-template-columns: minmax(280px, 320px) 1fr; gap:20px; align-items:start;">
+          
+          <!-- COLONNA 1: INFOGRAFICA CLINICA VETTORIALE SCALA DI BRISTOL -->
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:18px; padding:16px; box-shadow:0 4px 16px rgba(0,0,0,0.06); text-align:center; display:flex; flex-direction:column; align-items:center;">
+            
+            <!-- BADGE PROPRIETARIO AZIENDALE -->
+            <div style="display:inline-flex; align-items:center; gap:6px; background:#fff7ed; border:1px solid #fed7aa; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:800; color:#c2410c; margin-bottom:12px;">
+              <span>🛡️</span> <span>CareAssist Pro • Standard Clinico</span>
+            </div>
+
+            <div style="font-size:14px; font-weight:900; color:#0f172a; margin-bottom:4px; letter-spacing:0.5px;">
+              SCALA DELLE FECI DI BRISTOL
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-bottom:14px;">
+              Protocollo Valutazione Alvo Domiciliare C. Milella
+            </div>
+
+            <!-- COLONNA GRAFICA DEI 7 LIVELLI -->
+            <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+              
+              <!-- Tipo 1 -->
+              <div onclick="selezionaLivelloBristol(1)" style="display:flex; align-items:center; justify-content:space-between; background:#fef2f2; border:1.5px solid #fecaca; border-radius:10px; padding:6px 10px; cursor:pointer;" title="Tipo 1: Nocciole dure separate">
+                <span style="font-size:18px;">🌰🌰</span>
+                <span style="font-weight:900; font-size:11px; color:#991b1b;">Tipo 1: Palline Dure</span>
+                <span style="font-size:10px; font-weight:800; background:#fee2e2; color:#dc2626; padding:2px 6px; border-radius:6px;">Stipsi Severa</span>
+              </div>
+
+              <!-- Tipo 2 -->
+              <div onclick="selezionaLivelloBristol(2)" style="display:flex; align-items:center; justify-content:space-between; background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:6px 10px; cursor:pointer;" title="Tipo 2: A salsiccia ma formata da grumi">
+                <span style="font-size:18px;">🥖🧱</span>
+                <span style="font-weight:900; font-size:11px; color:#92400e;">Tipo 2: Salsiccia Grumosa</span>
+                <span style="font-size:10px; font-weight:800; background:#fef3c7; color:#d97706; padding:2px 6px; border-radius:6px;">Stipsi Lieve</span>
+              </div>
+
+              <!-- Tipo 3 -->
+              <div onclick="selezionaLivelloBristol(3)" style="display:flex; align-items:center; justify-content:space-between; background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:10px; padding:6px 10px; cursor:pointer;" title="Tipo 3: Come una salsiccia con crepe">
+                <span style="font-size:18px;">🌭🌿</span>
+                <span style="font-weight:900; font-size:11px; color:#166534;">Tipo 3: Con Crepe</span>
+                <span style="font-size:10px; font-weight:800; background:#dcfce7; color:#16a34a; padding:2px 6px; border-radius:6px;">Normale</span>
+              </div>
+
+              <!-- Tipo 4 -->
+              <div onclick="selezionaLivelloBristol(4)" style="display:flex; align-items:center; justify-content:space-between; background:#f0fdf4; border:2px solid #86efac; border-radius:10px; padding:6px 10px; cursor:pointer; box-shadow:0 2px 6px rgba(22,163,74,0.15);" title="Tipo 4: Liscia e morbida come un serpente">
+                <span style="font-size:18px;">⭐🌭</span>
+                <span style="font-weight:900; font-size:11px; color:#14532d;">Tipo 4: Morbida e Liscia</span>
+                <span style="font-size:10px; font-weight:900; background:#22c55e; color:#ffffff; padding:2px 6px; border-radius:6px;">Ideale</span>
+              </div>
+
+              <!-- Tipo 5 -->
+              <div onclick="selezionaLivelloBristol(5)" style="display:flex; align-items:center; justify-content:space-between; background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:6px 10px; cursor:pointer;" title="Tipo 5: Pezzi morbidi con bordi netti">
+                <span style="font-size:18px;">🥟☁️</span>
+                <span style="font-weight:900; font-size:11px; color:#92400e;">Tipo 5: Pezzi Morbidi</span>
+                <span style="font-size:10px; font-weight:800; background:#fef3c7; color:#b45309; padding:2px 6px; border-radius:6px;">Poco Consistente</span>
+              </div>
+
+              <!-- Tipo 6 -->
+              <div onclick="selezionaLivelloBristol(6)" style="display:flex; align-items:center; justify-content:space-between; background:#fff7ed; border:1.5px solid #fed7aa; border-radius:10px; padding:6px 10px; cursor:pointer;" title="Tipo 6: Pezzi pastosi sfaldati">
+                <span style="font-size:18px;">🥣🌊</span>
+                <span style="font-weight:900; font-size:11px; color:#9a3412;">Tipo 6: Pastosa / Sfatta</span>
+                <span style="font-size:10px; font-weight:800; background:#ffedd5; color:#ea580c; padding:2px 6px; border-radius:6px;">Sub-Diarrea</span>
+              </div>
+
+              <!-- Tipo 7 -->
+              <div onclick="selezionaLivelloBristol(7)" style="display:flex; align-items:center; justify-content:space-between; background:#fef2f2; border:1.5px solid #fecaca; border-radius:10px; padding:6px 10px; cursor:pointer;" title="Tipo 7: Completamente liquida">
+                <span style="font-size:18px;">💧🚨</span>
+                <span style="font-weight:900; font-size:11px; color:#991b1b;">Tipo 7: Liquida / Acquosa</span>
+                <span style="font-size:10px; font-weight:800; background:#fee2e2; color:#dc2626; padding:2px 6px; border-radius:6px;">Diarrea</span>
+              </div>
+
+            </div>
+
+            <!-- LEGENDA RAPIDA SOTTO LA TABELLA -->
+            <div style="margin-top:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; width:100%; box-sizing:border-box;">
+              <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800;">
+                <span style="color:#b91c1c;">🔴 1-2 Stipsi</span>
+                <span style="color:#15803d;">🟢 3-4 Ideale</span>
+                <span style="color:#ea580c;">🟠 5-6 Attenzione</span>
+                <span style="color:#dc2626;">🔴 7 Diarrea</span>
+              </div>
+            </div>
+
+            <div style="margin-top:8px; font-size:11px; color:#64748b;">
+              Tocca un tipo per evidenziarlo e leggerne il consiglio operativo.
+            </div>
+          </div>
+
+          <!-- COLONNA 2: TABELLA DEI 7 TIPI INTERATTIVA -->
+          <div style="display:flex; flex-direction:column; gap:9px;" id="bristol-cards-container">
+            
+            <!-- TIPO 1 -->
+            <div class="bristol-level-card" id="bcard-1" onclick="selezionaLivelloBristol(1)" style="background:#ffffff; border:1.5px solid #fecaca; border-left:8px solid #dc2626; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">🌰</span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Tipo 1: Pezzi Duri e Separati (Caprini)</strong>
+                </div>
+                <span style="font-size:11px; font-weight:800; color:#dc2626; background:#fee2e2; padding:3px 8px; border-radius:6px;">Stitichezza Severa</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Feci a palline dure, difficili da espellere e spesso dolorose. Il transito è molto rallentato: c'è rischio di <strong>fecaloma</strong> nell'anziano allettato. <em>Cosa fare: idratare, verificare microclisma o parere medico.</em>
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(1, 'Dura / Caprina (Stipsi)', 'Palline caprine dure')" style="background:#fee2e2; color:#b91c1c; border:1px solid #f87171; font-weight:800; font-size:11.5px; padding:3px 10px; border-radius:6px; cursor:pointer;">✍️ Registra Tipo 1 in Cartella</button></div>
+            </div>
+
+            <!-- TIPO 2 -->
+            <div class="bristol-level-card" id="bcard-2" onclick="selezionaLivelloBristol(2)" style="background:#ffffff; border:1.5px solid #fde68a; border-left:8px solid #f59e0b; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">🥖</span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Tipo 2: Forma di Salsiccia ma Grumosa</strong>
+                </div>
+                <span style="font-size:11px; font-weight:800; color:#d97706; background:#fef3c7; padding:3px 8px; border-radius:6px;">Stitichezza Lieve</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Massa formata ma asciutta e nodosa. Indica idratazione insufficiente o scarsa mobilità. <em>Cosa fare: stimolare il consumo di acqua, tisane e verdure passate.</em>
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(2, 'Dura / Caprina (Stipsi)', 'Salsiccia grumosa')" style="background:#fef3c7; color:#b45309; border:1px solid #fde047; font-weight:800; font-size:11.5px; padding:3px 10px; border-radius:6px; cursor:pointer;">✍️ Registra Tipo 2 in Cartella</button></div>
+            </div>
+
+            <!-- TIPO 3 -->
+            <div class="bristol-level-card" id="bcard-3" onclick="selezionaLivelloBristol(3)" style="background:#ffffff; border:1.5px solid #bbf7d0; border-left:8px solid #22c55e; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">🌭</span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Tipo 3: Come una Salsiccia con Fessure</strong>
+                </div>
+                <span style="font-size:11px; font-weight:800; color:#16a34a; background:#dcfce7; padding:3px 8px; border-radius:6px;">Fisiologica / Normale</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Forma cilindrica con qualche crepa superficiale. Espulsione agevole e fisiologica. <em>Condizione sana: mantenere l'alimentazione corrente.</em>
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(3, 'Normale e Formata', 'Salsiccia con crepe')" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; font-weight:800; font-size:11.5px; padding:3px 10px; border-radius:6px; cursor:pointer;">✍️ Registra Tipo 3 in Cartella</button></div>
+            </div>
+
+            <!-- TIPO 4 -->
+            <div class="bristol-level-card" id="bcard-4" onclick="selezionaLivelloBristol(4)" style="background:#f0fdf4; border:2px solid #86efac; border-left:8px solid #16a34a; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 3px 8px rgba(22,163,74,0.12);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">⭐</span>
+                  <strong style="color:#14532d; font-size:13.5px;">Tipo 4: Liscia, Morbida a Salsiccia o Serpente</strong>
+                </div>
+                <span style="font-size:11px; font-weight:900; color:#ffffff; background:#16a34a; padding:3px 8px; border-radius:6px;">Standard Ideale Clinico</span>
+              </div>
+              <div style="font-size:12px; color:#166534; margin-top:5px; line-height:1.35;">
+                <strong>Il gold standard dell'alvo.</strong> Consistenza morbida ed elastica, transito perfetto, nessun disagio durante l'igiene. Indica ottima idratazione ed equilibrio nutrizionale.
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(4, 'Normale e Formata', 'Formata liscia ideale')" style="background:#16a34a; color:#ffffff; border:none; font-weight:800; font-size:11.5px; padding:3px 12px; border-radius:6px; cursor:pointer; box-shadow:0 2px 6px rgba(22,163,74,0.3);">✍️ Registra Tipo 4 (Ideale)</button></div>
+            </div>
+
+            <!-- TIPO 5 -->
+            <div class="bristol-level-card" id="bcard-5" onclick="selezionaLivelloBristol(5)" style="background:#ffffff; border:1.5px solid #fed7aa; border-left:8px solid #f97316; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">🥟</span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Tipo 5: Pezzi Morbidi con Bordi Ben Definiti</strong>
+                </div>
+                <span style="font-size:11px; font-weight:800; color:#c2410c; background:#ffedd5; padding:3px 8px; border-radius:6px;">Tendenza Morbida</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Pezzi morbidi espulsi facilmente ma poco legati. Spesso presente dopo pasti ricchi di fibre o lassativi osmotici. Monitorare che non evolva in diarrea.
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(5, 'Morbida', 'Pezzi morbidi ben definiti')" style="background:#ffedd5; color:#c2410c; border:1px solid #fed7aa; font-weight:800; font-size:11.5px; padding:3px 10px; border-radius:6px; cursor:pointer;">✍️ Registra Tipo 5 in Cartella</button></div>
+            </div>
+
+            <!-- TIPO 6 -->
+            <div class="bristol-level-card" id="bcard-6" onclick="selezionaLivelloBristol(6)" style="background:#ffffff; border:1.5px solid #fed7aa; border-left:8px solid #ea580c; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">🥣</span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Tipo 6: Pezzi Pastosi con Bordi Frastagliati</strong>
+                </div>
+                <span style="font-size:11px; font-weight:800; color:#ea580c; background:#ffedd5; padding:3px 8px; border-radius:6px;">Sub-Diarrea / Feci Sfatte</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Consistenza poltigliosa e sfatta. Transito rapido nell'intestino crasso: verificare terapie antibiotiche in corso o intolleranze.
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(6, 'Semiliquida', 'Pezzi pastosi sfaldati')" style="background:#ffedd5; color:#ea580c; border:1px solid #fed7aa; font-weight:800; font-size:11.5px; padding:3px 10px; border-radius:6px; cursor:pointer;">✍️ Registra Tipo 6 in Cartella</button></div>
+            </div>
+
+            <!-- TIPO 7 -->
+            <div class="bristol-level-card" id="bcard-7" onclick="selezionaLivelloBristol(7)" style="background:#ffffff; border:1.5px solid #fecaca; border-left:8px solid #dc2626; border-radius:12px; padding:10px 14px; cursor:pointer; transition:all 0.15s ease; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:18px;">💧</span>
+                  <strong style="color:#0f172a; font-size:13.5px;">Tipo 7: Acquosa, Senza Pezzi Solidi</strong>
+                </div>
+                <span style="font-size:11px; font-weight:800; color:#dc2626; background:#fee2e2; padding:3px 8px; border-radius:6px;">Diarrea Conclamata</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:5px; line-height:1.35;">
+                Completamente liquida. Alto rischio di <strong>disidratazione</strong> ed escoriazioni cutanee da umidità da pannolone. <em>Cosa fare: idratazione con sali minerali, protezione cute e contattare subito il medico se si ripete.</em>
+              </div>
+              <div style="margin-top:6px; text-align:right;"><button type="button" onclick="compilaAlvoDaBristol(7, 'Liquida (Diarrea)', 'Liquida acquosa')" style="background:#fee2e2; color:#b91c1c; border:1px solid #f87171; font-weight:800; font-size:11.5px; padding:3px 10px; border-radius:6px; cursor:pointer;">✍️ Registra Tipo 7 in Cartella</button></div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- FOOTER DELLA MODALE -->
+      <div class="modal-footer" style="background:#ffffff; border-top:1px solid #e2e8f0; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button type="button" onclick="chiudiGuidaScalaBristolModal(); openModal('modal-alvo');" style="background:#ea580c; color:#ffffff; font-weight:800; font-size:12.5px; border:none; padding:8px 16px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+          <span>✍️</span> <span>Compila Scheda Evacuazione Paziente</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="chiudiGuidaScalaBristolModal()">Chiudi Guida</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+// ==============================================================================
+// GESTIONE GUIDA COLORE DELLE URINE & VOCE ELSA (SUPPORTO FAMILIARI)
+// ==============================================================================
+let _audioGuidaUrine = null;
+let _isAudioGuidaUrineInRiproduzione = false;
+
+function apriGuidaColoreUrineModal() {
+    const modal = document.getElementById('modal-guida-colore-urine');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function chiudiGuidaColoreUrineModal() {
+    const modal = document.getElementById('modal-guida-colore-urine');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    fermaAudioGuidaColoreUrine();
+}
+
+function toggleAudioGuidaColoreUrine() {
+    if (_isAudioGuidaUrineInRiproduzione) {
+        fermaAudioGuidaColoreUrine();
+        return;
+    }
+    avviaAudioGuidaColoreUrine();
+}
+
+function avviaAudioGuidaColoreUrine() {
+    fermaAudioGuidaColoreUrine();
+    
+    // File audio naturale generato con ElsaNeural
+    const audioPath = '/careassist/assets/audio_guida/guida_colore_urine.mp3?v=' + Date.now();
+    _audioGuidaUrine = new Audio(audioPath);
+    _isAudioGuidaUrineInRiproduzione = true;
+    aggiornaStatoTastoAudioGuidaUrine(true);
+
+    _audioGuidaUrine.onended = function() {
+        fermaAudioGuidaColoreUrine();
+    };
+
+    _audioGuidaUrine.onerror = function(err) {
+        console.warn('Audio Elsa locale non raggiungibile, fallback su TTS sintetizzato:', err);
+        // Fallback vocale di sintesi browser
+        if ('speechSynthesis' in window) {
+            const testo = "Guida al colore delle urine per familiari. Il colore trasparente indica molta acqua bevuta. Il giallo paglierino è la condizione ideale di salute e idratazione. Il giallo scuro e ambrato segnala disidratazione: occorre offrire acqua al paziente. Le tonalità arancioni possono dipendere da farmaci. Le sfumature rosa o rosse indicano possibili tracce di sangue o infezione: in questo caso avvisa tempestivamente il medico curante.";
+            const utter = new SpeechSynthesisUtterance(testo);
+            utter.lang = 'it-IT';
+            utter.rate = 1.0;
+            utter.onend = function() { fermaAudioGuidaColoreUrine(); };
+            utter.onerror = function() { fermaAudioGuidaColoreUrine(); };
+            window.speechSynthesis.speak(utter);
+        } else {
+            fermaAudioGuidaColoreUrine();
+        }
+    };
+
+    _audioGuidaUrine.play().catch(function(e) {
+        console.warn('Errore avvio audio:', e);
+        fermaAudioGuidaColoreUrine();
+    });
+}
+
+function fermaAudioGuidaColoreUrine() {
+    if (_audioGuidaUrine) {
+        try {
+            _audioGuidaUrine.pause();
+            _audioGuidaUrine.currentTime = 0;
+        } catch(e){}
+        _audioGuidaUrine = null;
+    }
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    _isAudioGuidaUrineInRiproduzione = false;
+    aggiornaStatoTastoAudioGuidaUrine(false);
+}
+
+function aggiornaStatoTastoAudioGuidaUrine(inRiproduzione) {
+    const btn = document.getElementById('btnAudioGuidaUrine');
+    const ico = document.getElementById('icoAudioGuidaUrine');
+    const txt = document.getElementById('txtAudioGuidaUrine');
+    if (!btn) return;
+
+    if (inRiproduzione) {
+        if (ico) ico.textContent = '⏹️';
+        if (txt) txt.textContent = 'Ferma Voce';
+        btn.style.background = 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)';
+        btn.style.borderColor = '#f87171';
+    } else {
+        if (ico) ico.textContent = '🔊';
+        if (txt) txt.textContent = 'Ascolta con Elsa';
+        btn.style.background = '#10b981';
+        btn.style.borderColor = '#34d399';
+    }
+}
+
+function selezionaLivelloUrine(tipo) {
+    // Evidenzia visivamente la card cliccata
+    const cards = document.querySelectorAll('.urine-level-card');
+    cards.forEach(c => c.style.transform = 'none');
+    event.currentTarget.style.transform = 'scale(1.02)';
+}
+
+// ==============================================================================
+// 1-CLIC PRECOMPILAZIONE DA GUIDA BRISTOL E GUIDA URINE
+// ==============================================================================
+function compilaAlvoDaBristol(tipoNumero, consistenzaValore, notaDefault) {
+    chiudiGuidaScalaBristolModal();
+    openModal('modal-alvo');
+    setTimeout(() => {
+        const sel = document.getElementById('alvo-consistenza');
+        if (sel) {
+            // Mappa i 7 tipi alle opzioni della select
+            if (tipoNumero === 1 || tipoNumero === 2) {
+                sel.value = 'Dura / Caprina (Stipsi)';
+            } else if (tipoNumero === 3 || tipoNumero === 4) {
+                sel.value = 'Normale e Formata';
+            } else if (tipoNumero === 5) {
+                sel.value = 'Morbida';
+            } else if (tipoNumero === 6) {
+                sel.value = 'Semiliquida';
+            } else if (tipoNumero === 7) {
+                sel.value = 'Liquida (Diarrea)';
+            }
+        }
+        const noteField = document.getElementById('alvo-note');
+        if (noteField && !noteField.value) {
+            noteField.value = 'Tipo ' + tipoNumero + ' Bristol (' + notaDefault + ')';
+        }
+    }, 150);
+}
+
+function compilaDiuresiDaColore(valoreAspetto, notaDefault) {
+    chiudiGuidaColoreUrineModal();
+    openModal('modal-diuresi');
+    setTimeout(() => {
+        const sel = document.getElementById('diuresi-aspetto');
+        if (sel) {
+            sel.value = valoreAspetto;
+        }
+        const noteField = document.getElementById('diuresi-note');
+        if (noteField && !noteField.value) {
+            noteField.value = notaDefault;
+        }
+    }, 150);
+}
+
+</script>
+
+<script>
+// ==============================================================================
+// GESTIONE GUIDA SCALA DI BRISTOL & VOCE ELSA (SUPPORTO FAMILIARI)
+// ==============================================================================
+let _audioGuidaBristol = null;
+let _isAudioGuidaBristolInRiproduzione = false;
+
+function apriGuidaScalaBristolModal() {
+    const modal = document.getElementById('modal-guida-scala-bristol');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function chiudiGuidaScalaBristolModal() {
+    const modal = document.getElementById('modal-guida-scala-bristol');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    fermaAudioGuidaScalaBristol();
+}
+
+function toggleAudioGuidaScalaBristol() {
+    if (_isAudioGuidaBristolInRiproduzione) {
+        fermaAudioGuidaScalaBristol();
+        return;
+    }
+    avviaAudioGuidaScalaBristol();
+}
+
+function avviaAudioGuidaScalaBristol() {
+    fermaAudioGuidaScalaBristol();
+    
+    // File audio naturale generato con ElsaNeural
+    const audioPath = '/careassist/assets/audio_guida/guida_scala_bristol.mp3?v=' + Date.now();
+    _audioGuidaBristol = new Audio(audioPath);
+    _isAudioGuidaBristolInRiproduzione = true;
+    aggiornaStatoTastoAudioGuidaBristol(true);
+
+    _audioGuidaBristol.onended = function() {
+        fermaAudioGuidaScalaBristol();
+    };
+
+    _audioGuidaBristol.onerror = function(err) {
+        console.warn('Audio Elsa locale Bristol non raggiungibile, fallback su TTS sintetizzato:', err);
+        if ('speechSynthesis' in window) {
+            const testo = "Guida rapida alla Scala delle Feci di Bristol per familiari e caregiver. La Scala di Bristol classifica le feci in sette forme per capire subito la salute intestinale. Il Tipo 1 e il Tipo 2 indicano stipsi: aumentare acqua e fibre. Il Tipo 3 e il Tipo 4 rappresentano la condizione ideale e fisiologica. Il Tipo 5, 6 e 7 indicano feci sfatte o diarrea: proteggere la cute e se persistono avvisare il medico.";
+            const utter = new SpeechSynthesisUtterance(testo);
+            utter.lang = 'it-IT';
+            utter.rate = 1.0;
+            utter.onend = function() { fermaAudioGuidaScalaBristol(); };
+            utter.onerror = function() { fermaAudioGuidaScalaBristol(); };
+            window.speechSynthesis.speak(utter);
+        } else {
+            fermaAudioGuidaScalaBristol();
+        }
+    };
+
+    _audioGuidaBristol.play().catch(function(e) {
+        console.warn('Errore avvio audio Bristol:', e);
+        fermaAudioGuidaScalaBristol();
+    });
+}
+
+function fermaAudioGuidaScalaBristol() {
+    if (_audioGuidaBristol) {
+        try {
+            _audioGuidaBristol.pause();
+            _audioGuidaBristol.currentTime = 0;
+        } catch(e){}
+        _audioGuidaBristol = null;
+    }
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    _isAudioGuidaBristolInRiproduzione = false;
+    aggiornaStatoTastoAudioGuidaBristol(false);
+}
+
+function aggiornaStatoTastoAudioGuidaBristol(inRiproduzione) {
+    const btn = document.getElementById('btnAudioGuidaBristol');
+    const ico = document.getElementById('icoAudioGuidaBristol');
+    const txt = document.getElementById('txtAudioGuidaBristol');
+    if (!btn) return;
+
+    if (inRiproduzione) {
+        if (ico) ico.textContent = '⏹️';
+        if (txt) txt.textContent = 'Ferma Voce';
+        btn.style.background = 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)';
+        btn.style.borderColor = '#f87171';
+    } else {
+        if (ico) ico.textContent = '🔊';
+        if (txt) txt.textContent = 'Ascolta con Elsa';
+        btn.style.background = '#10b981';
+        btn.style.borderColor = '#34d399';
+    }
+}
+
+function selezionaLivelloBristol(num) {
+    const cards = document.querySelectorAll('.bristol-level-card');
+    cards.forEach(c => {
+        c.style.transform = 'none';
+        c.style.boxShadow = '0 2px 6px rgba(0,0,0,0.03)';
+    });
+    const target = document.getElementById('bcard-' + num);
+    if (target) {
+        target.style.transform = 'scale(1.02)';
+        target.style.boxShadow = '0 8px 20px rgba(234,88,12,0.2)';
+    }
+}
+</script>
+
+
+
+<script>
+function impostaColoreDiuresiRapido(valore, spiegazione, bg, border) {
+    const sel = document.getElementById('diuresi-aspetto');
+    if (sel) {
+        sel.value = valore;
+    }
+    const box = document.getElementById('boxDettaglioUrineRapido');
+    if (box) {
+        box.style.background = bg || '#ffffff';
+        box.style.borderColor = border || '#cbd5e1';
+        box.innerHTML = '<strong>' + valore + ':</strong> ' + spiegazione;
+    }
+    const note = document.getElementById('diuresi-note');
+    if (note && !note.value) {
+        if (valore.includes('disidratazione') || valore.includes('Ambrato')) {
+            note.value = 'Urine scure: somministrata acqua';
+        } else if (valore.includes('Rosso') || valore.includes('Rosa')) {
+            note.value = 'Tracce rosate notate in data odierna: informare medico';
+        }
+    }
+}
+
+function aggiornaDettaglioColoreSelezionato(valore) {
+    const box = document.getElementById('boxDettaglioUrineRapido');
+    if (!box) return;
+    if (valore.includes('Trasparente')) {
+        box.innerHTML = '💧 <strong>Idratazione molto elevata:</strong> Il paziente sta bevendo in abbondanza.';
+        box.style.background = '#f8fafc';
+    } else if (valore.includes('paglierino')) {
+        box.innerHTML = '✨ <strong>Condizione Ideale:</strong> Equilibrio idrico ottimale e buona salute renale.';
+        box.style.background = '#fef9c3';
+    } else if (valore.includes('Giallo scuro') || valore.includes('Ipercromiche')) {
+        box.innerHTML = '⚠️ <strong>Poca acqua (Disidratazione):</strong> Offri al paziente liquidi a piccoli sorsi.';
+        box.style.background = '#ffedd5';
+    } else if (valore.includes('Ambrato')) {
+        box.innerHTML = '🟤 <strong>Disidratazione marcata:</strong> Stimolare l&#39;idratazione durante la giornata.';
+        box.style.background = '#ffedd5';
+    } else if (valore.includes('Rosa') || valore.includes('Rosso')) {
+        box.innerHTML = '🚨 <strong>Possibile presenza sangue:</strong> Segnala la situazione al medico o infermiere.';
+        box.style.background = '#ffe4e6';
+    } else {
+        box.innerHTML = '💡 <strong>Aspetto registrato:</strong> ' + valore;
+        box.style.background = '#ffffff';
+    }
+}
+</script>
+
 </body>
 
 </html>

@@ -2331,7 +2331,7 @@ app.post('/api/shutdown', (req, res) => {
     res.json({ success: true });
     setTimeout(() => {
         const { spawn } = require('child_process');
-        const child = spawn('cmd.exe', ['/c', 'timeout /t 1 /nobreak >nul & taskkill /IM node.exe /F /T & taskkill /IM cloudflared.exe /F /T'], {
+        const child = spawn('cmd.exe', ['/c', 'timeout /t 1 /nobreak >nul & taskkill /IM msedge.exe /F & taskkill /IM chrome.exe /F & taskkill /IM node.exe /F /T & taskkill /IM cloudflared.exe /F /T'], {
             detached: true,
             windowsHide: true,
             stdio: 'ignore'
@@ -3281,7 +3281,7 @@ app.get(['/api/tts-umano', '/careassist/api/tts-umano'], async (req, res) => {
         const rawText = String(req.query.text || '').slice(0, 1800);
         const voiceParam = String(req.query.voice || 'elsa').toLowerCase();
         const voiceName = voiceParam === 'diego' ? 'it-IT-DiegoNeural'
-            : (voiceParam === 'giuseppe' ? 'it-IT-GiuseppeNeural' : (voiceParam === 'enea' || voiceParam === 'ciro' ? 'it-IT-EneaNeural' : (voiceParam === 'isabella' ? 'it-IT-IsabellaNeural' : 'it-IT-ElsaNeural'));
+            : (voiceParam === 'giuseppe' ? 'it-IT-GiuseppeNeural' : (voiceParam === 'enea' || voiceParam === 'ciro' ? 'it-IT-EneaNeural' : (voiceParam === 'isabella' ? 'it-IT-IsabellaNeural' : 'it-IT-ElsaNeural')));
         if (!rawText.trim()) {
             return res.status(400).json({ error: 'Testo mancante' });
         }
