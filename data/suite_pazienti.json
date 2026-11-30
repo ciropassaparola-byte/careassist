@@ -2384,6 +2384,14 @@
           "posizione": "Supino (Schiena a letto)",
           "cute": "Integra e rosea (Iniziale)",
           "operatore": "Sistema Automatico CareAssist"
+        },
+        {
+          "id": "log_1796050660723",
+          "tipo": "postura",
+          "timestamp": "2026-11-30T14:57:40.723Z",
+          "posizione": "Supino (Schiena a letto)",
+          "cute": "Integra e rosea (Iniziale)",
+          "operatore": "Sistema Automatico CareAssist"
         }
       ],
       "visite": [
@@ -5436,7 +5444,7 @@
           "quantitaQuota": 2,
           "modo": "30 min prima dei pasti a stomaco vuoto con acqua (Parkinson) - ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 50,
-          "scorta": 28,
+          "scorta": 26,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -5556,10 +5564,10 @@
           "quantitaQuota": 1,
           "modo": "A GIORNI ALTERNI con Sivastin - dopo pranzo con acqua (Acido urico / gotta) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 28,
-          "scorta": 79,
+          "scorta": 78,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
-          "fattoOggi": false,
+          "fattoOggi": true,
           "tipoFormulazione": "compressa",
           "penneScorta": 60,
           "unitaDoseDie": 1,
@@ -5572,7 +5580,9 @@
             "medico": "",
             "motivo": ""
           },
-          "ultimaDoseSomministrata": 1
+          "ultimaDoseSomministrata": 1,
+          "fattoOggiTimestamp": 1796050814060,
+          "fattoOggiGiorno": "2026-11-30"
         },
         {
           "id": 1794119857233,
@@ -5584,10 +5594,10 @@
           "quantitaQuota": 2,
           "modo": "30 min prima dei pasti a stomaco vuoto con acqua (Parkinson) - ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 50,
-          "scorta": 28,
+          "scorta": 26,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
-          "fattoOggi": false,
+          "fattoOggi": true,
           "tipoFormulazione": "compressa",
           "penneScorta": 70,
           "unitaDoseDie": 1,
@@ -5600,7 +5610,9 @@
             "medico": "",
             "motivo": ""
           },
-          "ultimaDoseSomministrata": 2
+          "ultimaDoseSomministrata": 2,
+          "fattoOggiTimestamp": 1796050818158,
+          "fattoOggiGiorno": "2026-11-30"
         },
         {
           "id": 1793458294388,
@@ -5612,10 +5624,10 @@
           "quantitaQuota": 1,
           "modo": "A GIORNI ALTERNI con Adenuric - la sera prima di dormire (Statina: colesterolo) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 28,
-          "scorta": 25,
+          "scorta": 24,
           "giorniAlert": 7,
           "cadenzaTipo": "",
-          "fattoOggi": false,
+          "fattoOggi": true,
           "tipoFormulazione": "compressa",
           "penneScorta": 28,
           "unitaDoseDie": 1,
@@ -5628,7 +5640,9 @@
             "medico": "",
             "motivo": ""
           },
-          "ultimaDoseSomministrata": 1
+          "ultimaDoseSomministrata": 1,
+          "fattoOggiTimestamp": 1796050826775,
+          "fattoOggiGiorno": "2026-11-30"
         },
         {
           "id": 1793524442695,
@@ -10565,6 +10579,58 @@
           "timestamp": "2026-11-17T10:00:00.000Z",
           "testo": "📦 Ricevuto carico domiciliare mutandine assorbenti PANTS Serenity (Fornitura trimestrale ASP). Registrato nello storico consegne.",
           "operatore": "CareAssist Pro"
+        },
+        {
+          "id": "reg_pants_1796050660691",
+          "tipo": "ausilio_consegna",
+          "categoria": "Ausili",
+          "data": "2026-11-17",
+          "ora": "11:00",
+          "timestamp": "2026-11-17T10:00:00.000Z",
+          "testo": "📦 Ricevuto carico domiciliare mutandine assorbenti PANTS Serenity (Fornitura trimestrale ASP). Registrato nello storico consegne.",
+          "operatore": "CareAssist Pro"
+        },
+        {
+          "id": "log_1796050814060",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-11-30T15:00:14.060Z",
+          "farmacoId": 1794120309246,
+          "farmaco": "ADENURIC 80 mg",
+          "dosaggio": "80 mg (1 cpr)",
+          "orarioPrevisto": "16:00",
+          "orarioReale": "16:00",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 0 minuti! Orario previsto: 16:00 - Orario effettivo assunzione: 16:00. Rimanenza scorta: 78 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "log_1796050818158",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-11-30T15:00:18.158Z",
+          "farmacoId": 1794119857233,
+          "farmaco": "SINEMET 100+25 mg (2ª dose: 2 cpr - ore 16:00)",
+          "dosaggio": "100/25 mg (2 cpr)",
+          "orarioPrevisto": "16:00",
+          "orarioReale": "16:00",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 0 minuti! Orario previsto: 16:00 - Orario effettivo assunzione: 16:00. Rimanenza scorta: 26 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "log_1796050826775",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-11-30T15:00:26.775Z",
+          "farmacoId": 1793458294388,
+          "farmaco": "SIVASTIN 20 mg",
+          "dosaggio": "20 mg (1 cpr)",
+          "orarioPrevisto": "16:00",
+          "orarioReale": "16:00",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 0 minuti! Orario previsto: 16:00 - Orario effettivo assunzione: 16:00. Rimanenza scorta: 24 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
         }
       ],
       "visite": [
@@ -10815,7 +10881,7 @@
       "lifestyle": "1.2",
       "goal": "mantenimento",
       "diagnosi": "Diabete mellito tipo 2 in terapia insulinica e orale (Xultophy, Diamicron, Forxiga) • Cardiopatia ipertensiva / scompenso cardiaco (Congescor, Triatec, Lasix, Forxiga) • Prevenzione eventi aterotrombotici / antiaggregazione piastrinica (Averelix Clopidogrel) • Morbo di Parkinson / parkinsonismo (Sinemet) • Iperuricemia / gotta (Adenuric) • Osteoartrosi con dolore cronico (Arcoxia) • Ipovitaminosi D (Fedivelle) • Dislipidemia / Ipercolesterolemia (Sivastin)",
-      "lastModified": 1796041954216,
+      "lastModified": 1796050826775,
       "cartelleCroniche": {
         "diabete": {
           "chiave": "diabete",
@@ -14461,5 +14527,5 @@
       "esito": "Ripristinato forzatamente al 75%-100%"
     }
   ],
-  "ultimoAggiornamento": "2026-11-30T14:43:52.564Z"
+  "ultimoAggiornamento": "2026-11-30T15:33:23.569Z"
 }

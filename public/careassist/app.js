@@ -32141,31 +32141,33 @@ function renderMobileNativeView(terapie, p) {
       '<span style="font-size:16px;">➕</span> <span>Nuova Visita</span>' +
       '</button>' +
       '</div>' +
-      '<!-- RIGA 3: GUIDA LETTO + MODIFICA DATI -->' +
+      '<!-- RIGA 3: FECI (ALVO) + URINE (DIURESI) - REGISTRAZIONE CLINICA RAPIDA MOBILE -->' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
-      '<button type="button" onclick="event.stopPropagation(); apriGuidaLettoManovella()" style="min-height:42px; background:#fefce8; color:#854d0e; border:1px solid #fde047; border-radius:12px; padding:6px 10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +
-      '<span style="font-size:15px;">🛏️</span> <span>Guida Letto</span>' +
+      '<button type="button" onclick="event.stopPropagation(); openModal(\'modal-alvo\')" style="min-height:48px; background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color:#92400e; border:1.8px solid #f59e0b; border-radius:12px; padding:8px 10px; font-size:12.5px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(245,158,11,0.2);">' +
+      '<span style="font-size:18px;">💩</span> <span>Segna Feci (Alvo)</span>' +
       '</button>' +
-      '<button type="button" onclick="event.stopPropagation(); apriModificaAnagrafica()" style="min-height:42px; background:#f8fafc; color:#475569; border:1px solid #cbd5e1; border-radius:12px; padding:6px 10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +
-      '<span style="font-size:15px;">✏️</span> <span>Modifica Dati</span>' +
+      '<button type="button" onclick="event.stopPropagation(); openModal(\'modal-diuresi\')" style="min-height:48px; background:linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); color:#9a3412; border:1.8px solid #ea580c; border-radius:12px; padding:8px 10px; font-size:12.5px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(234,88,12,0.2);">' +
+      '<span style="font-size:18px;">🧪</span> <span>Segna Urine</span>' +
       '</button>' +
       '</div>' +
-      '<!-- RIGA 4: CESTINO DI WINDOWS ACCESSIBILE DA SMARTPHONE -->' +
-      '<button type="button" onclick="event.stopPropagation(); apriModalCestino()" style="min-height:44px; background:linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); color:#0369a1; border:1.8px solid #38bdf8; border-radius:14px; padding:8px 14px; font-size:12.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 2px 8px rgba(2,132,199,0.15);">' +
-      '<span style="display:inline-flex; align-items:center; justify-content:center; position:relative;">' +
-      '<svg width="22" height="22" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<ellipse cx="24" cy="43" rx="13" ry="3" fill="rgba(0,0,0,0.2)"/>' +
-      '<path d="M12 14 L15.5 40 C15.8 42 17.5 43.5 19.5 43.5 L28.5 43.5 C30.5 43.5 32.2 42 32.5 40 L36 14 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1.3"/>' +
-      '<line x1="17" y1="18" x2="19" y2="39" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<line x1="24" y1="18" x2="24" y2="39" stroke="rgba(255,255,255,0.5)" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<line x1="31" y1="18" x2="29" y2="39" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<circle cx="24" cy="28" r="5" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 3" opacity="0.95"/>' +
-      '<ellipse cx="24" cy="14" rx="12.5" ry="3.8" fill="#38bdf8" stroke="#0284c7" stroke-width="1.3"/>' +
-      '</svg>' +
-      '</span>' +
-      '<span style="font-family:\'Segoe UI\', system-ui, sans-serif; font-weight:900;">Cestino di Windows</span>' +
-      '<span class="cestino-count-badge" style="display:none; background:#0284c7; color:#ffffff; font-size:10px; font-weight:900; padding:2px 7px; border-radius:10px;">0</span>' +
+      '<!-- RIGA 4: PARAMETRI VITALI + GLICEMIA -->' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+      '<button type="button" onclick="event.stopPropagation(); openModal(\'modal-parametri\')" style="min-height:44px; background:#fef2f2; color:#b91c1c; border:1.5px solid #fca5a5; border-radius:12px; padding:6px 10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +
+      '<span style="font-size:16px;">❤️</span> <span>Febbre & Pressione</span>' +
       '</button>' +
+      '<button type="button" onclick="event.stopPropagation(); openModal(\'modal-glicemia\')" style="min-height:44px; background:#eff6ff; color:#1e40af; border:1.5px solid #93c5fd; border-radius:12px; padding:6px 10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +
+      '<span style="font-size:16px;">🩸</span> <span>Glicemia</span>' +
+      '</button>' +
+      '</div>' +
+      '<!-- RIGA 5: GUIDA LETTO + MODIFICA DATI -->' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+      '<button type="button" onclick="event.stopPropagation(); apriGuidaLettoManovella()" style="min-height:40px; background:#fefce8; color:#854d0e; border:1px solid #fde047; border-radius:12px; padding:6px 10px; font-size:11.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +
+      '<span style="font-size:14px;">🛏️</span> <span>Guida Letto</span>' +
+      '</button>' +
+      '<button type="button" onclick="event.stopPropagation(); apriModificaAnagrafica()" style="min-height:40px; background:#f8fafc; color:#475569; border:1px solid #cbd5e1; border-radius:12px; padding:6px 10px; font-size:11.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +
+      '<span style="font-size:14px;">✏️</span> <span>Modifica Dati</span>' +
+      '</button>' +
+      '</div>' +
       '</div>' +
       '</div>' +
       '<!-- PULSANTI VOCALI MOBILI SIMMETRICI (TOUCH TARGET 48PX) -->' +
