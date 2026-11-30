@@ -447,9 +447,9 @@ function riproduciVoceNaturaleHD(testo, onEndCallback) {
   var ttsTesto = t.length > 2500 ? t.substring(0, 2500) : t;
   var encoded = encodeURIComponent(ttsTesto);
 
-  var cloudUrl = 'https://careassist-suite-pmze.onrender.com/api/tts-umano?voice=elsa&text=' + encoded;
+  var cloudUrl = (window.location && window.location.origin ? window.location.origin : 'https://careassist-kxg8.onrender.com') + '/api/tts-umano?voice=elsa&text=' + encoded;
   var isLocalServer = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-  var primaryUrl = isLocalServer ? ('/api/tts-umano?voice=elsa&text=' + encoded) : cloudUrl;
+  var primaryUrl = '/api/tts-umano?voice=elsa&text=' + encoded;
 
   var isEnded = false;
   function handleEnd() {
@@ -475,14 +475,9 @@ function riproduciVoceNaturaleHD(testo, onEndCallback) {
 
     audio.onerror = function(err) {
       if (audio !== window._audioElementCareAssistAttivo) return;
-      console.warn('[Elsa Neural] Errore riproduzione, tentativo cloud:', err);
-      if (primaryUrl !== cloudUrl) {
-        var cloudAudio = new Audio(cloudUrl);
-        window._audioElementCareAssistAttivo = cloudAudio;
-        _audioElementCareAssistAttivo = cloudAudio;
-        cloudAudio.onended = function() { handleEnd(); };
-        cloudAudio.onerror = function() { handleEnd(); };
-        cloudAudio.play().catch(function() { handleEnd(); });
+      console.warn('[Elsa Neural] Errore riproduzione, fallback sintesi browser:', err);
+      if (typeof parlaFallbackBrowserCareAssist === 'function') {
+        parlaFallbackBrowserCareAssist(ttsTesto, handleEnd);
       } else {
         handleEnd();
       }
@@ -492,14 +487,9 @@ function riproduciVoceNaturaleHD(testo, onEndCallback) {
     if (playPromise !== undefined) {
       playPromise.catch(function(errPlay) {
         if (audio !== window._audioElementCareAssistAttivo) return;
-        console.warn('[Elsa Neural] Play intercettato:', errPlay);
-        if (primaryUrl !== cloudUrl) {
-          var cloudAudio = new Audio(cloudUrl);
-          window._audioElementCareAssistAttivo = cloudAudio;
-          _audioElementCareAssistAttivo = cloudAudio;
-          cloudAudio.onended = function() { handleEnd(); };
-          cloudAudio.onerror = function() { handleEnd(); };
-          cloudAudio.play().catch(function() { handleEnd(); });
+        console.warn('[Elsa Neural] Play intercettato, fallback sintesi browser:', errPlay);
+        if (typeof parlaFallbackBrowserCareAssist === 'function') {
+          parlaFallbackBrowserCareAssist(ttsTesto, handleEnd);
         } else {
           handleEnd();
         }
@@ -29342,7 +29332,7 @@ function precaricaAudioGuidaContestuale(chiave) {
   var ttsTesto = testo.length > 2500 ? testo.substring(0, 2500) : testo;
   var encoded = encodeURIComponent(ttsTesto);
   var isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-  var url = (isLocal ? '/api/tts-umano' : 'https://careassist-suite-pmze.onrender.com/api/tts-umano') + '?voice=elsa&text=' + encoded;
+  var url = '/api/tts-umano?voice=elsa&text=' + encoded;
 
   try {
     _testoAudioPrecaricato = testo;
