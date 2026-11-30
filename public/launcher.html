@@ -1061,13 +1061,158 @@ body::-webkit-scrollbar,
 }
 </style>
 
+
+<style>
+/* DOCK MOBILE TOUCH GRID */
+@media (max-width: 768px) {
+    .command-dock-wrapper {
+        margin-top: 1.5rem !important;
+        padding: 0 4px !important;
+    }
+    .command-dock {
+        padding: 14px 10px !important;
+        border-radius: 20px !important;
+    }
+    .command-dock > div {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 6px !important;
+    }
+    .command-dock .dock-btn {
+        flex: 1 1 calc(50% - 8px) !important;
+        min-width: 135px !important;
+        max-width: 100% !important;
+        min-height: 42px !important;
+        font-size: 11px !important;
+        padding: 8px 10px !important;
+        justify-content: center !important;
+    }
+}
+</style>
+
 </head>
+
+<script>
+    // FUNZIONI UNIVERSALI DI GESTIONE ESCI & SPEGNI (DISPONIBILI SEMPRE E OVUNQUE)
+    function eseguiUscitaSuiteSicura() {
+        try {
+            sessionStorage.clear();
+            sessionStorage.setItem('milella_app_locked', 'true');
+            localStorage.setItem('milella_app_locked', 'true');
+            sessionStorage.removeItem('milella_session_unlocked');
+            sessionStorage.removeItem('salute_session_unlocked');
+            sessionStorage.removeItem('isLogged');
+            localStorage.removeItem('milella_session_unlocked');
+            localStorage.removeItem('milella_session_unlocked_time');
+            localStorage.removeItem('milella_admin_pin');
+            localStorage.removeItem('milella_token');
+        } catch(e){}
+
+        document.documentElement.classList.remove('suite-already-unlocked');
+
+        // Chiudi tutti gli eventuali popup aperti
+        ['modalLoginOperatore', 'modalAdminLogin', 'modalGestioneOperatori', 
+         'elsaVoiceModal', 'kpiDirezionaleModal', 'cloudSwitcherModal',
+         'qrPromoModal', 'confirmModal', 'shutdownModal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+
+        // Mostra direttamente il Gate di Blocco
+        const gate = document.getElementById('gateBloccoIngresso');
+        if (gate) {
+            gate.style.display = 'flex';
+            gate.style.opacity = '1';
+            const pinIn = document.getElementById('inputPinGate');
+            if (pinIn) {
+                pinIn.value = '';
+                try { pinIn.focus(); } catch(e){}
+            }
+            const err = document.getElementById('gateErrorMsg');
+            if (err) err.style.display = 'none';
+        }
+
+        // Mostra anche la modale arrivederci se presente
+        const arr = document.getElementById('modalArrivederciSuite');
+        if (arr) {
+            arr.style.display = 'flex';
+            if (typeof precaricaAudioArrivederci === 'function') {
+                try { precaricaAudioArrivederci(); } catch(e){}
+            }
+        }
+    }
+    window.eseguiUscitaSuiteSicura = eseguiUscitaSuiteSicura;
+    window.mostraMascheraArrivederci = eseguiUscitaSuiteSicura;
+    window.esciAdmin = eseguiUscitaSuiteSicura;
+
+    function eseguiSpegnimentoSuiteDiretto() {
+        const arr = document.getElementById('modalArrivederciSuite');
+        if (arr) arr.style.display = 'none';
+
+        const cm = document.getElementById('confirmModal');
+        if (cm) {
+            cm.style.display = 'flex';
+            cm.style.zIndex = '999999999';
+            return;
+        }
+
+        procediSpegnimentoDefinitivo();
+    }
+    window.eseguiSpegnimentoSuiteDiretto = eseguiSpegnimentoSuiteDiretto;
+    window.apriModalSpegnimentoCompleto = eseguiSpegnimentoSuiteDiretto;
+
+    async function procediSpegnimentoDefinitivo() {
+        const isCloudRender = window.location.hostname.includes('onrender.com');
+        const cm = document.getElementById('confirmModal');
+        if (cm) cm.style.display = 'none';
+
+        const shutdownModal = document.getElementById('shutdownModal');
+        if (shutdownModal) {
+            shutdownModal.classList.remove('done');
+            shutdownModal.style.display = 'flex';
+            shutdownModal.style.zIndex = '999999999';
+        }
+
+        const shutdownTitle = document.getElementById('sdTitle');
+        const shutdownText = document.getElementById('sdText');
+        if (shutdownTitle) shutdownTitle.textContent = 'Salvataggio dati';
+        if (shutdownText) shutdownText.innerHTML = 'Salvataggio automatico dei dati in corso...<br>Attendere.';
+
+        try { await fetch('/api/backup-inventario', { method: 'POST' }); } catch(e){}
+
+        if (shutdownTitle) shutdownTitle.textContent = 'Arresto in corso';
+        if (shutdownText) shutdownText.innerHTML = 'Il sistema e il server si stanno spegnendo.<br>Attendere prego.';
+
+        try {
+            if (!isCloudRender) { await fetch('/api/shutdown', { method: 'POST' }); }
+        } catch(e){}
+
+        setTimeout(() => {
+            if (shutdownTitle) shutdownTitle.textContent = 'Postazione Spenta';
+            if (shutdownText) shutdownText.innerHTML = 'I dati sono stati salvati e crittografati in sicurezza.<br>Sessione terminata con successo.';
+            if (shutdownModal) shutdownModal.classList.add('done');
+            eseguiUscitaSuiteSicura();
+            setTimeout(() => {
+                try { window.open('', '_self', ''); window.close(); } catch(e){}
+            }, 800);
+        }, 700);
+    }
+    window.procediSpegnimentoDefinitivo = procediSpegnimentoDefinitivo;
+</script>
+
 <body>
 <script>
     (function(){
       try {
         localStorage.removeItem('milella_session_unlocked');
         localStorage.removeItem('milella_session_unlocked_time');
+        // All'avvio del browser o riapertura finestra, azzera sempre lo sblocco per mostrare il Gate
+        var navInterna = false;
+        try { navInterna = window.name === 'milella_internal_nav'; } catch(e){}
+        if (!navInterna) {
+          sessionStorage.removeItem('milella_session_unlocked');
+        }
         var isLocked = sessionStorage.getItem('milella_app_locked') === 'true';
         var hasUnlocked = sessionStorage.getItem('milella_session_unlocked') === 'true';
         var unlocked = !isLocked && hasUnlocked;
@@ -1242,9 +1387,15 @@ body::-webkit-scrollbar,
                 </div>
 
                 <!-- Footer Assistenza -->
-                <div style="margin-top:1.2rem; display:flex; justify-content:center; gap:8px;">
-                      <button type="button" onclick="mostraMascheraArrivederci()" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); color:#cbd5e1; font-size:12px; font-weight:700; padding:8px 16px; border-radius:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'; this.style.color='#fca5a5'; this.style.borderColor='rgba(239,68,68,0.4)';" onmouseout="this.style.background='rgba(255,255,255,0.06)'; this.style.color='#cbd5e1'; this.style.borderColor='rgba(255,255,255,0.18)';">
-                          <span>🚪</span> <span>Esci / Chiudi Schermata</span>
+                <div style="margin-top:1.4rem; width:100%; display:flex; justify-content:center;">
+                      <button type="button" onclick="eseguiSpegnimentoSuiteDiretto()" 
+                          style="width:100%; min-height:54px; background:linear-gradient(135deg, rgba(239,68,68,0.35) 0%, rgba(185,28,28,0.45) 100%); border:2px solid #ef4444; color:#ffffff; font-size:14.5px; font-weight:900; letter-spacing:1px; padding:12px 20px; border-radius:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 24px rgba(239,68,68,0.35), inset 0 0 15px rgba(239,68,68,0.25); transition:all 0.2s; text-transform:uppercase;"
+                          onmouseover="this.style.background='linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'; this.style.boxShadow='0 10px 30px rgba(239,68,68,0.5)';"
+                          onmouseout="this.style.background='linear-gradient(135deg, rgba(239,68,68,0.25) 0%, rgba(185,28,28,0.35) 100%)'; this.style.boxShadow='0 8px 24px rgba(239,68,68,0.3)';"
+                          onmousedown="this.style.transform='scale(0.98)'"
+                          onmouseup="this.style.transform='scale(1)'">
+                          <span style="font-size:22px; filter:drop-shadow(0 0 6px rgba(255,255,255,0.6));">🛑</span>
+                          <span>ESCI / CHIUDI POSTAZIONE (SPEGNI)</span>
                       </button>
                   </div>
                   <div style="font-size:11.5px; color:#f3e5ab; margin-top:1.2rem; opacity:0.85;">
@@ -1478,7 +1629,7 @@ body::-webkit-scrollbar,
                         🔑 PIN
                     </button>
 
-                    <button id="btnLogoutRole" onclick="mostraMascheraArrivederci()" title="Blocca la Suite e richiedi il PIN" class="top-btn-logout">
+                    <button id="btnLogoutRole" type="button" onclick="eseguiUscitaSuiteSicura()" title="Blocca la Suite e richiedi il PIN" class="top-btn-logout" style="cursor:pointer; display:inline-flex !important; align-items:center; gap:6px;">
                         <span>🔒</span> <span class="logout-label">Esci</span>
                     </button>
                 </div>
@@ -2650,7 +2801,7 @@ body::-webkit-scrollbar,
                 <button type="button" id="btnCancelShutdown" onclick="document.getElementById('confirmModal').style.display='none';" style="flex:1; background:rgba(255,255,255,0.08); color:#e2e8f0; border:1.5px solid rgba(255,255,255,0.2); padding:13px 18px; border-radius:14px; font-size:13.5px; font-weight:700; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.16)'" onmouseout="this.style.background='rgba(255,255,255,0.08)'">
                     Annulla
                 </button>
-                <button type="button" id="btnConfirmShutdown" style="flex:1.2; background:linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color:#ffffff; border:none; padding:13px 18px; border-radius:14px; font-size:13.5px; font-weight:800; cursor:pointer; box-shadow:0 6px 20px rgba(239,68,68,0.45); transition:transform 0.15s, box-shadow 0.15s; display:flex; align-items:center; justify-content:center; gap:8px;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                <button type="button" id="btnConfirmShutdown" onclick="procediSpegnimentoDefinitivo()" style="flex:1.2; background:linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color:#ffffff; border:none; padding:13px 18px; border-radius:14px; font-size:13.5px; font-weight:800; cursor:pointer; box-shadow:0 6px 20px rgba(239,68,68,0.45); transition:transform 0.15s, box-shadow 0.15s; display:flex; align-items:center; justify-content:center; gap:8px;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
                     <span>🛑</span> <span>Sì, Spegni Ora</span>
                 </button>
             </div>
@@ -6874,6 +7025,7 @@ body::-webkit-scrollbar,
     // 1. SINGLE SIGN-ON (SSO) CENTRALIZZATO PER TUTTE LE 8 APP DELLA SUITE
     // ==============================================================================
     function navigaVersoApp(url) {
+        try { window.name = "milella_internal_nav"; } catch(e){}
         isNavigatingInternalApp = true;
         try { sessionStorage.setItem("isLogged", "true"); } catch(e){}
         if (!url) return;
@@ -7601,7 +7753,7 @@ body::-webkit-scrollbar,
         </button>
 
         <!-- Pulsante Spegnimento / Chiusura Completa -->
-        <button type="button" onclick="document.getElementById('modalArrivederciSuite').style.display='none'; document.getElementById('confirmModal').style.display='flex';" style="width:100%; background:rgba(239,68,68,0.12); border:1.5px solid rgba(239,68,68,0.35); color:#fca5a5; font-weight:800; font-size:13px; padding:11px 16px; border-radius:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.22)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'">
+        <button type="button" onclick="apriModalSpegnimentoCompleto();" style="width:100%; background:rgba(239,68,68,0.12); border:1.5px solid rgba(239,68,68,0.35); color:#fca5a5; font-weight:800; font-size:13px; padding:11px 16px; border-radius:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.22)'" onmouseout="this.style.background='rgba(239,68,68,0.12)'">
             <span>🛑</span> <span>Spegni Postazione / Esci Definitivamente</span>
         </button>
 
@@ -7786,17 +7938,23 @@ body::-webkit-scrollbar,
         localStorage.removeItem('milella_session_unlocked_time');
         localStorage.removeItem('milella_admin_pin');
         localStorage.removeItem('milella_token');
-        currentAdminPin = '';
-        currentAppAbilitate = [];
+        try { currentAdminPin = ''; } catch(e){}
+        try { currentAppAbilitate = []; } catch(e){}
+        try { currentRole = 'operatore'; } catch(e){}
         document.documentElement.classList.remove('suite-already-unlocked');
 
-        // Chiudi altri modali aperti
-        const modLogin = document.getElementById('modalLoginOperatore'); if (modLogin) modLogin.style.display = 'none';
-        const modAdmin = document.getElementById('modalAdminLogin'); if (modAdmin) modAdmin.style.display = 'none';
-        const modOps = document.getElementById('modalGestioneOperatori'); if (modOps) modOps.style.display = 'none';
-        const gate = document.getElementById('gateBloccoIngresso'); if (gate) gate.style.display = 'none';
+        // Chiudi tutti i modali aperti
+        const modaliDaChiudere = [
+            'modalLoginOperatore', 'modalAdminLogin', 'modalGestioneOperatori', 
+            'elsaVoiceModal', 'kpiDirezionaleModal', 'cloudSwitcherModal',
+            'qrPromoModal', 'confirmModal', 'shutdownModal'
+        ];
+        modaliDaChiudere.forEach(id => {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'none';
+        });
 
-        // Mostra la maschera elegante di arrivederci
+        // Mostra la maschera elegante di arrivederci (o direttamente il Gate di blocco)
         const arrivederci = document.getElementById('modalArrivederciSuite');
         if (arrivederci) {
             arrivederci.style.setProperty('display', 'flex', 'important');
@@ -7804,6 +7962,19 @@ body::-webkit-scrollbar,
             precaricaAudioArrivederci();
         }
     }
+    window.mostraMascheraArrivederci = mostraMascheraArrivederci;
+    // FUNZIONE GLOBALE CONFERMA & SPEGNIMENTO ROBUSTA SU TUTTI I DISPOSITIVI
+    function apriModalSpegnimentoCompleto() {
+        const arr = document.getElementById('modalArrivederciSuite');
+        if (arr) arr.style.display = 'none';
+        const cm = document.getElementById('confirmModal');
+        if (cm) {
+            cm.style.display = 'flex';
+            cm.style.zIndex = '99999999';
+        }
+    }
+    window.apriModalSpegnimentoCompleto = apriModalSpegnimentoCompleto;
+    
 
     function riapriAccessoSuite() {
         const arrivederci = document.getElementById('modalArrivederciSuite');
