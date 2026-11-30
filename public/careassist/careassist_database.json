@@ -1,5 +1,5 @@
 {
-  "activePazienteId": "paz_rosa",
+  "activePazienteId": "paz_angela",
   "pazienti": [
     {
       "id": "paz_aldo",
@@ -2376,6 +2376,14 @@
           "azione": "somministrazione",
           "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 0 minuti! Orario previsto: 13:30 - Orario effettivo assunzione: 13:30. Rimanenza scorta: 514 cpr.",
           "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "log_1796049559581",
+          "tipo": "postura",
+          "timestamp": "2026-11-30T14:39:19.581Z",
+          "posizione": "Supino (Schiena a letto)",
+          "cute": "Integra e rosea (Iniziale)",
+          "operatore": "Sistema Automatico CareAssist"
         }
       ],
       "visite": [
@@ -2751,10 +2759,12 @@
           "dosaggio": "80 mg/ml (Gel orale / Bustina)",
           "modo": "1 ora dopo i pasti o al bisogno (Antiacido gastroprotettore contro bruciore e reflusso)",
           "cprPerScatola": 20,
-          "scorta": 4,
+          "scorta": 3,
           "farmacia": "Farmacia MACARIO",
-          "fattoOggi": false,
-          "ultimaDoseSomministrata": 1
+          "fattoOggi": true,
+          "ultimaDoseSomministrata": 1,
+          "fattoOggiTimestamp": 1796049571326,
+          "fattoOggiGiorno": "2026-11-30"
         },
         {
           "id": 207,
@@ -5113,6 +5123,20 @@
           "azione": "somministrazione",
           "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 1 minuti! Orario previsto: 13:30 - Orario effettivo assunzione: 13:31. Rimanenza scorta: 221 cpr.",
           "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "log_1796049571327",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-11-30T14:39:31.326Z",
+          "farmacoId": 206,
+          "farmaco": "Riopan 80 mg/ml (Magaldrato)",
+          "dosaggio": "80 mg/ml (Gel orale / Bustina)",
+          "orarioPrevisto": "15:30",
+          "orarioReale": "15:39",
+          "minutiRitardo": 9,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 9 minuti! Orario previsto: 15:30 - Orario effettivo assunzione: 15:39. Rimanenza scorta: 3 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
         }
       ],
       "visite": [
@@ -5265,7 +5289,7 @@
       "lifestyle": "1.2",
       "goal": "mantenimento",
       "diagnosi": "Ipertensione arteriosa sistemica in polichemioterapia • Sindrome delle Apnee Ostruttive nel Sonno (OSAS) con indicazione ausilio CPAP notturna • Dislipidemia / Ipercolesterolemia • Iperuricemia con rischio gotta • Ipovitaminosi D3 (in integrazione ciclica con DIBASE) • Reflusso gastroesofageo / gastrite",
-      "lastModified": 1796041883745
+      "lastModified": 1796049571327
     },
     {
       "id": "paz_rosa",
@@ -10531,6 +10555,16 @@
           "azione": "somministrazione",
           "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 2 minuti! Orario previsto: 13:30 - Orario effettivo assunzione: 13:32. Rimanenza scorta: 48 cpr.",
           "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "reg_pants_1796049559552",
+          "tipo": "ausilio_consegna",
+          "categoria": "Ausili",
+          "data": "2026-11-17",
+          "ora": "11:00",
+          "timestamp": "2026-11-17T10:00:00.000Z",
+          "testo": "📦 Ricevuto carico domiciliare mutandine assorbenti PANTS Serenity (Fornitura trimestrale ASP). Registrato nello storico consegne.",
+          "operatore": "CareAssist Pro"
         }
       ],
       "visite": [
@@ -13338,14 +13372,14 @@
       "lastModified": 1796040087679
     }
   ],
-  "lastModified": 1796041954216,
+  "lastModified": 1796049571327,
   "lastModifiedDevice": "pc",
   "lastModifiedBy": {
     "nome": "Admin",
     "ruolo": "admin",
-    "paziente": "Rosa Annunziata Cavalcante",
-    "ora": "13:32",
-    "timestamp": 1796041954216
+    "paziente": "Angela Mazzicone",
+    "ora": "15:39",
+    "timestamp": 1796049571327
   },
   "ultimoGiornoOperativo": "2026-11-30",
   "aldoVimpatInizializzato2026": true,
@@ -13374,7 +13408,7 @@
     "attivo": true,
     "livelloMinimo": "75%",
     "dispositivo": "PC Postazione",
-    "ora": "13:32:22",
+    "ora": "15:39:24",
     "motivo": "Allarme Terapia in Corso / Scaduta"
   },
   "_auditAntiFurbiVolume": [

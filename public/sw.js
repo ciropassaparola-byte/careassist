@@ -1,5 +1,5 @@
 // Service Worker - Suite Gestionale C. Milella (PWA & Offline Support - Network First Sempre Aggiornato)
-const CACHE_NAME = 'milella-v1795783539398';
+const CACHE_NAME = 'milella-v1796049849910';
 const CORE_ASSETS = [
   '/',
   '/launcher.html',
