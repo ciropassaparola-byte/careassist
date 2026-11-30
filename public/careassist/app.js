@@ -32150,6 +32150,15 @@ function renderMobileNativeView(terapie, p) {
       '<span style="font-size:18px;">🧪</span> <span>Segna Urine</span>' +
       '</button>' +
       '</div>' +
+      '<!-- RIGA 3 BIS: GUIDE RAPIDE VISIVE & VOCALI ELSA (SCALA BRISTOL & COLORE URINE) -->' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+      '<button type="button" onclick="event.stopPropagation(); apriGuidaScalaBristolModal()" style="min-height:42px; background:#fff7ed; color:#c2410c; border:1.5px solid #fdba74; border-radius:12px; padding:6px 8px; font-size:11.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 1px 4px rgba(194,65,12,0.15);">' +
+      '<span style="font-size:15px;">💩</span> <span>Guida Feci (Bristol)</span>' +
+      '</button>' +
+      '<button type="button" onclick="event.stopPropagation(); apriGuidaColoreUrineModal()" style="min-height:42px; background:#f0f9ff; color:#0369a1; border:1.5px solid #7dd3fc; border-radius:12px; padding:6px 8px; font-size:11.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; box-shadow:0 1px 4px rgba(2,132,199,0.15);">' +
+      '<span style="font-size:15px;">🧪</span> <span>Guida Colore Urine</span>' +
+      '</button>' +
+      '</div>' +
       '<!-- RIGA 4: PARAMETRI VITALI + GLICEMIA -->' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
       '<button type="button" onclick="event.stopPropagation(); openModal(\'modal-parametri\')" style="min-height:44px; background:#fef2f2; color:#b91c1c; border:1.5px solid #fca5a5; border-radius:12px; padding:6px 10px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">' +

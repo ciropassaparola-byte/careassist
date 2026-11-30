@@ -11700,6 +11700,46 @@ button[onclick*="mostraGuidaContestuale"],
 }
 
 @media (max-width: 768px) {
+  /* GUIDA BRISTOL E GUIDA COLORE URINE RESPONSIVE A 1 COLONNA SU SMARTPHONE */
+  #modal-guida-scala-bristol .modal-card,
+  #modal-guida-colore-urine .modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 94vh !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+  #modal-guida-scala-bristol .modal-body > div[style*="grid-template-columns"],
+  #modal-guida-colore-urine .modal-body > div[style*="grid-template-columns"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  #modal-guida-scala-bristol .modal-body,
+  #modal-guida-colore-urine .modal-body {
+    padding: 12px 10px !important;
+  }
+  #modal-guida-scala-bristol .modal-header,
+  #modal-guida-colore-urine .modal-header {
+    padding: 10px 12px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  #modal-guida-scala-bristol .modal-header h3,
+  #modal-guida-colore-urine .modal-header h3 {
+    font-size: 15px !important;
+  }
+  #modal-guida-scala-bristol .modal-footer,
+  #modal-guida-colore-urine .modal-footer {
+    padding: 10px 12px !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  #modal-guida-scala-bristol .modal-footer button,
+  #modal-guida-colore-urine .modal-footer button {
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
   /* Su smartphone i campi affiancati vanno a capo su schermi stretti */
   #modal-diuresi .form-row,
   #modal-alvo .form-row {
