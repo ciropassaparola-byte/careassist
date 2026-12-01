@@ -29329,6 +29329,7 @@ function compilaTestoVocaleGuida(g) {
     .replace(/\.{2,}/g, '. ')
     .replace(/:s*/g, ': ')
     .replace(/\s+/g, ' ')
+    .replace(/\bOSS\b/g, 'Operatore Socio Sanitario')
     .trim();
 }
 
