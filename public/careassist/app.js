@@ -2199,7 +2199,7 @@ if (!AppData || !AppData.pazienti || AppData.pazienti.length === 0) {
         scatoleSpettantiAnno: 12,
         dataPrescrizioneInizio: "2026-02-23",
         dataScadenzaAnno: "2027-02-22",
-        prossimaVisitaAmbulatoriale: "2027-02-23",
+        prossimaVisitaAmbulatoriale: "2027-03-22",
         scatoleRitirateTotali: 10, scatoleResidueDaRitirare: 2,
         puntoRitiro: "Farmacia Territoriale ASL Bari Ex CTO",
         storicoRitiri: [
@@ -2320,6 +2320,12 @@ if (!AppData || !AppData.pazienti || AppData.pazienti.length === 0) {
   // 1. Ciro Milella: Visita Policlinico 22/03/2027 & Ecografia PO San Paolo 08/06/2027
   if (ciroRec) {
     ciroRec.visite = ciroRec.visite || [];
+    ciroRec.visite.forEach(function (v) {
+      if (v && v.data === '2027-02-23' && ((v.motivo || '').toLowerCase().includes('infettiv') || (v.medico || '').toLowerCase().includes('saracino'))) {
+        v.data = '2027-03-22';
+        v.ora = '10:00';
+      }
+    });
     if (!ciroRec.visite.some(v => (v.motivo || '').toLowerCase().includes('infettiv') || (v.medico || '').toLowerCase().includes('saracino') || (v.medico || '').toLowerCase().includes('milella'))) {
       ciroRec.visite.push({
         id: 1793218169991,
@@ -2339,6 +2345,9 @@ if (!AppData || !AppData.pazienti || AppData.pazienti.length === 0) {
         motivo: 'Ecografia addome superiore/completo di controllo semestrale HBV (CUP Prenotazione 1588303 - NRE 160A24681691013)',
         fatto: false
       });
+    }
+    if (typeof sincronizzaPrelievoScottiInVisite === 'function') {
+      sincronizzaPrelievoScottiInVisite(ciroRec);
     }
   }
 
@@ -23219,7 +23228,7 @@ function eseguiArchiviazioneEAttivaNuovoControllo() {
   var inputDataPrescr = document.getElementById('input-data-rilascio-prescrizione');
   var inputNote = document.getElementById('input-nuove-note-controllo');
 
-  var nuovaDataControllo = (inputData && inputData.value) ? inputData.value : '2027-02-23';
+  var nuovaDataControllo = (inputData && inputData.value) ? inputData.value : '2027-03-22';
   var nuovoMedico = (inputMedico && inputMedico.value) ? inputMedico.value : 'Dr. Michele Milella - Clinica Malattie Infettive Policlinico Bari';
   var dataPrescr = (inputDataPrescr && inputDataPrescr.value) ? inputDataPrescr.value : '2026-02-23';
   var noteNuove = (inputNote && inputNote.value) ? inputNote.value : 'Prenotazione allo 080 559 3222';
@@ -23845,11 +23854,11 @@ function richiediTutteRicetteAlMedicoMMG() {
   }).join('\n');
 
   var msg = 'Gentile Dott. Roberto Scarcia (MMG),\n\n' +
-    'in vista del controllo specialistico programmato per il Sig. Ciro Milella presso la Clinica delle Malattie Infettive ed Epatologia del Policlinico di Bari (fissato per il 23/02/2027), si richiede l\'emissione delle relative ricette dematerializzate (NRE) per le prestazioni di competenza del Medico Curante:\n\n' +
+    'in vista del controllo specialistico programmato per il Sig. Ciro Milella presso la Clinica delle Malattie Infettive ed Epatologia del Policlinico di Bari (fissato per il 22/03/2027 ore 10:00), si richiede l\'emissione delle relative ricette dematerializzate (NRE) per le prestazioni di competenza del Medico Curante:\n\n' +
     '📋 PRESTAZIONI DA RICETTARE (SPUNTATE A PENNA SUL MODULO):\n' +
     listaNomiMMG + '\n\n' +
     '📌 NOTA SULLA VISITA SPECIALISTICA & PRESTAZIONI DIRETTE AMBULATORIO INFITTI:\n' +
-    '• La "Visita Infettivologica di Controllo" è già stata programmata e prescritta direttamente dall\'Infettivologo di reparto (fissata per il 23/02/2027), pertanto non è necessaria impegnativa per la visita.\n' +
+    '• La "Visita Infettivologica di Controllo" è già stata programmata e prescritta direttamente dall\'Infettivologo di reparto (fissata per il 22/03/2027 ore 10:00), pertanto non è necessaria impegnativa per la visita.\n' +
     '• Le prestazioni virologiche HBsAg (Cod. 88.60.6) e HBV-DNA Quantitativo Real Time PCR (Cod. 88.30.1), evidenziate con pennarello celeste sul modulo originale, unitamente al Prelievo (Cod. 96.10.1), vengono gestite ed emesse DIRETTAMENTE dall\'Ambulatorio Malattie Infettive del Policlinico di Bari (non necessitano di ricetta MMG).\n\n' +
     'In allegato e a disposizione la scheda prescrittiva originale dell\'U.O. Malattie Infettive.\n' +
     'Ringraziando cordialmente,\nCiro Milella (Cell: 366 460 7396)';
@@ -23865,7 +23874,7 @@ window.richiediTutteRicetteAlMedicoMMG = richiediTutteRicetteAlMedicoMMG;
 
 function sincronizzaTuttoCalendarioEpatologia() {
   var scheda = (typeof getSchedaCronicaAttivaPaziente === 'function') ? getSchedaCronicaAttivaPaziente() : null;
-  var dVisitaStr = (scheda && scheda.dataProssimaVisita) ? scheda.dataProssimaVisita : '2027-02-23';
+  var dVisitaStr = (scheda && scheda.dataProssimaVisita && scheda.dataProssimaVisita !== '2027-02-23') ? scheda.dataProssimaVisita : '2027-03-22';
   var dVis = new Date(dVisitaStr + 'T00:00:00');
   var dLim = new Date(dVis.getTime() - 15 * 24 * 60 * 60 * 1000);
   var nowStr = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
@@ -23879,7 +23888,7 @@ function sincronizzaTuttoCalendarioEpatologia() {
 
   var startPrelievo = fmtIcsDate(dLim, 8, 0);
   var endPrelievo = fmtIcsDate(dLim, 10, 0);
-  var startVisita = fmtIcsDate(dVis, 9, 0);
+  var startVisita = fmtIcsDate(dVis, 10, 0);
   var endVisita = fmtIcsDate(dVis, 12, 0);
 
   var ics = [
@@ -23940,7 +23949,7 @@ function sincronizzaTuttoCalendarioEpatologia() {
     'BEGIN:VALARM',
     'TRIGGER:-PT2H',
     'ACTION:DISPLAY',
-    'DESCRIPTION:Oggi ore 09:00 visita controllo con la Prof.ssa Saracino',
+    'DESCRIPTION:Oggi ore 10:00 visita controllo con la Prof.ssa Saracino',
     'END:VALARM',
     'END:VEVENT',
 
@@ -24797,37 +24806,54 @@ function renderEpatologiaInfettiviCiro(container, p) {
       <!-- LE 4 TAPPE CRONOLOGICHE DISPOSTE A CARD PROFESSIONALI -->
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
         
-        <!-- TAPPA 1: LABORATORIO ANALISI SCOTTI (DICEMBRE 2026 - PRIORITÀ P & GESTIONE AUTONOMA) -->
-        <div style="background:rgba(15,23,42,0.65); border:1.5px solid #f59e0b; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
+        <!-- TAPPA 1: LABORATORIO ANALISI SCOTTI (DINAMICA DA GESTIONE AUTONOMA) -->
+        ${(() => {
+          const scottiDati = (typeof getDatiLaboratorioScotti === 'function') ? getDatiLaboratorioScotti(p) : {};
+          const rawDataScotti = scottiDati.dataPrelievoConcordata || '';
+          const fmtDataScotti = (rawDataScotti && rawDataScotti.length >= 10) ? (rawDataScotti.slice(8, 10) + '/' + rawDataScotti.slice(5, 7) + '/' + rawDataScotti.slice(0, 4)) : '';
+          const haPrenotazioneScotti = !!(fmtDataScotti || scottiDati.prelievoFissato);
+          const bordoScotti = haPrenotazioneScotti ? '#22c55e' : '#f59e0b';
+          const labelTopScotti = fmtDataScotti ? ('1. PRENOTATO: ' + fmtDataScotti) : '1. PRELIEVO LAB. SCOTTI';
+          const coloreTopScotti = fmtDataScotti ? '#4ade80' : '#fde047';
+          const badgeTopScotti = haPrenotazioneScotti
+            ? '<span style="background:#dcfce7; color:#15803d; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px;">✓ PRELIEVO FISSATO</span>'
+            : '<span style="background:#fef3c7; color:#92400e; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px;">PRIORITÀ [ P ] ASL</span>';
+          const boxDataScotti = fmtDataScotti
+            ? '<br><span style="display:inline-block; margin-top:6px; background:rgba(34,197,94,0.2); border:1px solid #4ade80; color:#bbf7d0; font-weight:900; padding:3px 8px; border-radius:6px;">📅 Prelievo prenotato: ' + fmtDataScotti + '</span>'
+            : '';
+          const telCleanScotti = (scottiDati.telefono || '080 561 3974').replace(/[\s\.\-\/]/g, '');
+          return `
+        <div style="background:rgba(15,23,42,0.65); border:1.5px solid ${bordoScotti}; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:11px; font-weight:900; color:#fde047; text-transform:uppercase;">1. DICEMBRE 2026</span>
-              <span style="background:#fef3c7; color:#92400e; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px;">PRIORITÀ [ P ] ASL</span>
+              <span style="font-size:11px; font-weight:900; color:${coloreTopScotti}; text-transform:uppercase;">${labelTopScotti}</span>
+              ${badgeTopScotti}
             </div>
             <div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:4px;">
-              🔬 ${(typeof getDatiLaboratorioScotti === 'function' ? getDatiLaboratorioScotti(p).nome : 'Laboratorio di Analisi Scotti srl')}
+              🔬 ${scottiDati.nome || 'Laboratorio di Analisi Scotti srl'}
             </div>
             <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45; margin-bottom:12px;">
-              <b>📍 Sede:</b> ${(typeof getDatiLaboratorioScotti === 'function' ? getDatiLaboratorioScotti(p).indirizzo : 'Via Giuseppe Maria Giovene, 60, 70124 Bari BA')}<br>
-              <b>📞 Tel:</b> ${(typeof getDatiLaboratorioScotti === 'function' ? getDatiLaboratorioScotti(p).telefono : '080 561 3974')}<br>
-              <b>Esami:</b> 12 Ematochimici con <u>Priorità P</u> tassativa per ASL.
+              <b>📍 Sede:</b> ${scottiDati.indirizzo || 'Via Giuseppe Maria Giovene, 60, 70124 Bari BA'}<br>
+              <b>📞 Tel:</b> ${scottiDati.telefono || '080 561 3974'}<br>
+              <b>Esami:</b> 12 Ematochimici con <u>Priorità P</u> tassativa per ASL.${boxDataScotti}
             </div>
           </div>
           <div style="display:flex; gap:6px; border-top:1px solid rgba(255,255,255,0.15); padding-top:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="apriModalLaboratorioScotti()" style="flex:1; background:#0284c7; color:#fff; font-size:11px; font-weight:800; padding:5px 8px; border-radius:6px; border:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:4px;">
               ✏️ Gestisci in Autonomia
             </button>
-            <a href="tel:${(typeof getDatiLaboratorioScotti === 'function' ? getDatiLaboratorioScotti(p).telefono.replace(/[\s\.\-\/]/g, '') : '0805613974')}" class="btn btn-sm" style="background:#f1f5f9; color:#0f172a; font-size:11px; font-weight:800; padding:5px 8px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+            <a href="tel:${telCleanScotti}" class="btn btn-sm" style="background:#f1f5f9; color:#0f172a; font-size:11px; font-weight:800; padding:5px 8px; border-radius:6px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
               📞 Chiama
             </a>
           </div>
-        </div>
+        </div>`;
+        })()}
 
         <!-- TAPPA 2: PRELIEVO HBV-DNA POLICLINICO (T-15GG PRIMA) -->
         <div style="background:rgba(15,23,42,0.65); border:1.5px solid ${scheda.prelievoEseguito ? '#4ade80' : '#38bdf8'}; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:11px; font-weight:900; color:#38bdf8; text-transform:uppercase;">2. ENTRO 08/02/2027</span>
+              <span style="font-size:11px; font-weight:900; color:#38bdf8; text-transform:uppercase;">2. ENTRO 07/03/2027</span>
               <span style="background:rgba(56,189,248,0.2); color:#7dd3fc; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px;">T - 15 GIORNI</span>
             </div>
             <div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:4px;">
@@ -24846,11 +24872,11 @@ function renderEpatologiaInfettiviCiro(container, p) {
           </div>
         </div>
 
-        <!-- TAPPA 3: VISITA INFETTIVOLOGICA POLICLINICO (23/02/2027) -->
+        <!-- TAPPA 3: VISITA INFETTIVOLOGICA POLICLINICO (22/03/2027) -->
         <div style="background:rgba(15,23,42,0.65); border:1.5px solid #a855f7; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:11px; font-weight:900; color:#c084fc; text-transform:uppercase;">3. 23/02/2027 ORE 09:00</span>
+              <span style="font-size:11px; font-weight:900; color:#c084fc; text-transform:uppercase;">3. 22/03/2027 ORE 10:00</span>
               <span style="background:rgba(168,85,247,0.2); color:#e9d5ff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px;">CONTROLLO SPECIALISTICO</span>
             </div>
             <div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:4px;">
@@ -24923,7 +24949,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
               <div style="font-size:11.5px; color:#334155; line-height:1.45; margin-bottom:12px; background:rgba(255,255,255,0.85); padding:9px 11px; border-radius:10px; border:1px solid #a7f3d0;">
                 👨‍⚕️ <b>Prescrittore:</b> Dr. Michele Milella &bull; <b>Emissione:</b> 21/09/2026<br>
                 ⏳ <b>Validità Ricette (180 gg):</b> Fino al <b>20/03/2027</b><br>
-                <span style="color:#15803d; font-weight:800;">✓ Pienamente valide per la visita programmata del 23/02/2027</span>
+                <span style="color:#0369a1; font-weight:800;">📅 Visita specialistica programmata per il 22/03/2027 ore 10:00</span>
               </div>
 
               <!-- RICETTA 1: ESAMI VIROLOGICI ED EMATICI -->
@@ -24934,7 +24960,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
                 </div>
                 <div style="font-size:11px; color:#334155; line-height:1.4; margin-bottom:8px;">
                   • HBV-DNA Ibridazione (88301) + HBsAg Reflex (85752) + Prelievo (96101)<br>
-                  • Da eseguire entro il <b>08/02/2027</b> (T-15 giorni prima della visita)
+                  • Da eseguire entro il <b>07/03/2027</b> (T-15 giorni prima della visita)
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn btn-sm" onclick="apriDocumentiPianoVisitaOriginali('ricetta_esami')" style="flex:1; background:#059669; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-weight:800; font-size:11px; cursor:pointer;">
@@ -24954,7 +24980,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
                 </div>
                 <div style="font-size:11px; color:#334155; line-height:1.4; margin-bottom:8px;">
                   • Visita Infettivologica di Controllo (Cod. 89.01)<br>
-                  • Fissata per: <b>23/02/2027 ore 09:00</b> con Prof.ssa Annalisa Saracino
+                  • Fissata per: <b>22/03/2027 ore 10:00</b> con Prof.ssa Annalisa Saracino
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn btn-sm" onclick="apriDocumentiPianoVisitaOriginali('ricetta_visita')" style="flex:1; background:#059669; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-weight:800; font-size:11px; cursor:pointer;">
@@ -25026,7 +25052,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
                       CONTROLLO CLINICO & RINNOVO
                     </div>
                     <div style="font-size:15px; font-weight:900; color:#0f172a;">
-                      23/02/2027 &bull; Ore 09:00
+                      22/03/2027 &bull; Ore 10:00
                     </div>
                   </div>
                 </div>
@@ -25134,7 +25160,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
               </div>
               <div style="text-align:right;">
                 <div style="font-size:14px; font-weight:900; color:#0284c7;">Sig. <u>${p.nome.toUpperCase()}</u></div>
-                <div style="font-size:11.5px; color:#15803d; font-weight:800;">Tornare a controllo il: <b>23/02/2027</b></div>
+                <div style="font-size:11.5px; color:#15803d; font-weight:800;">Tornare a controllo il: <b>22/03/2027</b></div>
               </div>
             </div>
 
@@ -25226,7 +25252,7 @@ function getPianoTerapeuticoAttivo(paziente) {
         scatoleSpettantiAnno: 12,
         dataPrescrizioneInizio: "2026-02-23",
         dataScadenzaAnno: "2027-02-22",
-        prossimaVisitaAmbulatoriale: "2027-02-23",
+        prossimaVisitaAmbulatoriale: "2027-03-22",
         scatoleRitirateTotali: 10, scatoleResidueDaRitirare: 2,
         puntoRitiro: "Farmacia Territoriale ASL Bari Ex CTO",
         storicoRitiri: [
@@ -25242,6 +25268,9 @@ function getPianoTerapeuticoAttivo(paziente) {
         tCiro.ultimoRitiro = '2026-11-16';
       }
       try { localStorage.setItem(DB_KEY, JSON.stringify(AppData)); } catch (e) { }
+    }
+    if (p.pianoTerapeuticoDpc && p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale === '2027-02-23') {
+      p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale = '2027-03-22';
     }
     return p.pianoTerapeuticoDpc;
   }
@@ -25276,6 +25305,9 @@ function getPianoTerapeuticoAttivo(paziente) {
       };
       try { localStorage.setItem(DB_KEY, JSON.stringify(AppData)); } catch (e) { }
     }
+    if (p.pianoTerapeuticoDpc && p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale === '2027-02-23') {
+      p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale = '2027-03-22';
+    }
     return p.pianoTerapeuticoDpc;
   }
 
@@ -25309,6 +25341,9 @@ function getPianoTerapeuticoAttivo(paziente) {
       };
       try { localStorage.setItem(DB_KEY, JSON.stringify(AppData)); } catch (e) { }
     }
+    if (p.pianoTerapeuticoDpc && p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale === '2027-02-23') {
+      p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale = '2027-03-22';
+    }
     return p.pianoTerapeuticoDpc;
   }
 
@@ -25341,6 +25376,9 @@ function getPianoTerapeuticoAttivo(paziente) {
         ]
       };
       try { localStorage.setItem(DB_KEY, JSON.stringify(AppData)); } catch (e) { }
+    }
+    if (p.pianoTerapeuticoDpc && p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale === '2027-02-23') {
+      p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale = '2027-03-22';
     }
     return p.pianoTerapeuticoDpc;
   }
@@ -25402,7 +25440,7 @@ function calcolaSincronizzazionePianoVisita() {
   var dFineTotaleAnno = new Date();
   dFineTotaleAnno.setDate(dOggi.getDate() + giorniTotaliRimanenti);
 
-  var dVisita = new Date(pt.prossimaVisitaAmbulatoriale || '2027-02-23');
+  var dVisita = new Date(pt.prossimaVisitaAmbulatoriale || '2027-03-22');
   var giorniAllaVisita = Math.ceil((dVisita - dOggi) / (1000 * 60 * 60 * 24));
 
   var alertRitiroScatole = (giorniCasa <= 14);
@@ -25486,7 +25524,7 @@ window.apriDocumentiPianoVisitaOriginali = apriDocumentiPianoVisitaOriginali;
 function getDettagliScadenzaRicetteNRE() {
   var dEmissione = new Date('2026-09-21T00:00:00');
   var dScadenza = new Date('2027-03-20T23:59:59'); // 180 giorni esatti da emissione
-  var dVisita = new Date('2027-03-22T09:00:00');
+  var dVisita = new Date('2027-03-22T10:00:00');
   var now = new Date();
   var diffGiorni = Math.max(0, Math.ceil((dScadenza - now) / (1000 * 60 * 60 * 24)));
   var diffVisita = Math.max(0, Math.ceil((dVisita - now) / (1000 * 60 * 60 * 24)));
@@ -25511,7 +25549,7 @@ function getDettagliScadenzaRicetteNRE() {
   return {
     dataEmissioneStr: '21/09/2026',
     dataScadenzaStr: '20/03/2027',
-    dataVisitaStr: '23/02/2027',
+    dataVisitaStr: '22/03/2027',
     giorniRimanenti: diffGiorni,
     giorniAllaVisita: diffVisita,
     colore: colStato,
@@ -25576,7 +25614,7 @@ function apriModalPromemoriaMMG() {
     <!-- MOTIVAZIONE CLINICA -->
     <div style="background:#f8fafc; border-left:4px solid #0284c7; padding:10px 14px; margin-bottom:16px; border-radius:0 8px 8px 0; font-size:12px; color:#334155; line-height:1.45;">
       <b>Quesito Diagnostico:</b> <i>07032N Epatite virale B cronica senza menzione di coma epatico</i><br>
-      <b>Motivo:</b> Follow-up specialistico programmato presso la Clinica delle Malattie Infettive Universitaria - Policlinico di Bari (Prof.ssa A. Saracino / Dott. M. Milella). Controllo fissato per il <b>23/02/2027</b>.
+      <b>Motivo:</b> Follow-up specialistico programmato presso la Clinica delle Malattie Infettive Universitaria - Policlinico di Bari (Prof.ssa A. Saracino / Dott. M. Milella). Controllo fissato per il <b>22/03/2027</b>.
     </div>
 
     <!-- TABELLA ESAMI RICHIESTI AL MEDICO CURANTE -->
@@ -26706,7 +26744,9 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
     } else if (pId === 'paz_1793216119572' || pNome.toLowerCase().includes('ciro')) {
       pColore = '#0284c7';
       pIcona = '🩺';
-      // 0. Laboratorio Analisi Scotti (Finestra Dicembre 2026 - Priorità P)
+      // 0. Laboratorio Analisi Scotti (Sincronizzato con Gestione Autonoma)
+      var scottiAgenda = (typeof getDatiLaboratorioScotti === 'function') ? getDatiLaboratorioScotti(p) : {};
+      var hasDataScotti = !!(scottiAgenda && scottiAgenda.dataPrelievoConcordata);
       eventi.push({
         id: 'ev_ciro_scotti',
         pazId: pId,
@@ -26715,12 +26755,16 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
         pazIcona: pIcona,
         categoria: 'Laboratorio',
         categoriaLabel: 'Laboratorio Scotti (Convenzione ASL)',
-        titolo: 'Richiesta Ricette Priorità [P] & Prenotazione Lab. Scotti',
-        descrizione: 'Finestra 180 giorni: richiedere al Dott. Scarcia le ricette ematochimiche con PRIORITÀ [ P ] obbligatoria per ASL Bari. Chiamare Laboratorio Scotti (080 561 3974) per prenotare il prelievo.',
-        data: '2026-12-01',
-        ora: '09:00',
-        luogo: 'Laboratorio Scotti - Via Giuseppe Maria Giovene 60, Bari / MMG Dott. Scarcia',
-        medico: 'Dott. Roberto Scarcia (Curante)',
+        titolo: hasDataScotti
+          ? ('Prelievo Ematico - ' + (scottiAgenda.nome || 'Laboratorio di Analisi Scotti srl'))
+          : 'Richiesta Ricette Priorità [P] & Prenotazione Lab. Scotti',
+        descrizione: hasDataScotti
+          ? ('Prelievo ematico prenotato (12 esami ematochimici - Priorità P ASL). Sede: ' + (scottiAgenda.indirizzo || 'Via Giuseppe Maria Giovene 60, Bari') + ' • Tel: ' + (scottiAgenda.telefono || '080 561 3974'))
+          : 'Finestra 180 giorni: richiedere al Dott. Scarcia le ricette ematochimiche con PRIORITÀ [ P ] obbligatoria per ASL Bari. Chiamare Laboratorio Scotti (080 561 3974) per prenotare il prelievo.',
+        data: hasDataScotti ? scottiAgenda.dataPrelievoConcordata : '2026-12-01',
+        ora: hasDataScotti ? '' : '09:00',
+        luogo: scottiAgenda.indirizzo ? ((scottiAgenda.nome || 'Laboratorio Scotti') + ' - ' + scottiAgenda.indirizzo) : 'Laboratorio Scotti - Via Giuseppe Maria Giovene 60, Bari / MMG Dott. Scarcia',
+        medico: hasDataScotti ? (scottiAgenda.nome || 'Laboratorio di Analisi Scotti srl') : 'Dott. Roberto Scarcia (Curante)',
         nre: 'Priorità P Obbligatoria',
         tipoAzione: 'laboratorio'
       });
@@ -26755,7 +26799,7 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
         categoriaLabel: 'Laboratorio Virologia & HBV DNA',
         titolo: 'Prelievo: HBV-DNA Quantitativo + HBsAg Reflex + Ematochimici',
         descrizione: 'Ricetta NRE 160A24681622426 (Esenzione 016). Validità 180 giorni con scadenza 20/03/2027.',
-        data: '2027-02-10',
+        data: '2027-03-07',
         ora: '08:00',
         luogo: 'Centro Prelievi Policlinico Universitario di Bari',
         medico: 'Dott. Michele Milella / Prof.ssa Saracino',
@@ -26774,8 +26818,8 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
         categoriaLabel: 'Visita Specialistica Ospedaliera',
         titolo: 'Visita Infettivologica ed Epatologica di Controllo',
         descrizione: 'Ricetta NRE 160A24681622429. Visita semestrale Prof.ssa Saracino per piano Entecavir 0.5 mg.',
-        data: '2027-02-23',
-        ora: '09:00',
+        data: '2027-03-22',
+        ora: '10:00',
         luogo: 'Policlinico di Bari - Clinica Malattie Infettive Universitaria',
         medico: 'Prof.ssa Annalisa Saracino',
         nre: '160A24681622429',
@@ -27482,7 +27526,7 @@ window.toggleStatoPrelievoInfettiviCiro = toggleStatoPrelievoInfettiviCiro;
 function inviaPromemoriaWhatsAppPrelievoCiro() {
   var p = (typeof getActivePaziente === 'function') ? getActivePaziente() : null;
   var scheda = (typeof getSchedaCronicaAttivaPaziente === 'function') ? getSchedaCronicaAttivaPaziente() : null;
-  var dVisitaStr = (scheda && scheda.dataProssimaVisita) ? scheda.dataProssimaVisita : '2027-02-23';
+  var dVisitaStr = (scheda && scheda.dataProssimaVisita && scheda.dataProssimaVisita !== '2027-02-23') ? scheda.dataProssimaVisita : '2027-03-22';
   var dVis = new Date(dVisitaStr + 'T00:00:00');
   var dLim = new Date(dVis.getTime() - 15 * 24 * 60 * 60 * 1000);
   var dIni = new Date(dVis.getTime() - 22 * 24 * 60 * 60 * 1000);
@@ -27496,7 +27540,7 @@ function inviaPromemoriaWhatsAppPrelievoCiro() {
 
   var testo = '⚠️ *PROMEMORIA CLINICO POLICLINICO BARI - CIRO MILELLA*\n\n' +
     '🏥 *Follow-up Malattie Infettive & Epatologia (Prof.ssa Saracino)*\n' +
-    '📅 *Data Visita di Controllo:* ' + fmt(dVis) + ' ore 09:00\n\n' +
+    '📅 *Data Visita di Controllo:* ' + fmt(dVis) + ' ore 10:00\n\n' +
     '🩸 *FASE 1: PRELIEVO SANGUE OBBLIGATORIO (T-15 GIORNI)*\n' +
     '• *Finestra consigliata:* dal ' + fmt(dIni) + ' al ' + fmt(dLim) + '\n' +
     '• *Ricetta NRE:* 160A24681622426 (Esenzione 016)\n' +
@@ -27732,6 +27776,48 @@ function apriModalLaboratorioScotti() {
 }
 window.apriModalLaboratorioScotti = apriModalLaboratorioScotti;
 
+function sincronizzaPrelievoScottiInVisite(p) {
+  if (!p) return;
+  var s = getDatiLaboratorioScotti(p);
+  p.visite = Array.isArray(p.visite) ? p.visite : [];
+
+  var idx = p.visite.findIndex(function (v) {
+    if (!v) return false;
+    if (v.id === 'visita_lab_scotti' || v.source === 'laboratorio_scotti') return true;
+    var med = (v.medico || '').toLowerCase();
+    var mot = (v.motivo || '').toLowerCase();
+    return med.indexOf('scotti') >= 0 && mot.indexOf('prelievo') >= 0;
+  });
+
+  if (s.dataPrelievoConcordata) {
+    var titoloMedico = s.nome || 'Laboratorio di Analisi Scotti srl';
+    var motivoScotti = 'Prelievo ematico (12 esami ematochimici - Priorità P ASL)';
+    var luogoScotti = s.indirizzo || 'Via Giuseppe Maria Giovene, 60, 70124 Bari BA';
+    if (idx >= 0) {
+      p.visite[idx].id = p.visite[idx].id || 'visita_lab_scotti';
+      p.visite[idx].source = 'laboratorio_scotti';
+      p.visite[idx].data = s.dataPrelievoConcordata;
+      p.visite[idx].medico = titoloMedico;
+      p.visite[idx].motivo = p.visite[idx].motivo || motivoScotti;
+      p.visite[idx].luogo = luogoScotti;
+    } else {
+      p.visite.push({
+        id: 'visita_lab_scotti',
+        source: 'laboratorio_scotti',
+        data: s.dataPrelievoConcordata,
+        ora: '',
+        medico: titoloMedico,
+        motivo: motivoScotti,
+        luogo: luogoScotti,
+        fatto: false
+      });
+    }
+  } else if (idx >= 0 && p.visite[idx].source === 'laboratorio_scotti') {
+    p.visite.splice(idx, 1);
+  }
+}
+window.sincronizzaPrelievoScottiInVisite = sincronizzaPrelievoScottiInVisite;
+
 function salvaDatiLaboratorioScotti() {
   var p = (typeof getActivePaziente === 'function') ? getActivePaziente() : null;
   if (!p) return;
@@ -27751,8 +27837,13 @@ function salvaDatiLaboratorioScotti() {
   p.gestioneLaboratorioScotti.dataPrelievoConcordata = dInp ? dInp.value : '';
   if (txtArea) p.gestioneLaboratorioScotti.testoRichiestaPersonalizzato = txtArea.value;
 
+  sincronizzaPrelievoScottiInVisite(p);
+
   if (typeof saveDb === 'function') saveDb();
-  if (typeof showToast === 'function') showToast('💾 Dati salvati con successo!');
+  if (typeof renderEpatologiaView === 'function') { try { renderEpatologiaView(); } catch (e) { } }
+  if (typeof renderMobileToday === 'function') { try { renderMobileToday(); } catch (e) { } }
+  if (typeof renderAll === 'function') { try { renderAll(); } catch (e) { } }
+  if (typeof showToast === 'function') showToast('💾 Prenotazione Laboratorio Scotti salvata e aggiunta in agenda!');
 }
 window.salvaDatiLaboratorioScotti = salvaDatiLaboratorioScotti;
 
@@ -32200,6 +32291,7 @@ function renderMobileNativeView(terapie, p) {
       '</button>' +
       '</div>' +
       (() => {
+        if (typeof sincronizzaPrelievoScottiInVisite === 'function') { sincronizzaPrelievoScottiInVisite(p); }
         var tutteVisite = p.visite || [];
         var visiteInProgramma = tutteVisite.filter(function (v) { return !v.fatto && v.statoVisita !== 'Eseguita' && v.statoVisita !== 'Disdetta'; });
         if (visiteInProgramma.length === 0) {
@@ -32769,7 +32861,8 @@ function apriModalSchedaClinicaMobile(pazId) {
   // Appuntamenti & Visite Specialistiche Mobile
   const visiteListEl = document.getElementById('scm-visite-list');
   if (visiteListEl) {
-    const vList = Array.isArray(p.visite) ? p.visite : [];
+    if (typeof sincronizzaPrelievoScottiInVisite === 'function') { sincronizzaPrelievoScottiInVisite(p); }
+  const vList = Array.isArray(p.visite) ? p.visite : [];
     if (vList.length === 0) {
       visiteListEl.innerHTML = `
         <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:12px; padding:14px; text-align:center;">
@@ -32929,6 +33022,7 @@ function apriElencoCompletoVisite(pazienteId, filtroIniziale) {
     return;
   }
 
+  if (typeof sincronizzaPrelievoScottiInVisite === 'function') { sincronizzaPrelievoScottiInVisite(p); }
   const vList = Array.isArray(p.visite) ? p.visite : [];
   const sottotitoloEl = document.getElementById('mev-sottotitolo');
   if (sottotitoloEl) {
@@ -33008,6 +33102,7 @@ function renderElencoVisiteBody() {
     return;
   }
 
+  if (typeof sincronizzaPrelievoScottiInVisite === 'function') { sincronizzaPrelievoScottiInVisite(p); }
   const vList = Array.isArray(p.visite) ? p.visite : [];
 
   // Aggiorna anche contatori header filtri

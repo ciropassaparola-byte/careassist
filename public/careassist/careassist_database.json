@@ -13331,7 +13331,15 @@
           ]
         }
       ],
-      "lastModified": 1796039988451
+      "lastModified": 1796039988451,
+      "gestioneLaboratorioScotti": {
+        "richiestaMmgInviata": true,
+        "ricettePRicevute": true,
+        "chiamataScottiFatta": true,
+        "prelievoFissato": true,
+        "dataPrelievoConcordata": "2027-03-04",
+        "testoRichiestaPersonalizzato": "Gentile Dott. Roberto Scarcia (MMG),\n\nin vista del controllo specialistico programmato per il Sig. Ciro Milella presso la Clinica delle Malattie Infettive ed Epatologia del Policlinico di Bari, richiedo cortesemente il rilascio delle ricette elettroniche dematerializzate (NRE) per il pannello ematochimico di controllo:\n\n1. VES\n2. Emocromo completo con formula e piastrine\n3. Transaminasi (GOT/AST e GPT/ALT)\n4. Fosfatasi Alcalina\n5. Gamma GT\n6. Alfa - fetoproteina\n7. Bilirubina totale e frazionata\n8. Elettroforesi proteica\n9. Azotemia\n10. Glicemia\n11. Creatininemia\n12. Amilasi pancreatica e Lipasi\n\n⚠️ NOTA TASSATIVA PER ACCETTAZIONE IN CONVENZIONE ASL (LABORATORIO DI ANALISI SCOTTI SRL - Via Giuseppe Maria Giovene, 60, 70124 Bari BA):\nIl Laboratorio Analisi Scotti ha espressamente specificato che, per accettare le impegnative in convenzione con il Servizio Sanitario Nazionale ed evitare il blocco del tetto di spesa regionale, È INDISPENSABILE CONTRASSEGNARE LE RICETTE CON CLASSE DI PRIORITÀ: [ P ] (Programmata / Prioritaria).\n\nDati Assistito: Ciro Milella - Data di Nascita: 16/12/1967\nCodice Fiscale: MLLCRI67T16A662Z\nCodice Esenzione: 016 (Epatite Cronica Attiva B)\n\nRingraziando per la consueta disponibilità e collaborazione, invio cordiali saluti."
+      }
     },
     {
       "id": "paz_mariacarmela",
@@ -14234,7 +14242,7 @@
       "lastModified": 1796040087679
     }
   ],
-  "lastModified": "2026-12-01T15:37:36.520Z",
+  "lastModified": "2026-12-01T16:17:16.609Z",
   "lastModifiedDevice": "pc",
   "lastModifiedBy": "Merge Intelligente USB <-> Web",
   "ultimoGiornoOperativo": "2026-11-30",
