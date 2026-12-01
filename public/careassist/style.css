@@ -11482,10 +11482,10 @@ button[onclick*="mostraGuidaContestuale"],
   width: 100% !important;
   gap: 8px !important;
 }
-#modal-guida-contestuale #mgc-autoplay-toggle-btn {
+#modal-guida-contestuale #btn-ascolta-guida-contestuale {
   flex: 1 !important;
-  min-height: 36px !important;
-  font-size: 12px !important;
+  min-height: 38px !important;
+  font-size: 12.5px !important;
   justify-content: center !important;
 }
 #modal-guida-contestuale .modal-close {

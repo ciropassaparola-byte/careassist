@@ -29486,10 +29486,34 @@ function precaricaAudioGuidaContestuale(chiave) {
   } catch(e) {}
 }
 
+function impostaStatoPulsanteGuidaContestuale(inRiproduzione) {
+  const btnC = document.getElementById('btn-ascolta-guida-contestuale');
+  const icoC = document.getElementById('ico-audio-guida-contestuale');
+  const txtC = document.getElementById('txt-audio-guida-contestuale');
+  if (inRiproduzione) {
+    if (icoC) icoC.textContent = '⏹️';
+    if (txtC) txtC.textContent = 'Interrompi Voce';
+    if (btnC) {
+      btnC.style.background = 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)';
+      btnC.style.color = '#ffffff';
+      btnC.style.borderColor = '#fda4af';
+    }
+  } else {
+    if (icoC) icoC.textContent = '🔊';
+    if (txtC) txtC.textContent = 'Ascolta: A cosa serve (Elsa Neural)';
+    if (btnC) {
+      btnC.style.background = 'rgba(255,255,255,0.96)';
+      btnC.style.color = '#0369a1';
+      btnC.style.borderColor = 'rgba(186,230,253,0.9)';
+    }
+  }
+}
+
 function mostraGuidaContestuale(chiave) {
   _chiaveGuidaContestualeAttiva = chiave;
   if (typeof fermaVoceHDGlobale === 'function') fermaVoceHDGlobale();
   _isGuidaContestualeInRiproduzione = false;
+  impostaStatoPulsanteGuidaContestuale(false);
   var g = GUIDE_CONTESTUALI[chiave];
   if (!g) return;
 
@@ -29514,12 +29538,7 @@ function mostraGuidaContestuale(chiave) {
 
   var scopoHtml = g.scopo ? (
     '<div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-left:5px solid #0284c7; border-radius:12px; padding:12px 14px; margin-bottom:16px; box-shadow:0 2px 6px rgba(2,132,199,0.06);">' +
-    '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
-    '  <div style="font-size:11px; text-transform:uppercase; font-weight:900; color:#0369a1; letter-spacing:0.5px;">🎯 A cosa serve (Scopo Clinico &amp; Gestionale)</div>' +
-    '  <button type="button" id="btn-ascolta-guida-contestuale" onclick="ascoltaGuidaContestualeVocale()" style="background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; border:none; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 6px rgba(2,132,199,0.3);">' +
-    '    <span id="ico-audio-guida-contestuale">🔊</span> <span id="txt-audio-guida-contestuale">Ascolta con Elsa Neural</span>' +
-    '  </button>' +
-    '</div>' +
+    '<div style="font-size:11px; text-transform:uppercase; font-weight:900; color:#0369a1; letter-spacing:0.5px; margin-bottom:6px;">🎯 A cosa serve (Scopo Clinico &amp; Gestionale)</div>' +
     '<div style="font-size:13.5px; color:#1e293b; line-height:1.5;">' +
     g.scopo +
     '</div>' +
@@ -29550,9 +29569,6 @@ function mostraGuidaContestuale(chiave) {
 
   modal.style.setProperty('z-index', '2147483647', 'important');
   openModal('modal-guida-contestuale');
-  if (window._isGuidaAutoPlayEnabled && typeof ascoltaGuidaContestualeVocale === 'function') {
-    setTimeout(function() { ascoltaGuidaContestualeVocale(); }, 350);
-  }
 
   // Precarica IMMEDIATAMENTE l'audio in background: non appena l'utente apre la guida!
   setTimeout(function() {
@@ -29565,21 +29581,7 @@ var _chiaveGuidaContestualeAttiva = '';
 var _isGuidaContestualeInRiproduzione = false;
 
 function ascoltaGuidaContestualeVocale() {
-  const btnC = document.getElementById('btn-ascolta-guida-contestuale');
-  const icoC = document.getElementById('ico-audio-guida-contestuale');
-  const txtC = document.getElementById('txt-audio-guida-contestuale');
-
-  function impostaStatoPulsanti(inRiproduzione) {
-    if (inRiproduzione) {
-      if (icoC) icoC.textContent = '⏹️';
-      if (txtC) txtC.textContent = 'Interrompi Voce';
-      if (btnC) btnC.style.background = 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)';
-    } else {
-      if (icoC) icoC.textContent = '🔊';
-      if (txtC) txtC.textContent = 'Ascolta con Elsa Neural';
-      if (btnC) btnC.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
-    }
-  }
+  const impostaStatoPulsanti = impostaStatoPulsanteGuidaContestuale;
 
   // TOGGLE: Se è già in riproduzione, FERMA TUTTO E NON RIAVVIARE!
   if (_isGuidaContestualeInRiproduzione) {

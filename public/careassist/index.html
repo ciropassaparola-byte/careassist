@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-title" content="CareAssist Pro">
   <link rel="apple-touch-icon" href="careassist_icon.jpg">
   <meta name="theme-color" content="#0284c7">
-  <link rel="stylesheet" href="style.css?v=1796063208517">
+  <link rel="stylesheet" href="style.css?v=1796154500000">
 
   <!-- Modulo Emergenza & Report WA: Apertura Immediata Garantita al 100% -->
   <script>
@@ -7857,7 +7857,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
             onclick="closeModal('modal-guida-contestuale')">&times;</button>
         </div>
         <div class="modal-header-toolbar" style="display:flex; align-items:center; justify-content:flex-start; width:100%; gap:8px;">
-          <button type="button" id="mgc-autoplay-toggle-btn" onclick="toggleAutoPlayGuida()" style="background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:999px; padding:6px 12px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 1px 3px rgba(0,0,0,0.1);" title="Attiva/Disattiva avvio automatico della voce di Elsa"><span>🎙️</span> <span>Auto-Play ON</span></button>
+          <button type="button" id="btn-ascolta-guida-contestuale" onclick="ascoltaGuidaContestualeVocale()" style="flex:1; min-height:38px; background:rgba(255,255,255,0.96); color:#0369a1; border:1.5px solid rgba(186,230,253,0.9); border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; box-shadow:0 2px 8px rgba(15,23,42,0.18); transition:all 0.2s ease;" title="Ascolta la spiegazione vocale con Elsa Neural"><span id="ico-audio-guida-contestuale">🔊</span> <span id="txt-audio-guida-contestuale">Ascolta: A cosa serve (Elsa Neural)</span></button>
         </div>
       </div>
 
@@ -10030,7 +10030,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
 
   <script src="qrcode_data_uri.js"></script>
   <script src="auth_token.js"></script>
-  <script src="app.js?v=1796145500000"></script>
+  <script src="app.js?v=1796154500000"></script>
   <script src="turnario_admin.js?v=1795547181265"></script>
   <script>
     if ('serviceWorker' in navigator) {
