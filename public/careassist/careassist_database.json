@@ -156,6 +156,35 @@
           "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:40 il farmaco \"VIMPAT 100 mg (2ª dose)\" delle ore 13:30 risulta non ancora spuntato (+70 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (M.C. Stoppelli)."
         },
         {
+          "id": "log_1796108839380",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-01T07:07:19.379Z",
+          "farmacoId": 101,
+          "farmaco": "Pantoprazolo 40 mg",
+          "dosaggio": "40 mg (1 cpr gastroresistente)",
+          "orarioPrevisto": "07:30",
+          "orarioReale": "08:07",
+          "minutiRitardo": 37,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 37 minuti! Orario previsto: 07:30 - Orario effettivo assunzione: 08:07. Rimanenza scorta: 31 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "esc_1796108828509",
+          "timestamp": "2026-12-01T07:07:08.508Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 08:07 il farmaco \"Pantoprazolo 40 mg\" delle ore 07:30 risulta non ancora spuntato (+37 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Operatore in turno)."
+        },
+        {
+          "id": "log_1796108826485",
+          "tipo": "postura",
+          "timestamp": "2026-12-01T07:07:06.485Z",
+          "posizione": "Supino (Schiena a letto)",
+          "cute": "Integra e rosea (Iniziale)",
+          "operatore": "Sistema Automatico CareAssist"
+        },
+        {
           "id": "log_recup_1796114252790_cgv95",
           "tipo": "farmaco_recuperato",
           "timestamp": "2026-11-30T21:30:00.000Z",
@@ -3023,6 +3052,20 @@
           "tipo": "nota_turno",
           "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
           "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:40 il farmaco \"Cardioaspirin 100 mg (Acido Acetilsalicilico)\" delle ore 13:00 risulta non ancora spuntato (+100 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (M.C. Stoppelli)."
+        },
+        {
+          "id": "log_1796108860219",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-01T07:07:40.218Z",
+          "farmacoId": 1794085864934,
+          "farmaco": "Bisoprololo Sandoz 1,25 mg",
+          "dosaggio": "1,25 mg (1 cpr)",
+          "orarioPrevisto": "08:00",
+          "orarioReale": "08:07",
+          "minutiRitardo": 7,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 7 minuti! Orario previsto: 08:00 - Orario effettivo assunzione: 08:07. Rimanenza scorta: 6 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
         },
         {
           "id": "log_recup_1796114790696_d5ztk",
@@ -14191,7 +14234,7 @@
       "lastModified": 1796040087679
     }
   ],
-  "lastModified": "2026-12-01T15:19:49.968Z",
+  "lastModified": "2026-12-01T15:37:36.520Z",
   "lastModifiedDevice": "pc",
   "lastModifiedBy": "Merge Intelligente USB <-> Web",
   "ultimoGiornoOperativo": "2026-11-30",
