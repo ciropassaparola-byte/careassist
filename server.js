@@ -665,10 +665,10 @@ app.get(['/stanza-regia', '/regia', '/STANZA_REGIA_MASTER.html'], (req, res) => 
 
 app.get('/launcher.html', (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    const pRoot = path.join(__dirname, 'launcher.html');
     const pPub = path.join(__dirname, 'public', 'launcher.html');
-    if (fs.existsSync(pRoot)) return res.sendFile(pRoot);
+    const pRoot = path.join(__dirname, 'launcher.html');
     if (fs.existsSync(pPub)) return res.sendFile(pPub);
+    if (fs.existsSync(pRoot)) return res.sendFile(pRoot);
     res.status(404).send('launcher.html non trovato');
 });
 
