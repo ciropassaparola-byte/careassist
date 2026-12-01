@@ -10300,6 +10300,10 @@ function renderVisite() {
   const preview = document.getElementById('visite-preview-body');
   if (!container || !p) return;
 
+  if (typeof sincronizzaPrelievoScottiInVisite === 'function') {
+    sincronizzaPrelievoScottiInVisite(p);
+  }
+
   if (!p.visite || !p.visite.length) {
     const emptyHtml = '<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:16px;">Nessuna visita o appuntamento in programma.</td></tr>';
     container.innerHTML = emptyHtml;
@@ -10307,7 +10311,14 @@ function renderVisite() {
     return;
   }
 
-  container.innerHTML = p.visite.map(v => {
+  const visiteOrdinate = [...p.visite].sort((a, b) => {
+    const da = String((a && a.data) || '9999-99-99');
+    const db = String((b && b.data) || '9999-99-99');
+    if (da !== db) return da.localeCompare(db);
+    return String((a && a.ora) || '').localeCompare(String((b && b.ora) || ''));
+  });
+
+  container.innerHTML = visiteOrdinate.map(v => {
     const isFatto = v.fatto || v.statoVisita === 'Eseguita';
     const isPosticipata = v.statoVisita === 'Posticipata / Spostata';
     const isDisdetta = v.statoVisita === 'Disdetta';
@@ -10328,7 +10339,7 @@ function renderVisite() {
     return `
       <tr style="background:${isPosticipata ? '#fffbeb' : ''};">
         <td>
-          <b>${dStr}</b> ore ${v.ora || '10:00'}
+          <b>${dStr}</b>${v.ora ? (' ore ' + v.ora) : ''}
           ${isPosticipata ? `<div style="font-size:10.5px; color:#b45309; margin-top:2px;">🔄 Ex: <b>${v.dataPrecedente || '--'}</b></div>` : ''}
         </td>
         <td>
@@ -10345,23 +10356,23 @@ function renderVisite() {
         </td>
         <td>${badgeStato}</td>
         <td style="white-space:nowrap;">
-          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-right:4px; border-color:#fde047; color:#854d0e; font-weight:800; background:#fffbeb;" onclick="posticipaRapidoVisita(${v.id})" title="Posticipa o sposta la data della visita">
+          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-right:4px; border-color:#fde047; color:#854d0e; font-weight:800; background:#fffbeb;" onclick="posticipaRapidoVisita('${v.id}')" title="Posticipa o sposta la data della visita">
             🔄 Posticipa
           </button>
-          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-right:4px; border-color:#38bdf8; color:#0284c7; font-weight:800;" onclick="apriModificaVisita(${v.id})" title="Modifica tutti i campi della visita">
+          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-right:4px; border-color:#38bdf8; color:#0284c7; font-weight:800;" onclick="apriModificaVisita('${v.id}')" title="Modifica tutti i campi della visita">
             ✏️ Modifica
           </button>
-          <button class="btn ${isFatto ? 'btn-outline' : 'btn-success'}" style="padding:4px 8px; font-size:11px; margin-right:4px;" onclick="toggleVisita(${v.id})">
+          <button class="btn ${isFatto ? 'btn-outline' : 'btn-success'}" style="padding:4px 8px; font-size:11px; margin-right:4px;" onclick="toggleVisita('${v.id}')">
             ${isFatto ? 'Riapri' : '✓ Fatto'}
           </button>
-          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="eliminaVisita(${v.id})" title="Sposta nel Cestino">🗑️</button>
+          <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="eliminaVisita('${v.id}')" title="Sposta nel Cestino">🗑️</button>
         </td>
       </tr>
     `;
   }).join('');
 
   if (preview) {
-    preview.innerHTML = p.visite.slice(0, 4).map(v => {
+    preview.innerHTML = visiteOrdinate.slice(0, 4).map(v => {
       const isFatto = v.fatto || v.statoVisita === 'Eseguita';
       const isPosticipata = v.statoVisita === 'Posticipata / Spostata';
       const dStr = (v.data && v.data.length >= 10) ? (v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + '/' + v.data.slice(0, 4)) : v.data;
@@ -10379,13 +10390,13 @@ function renderVisite() {
           <td>${v.motivo}</td>
           <td><span class="badge ${isFatto ? 'badge-success' : (isPosticipata ? 'badge-warning' : 'badge-warning')}">${isFatto ? 'Fatto' : (isPosticipata ? 'Posticipata' : 'In attesa')}</span></td>
           <td style="white-space:nowrap;">
-            <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:11.5px; margin-right:4px; border-color:#38bdf8; background:#eff6ff; color:#0284c7; font-weight:800; cursor:pointer;" onclick="apriModificaVisita(${v.id})" title="Modifica tutti i dati della visita specialistica">
+            <button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:11.5px; margin-right:4px; border-color:#38bdf8; background:#eff6ff; color:#0284c7; font-weight:800; cursor:pointer;" onclick="apriModificaVisita('${v.id}')" title="Modifica tutti i dati della visita specialistica">
               ✏️ Modifica
             </button>
-            <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-right:4px; border-color:#fde047; background:#fffbeb; color:#854d0e; font-weight:800; cursor:pointer;" onclick="posticipaRapidoVisita(${v.id})" title="Posticipa o sposta la data della visita">
+            <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-right:4px; border-color:#fde047; background:#fffbeb; color:#854d0e; font-weight:800; cursor:pointer;" onclick="posticipaRapidoVisita('${v.id}')" title="Posticipa o sposta la data della visita">
               🔄
             </button>
-            <button type="button" class="btn btn-outline" style="padding:4px 7px; font-size:11px; cursor:pointer;" onclick="eliminaVisita(${v.id})" title="Sposta nel Cestino">
+            <button type="button" class="btn btn-outline" style="padding:4px 7px; font-size:11px; cursor:pointer;" onclick="eliminaVisita('${v.id}')" title="Sposta nel Cestino">
               🗑️
             </button>
           </td>
@@ -10424,6 +10435,9 @@ async function eliminaVisita(id) {
     'Sposta nel Cestino'
   );
   if (ok) {
+    if (String(v.id) === '1793218169994' || v.source === 'prelievo_hbv_dna') {
+      p._hbvDnaPrelievoRimosso = true;
+    }
     cestinoAggiungi('visita', (v.medico || 'Visita') + (v.motivo ? ' - ' + v.motivo : ''), (v.data ? new Date(v.data).toLocaleDateString('it-IT') : '') + (v.ora ? ' ore ' + v.ora : ''), v, p);
     p.visite = p.visite.filter(x => String(x.id) !== String(id));
     saveDb();
@@ -27783,7 +27797,7 @@ function sincronizzaPrelievoScottiInVisite(p) {
 
   var idx = p.visite.findIndex(function (v) {
     if (!v) return false;
-    if (v.id === 'visita_lab_scotti' || v.source === 'laboratorio_scotti') return true;
+    if (String(v.id) === 'visita_lab_scotti' || String(v.id) === '1793218169995' || v.source === 'laboratorio_scotti') return true;
     var med = (v.medico || '').toLowerCase();
     var mot = (v.motivo || '').toLowerCase();
     return med.indexOf('scotti') >= 0 && mot.indexOf('prelievo') >= 0;
@@ -27794,7 +27808,9 @@ function sincronizzaPrelievoScottiInVisite(p) {
     var motivoScotti = 'Prelievo ematico (12 esami ematochimici - Priorità P ASL)';
     var luogoScotti = s.indirizzo || 'Via Giuseppe Maria Giovene, 60, 70124 Bari BA';
     if (idx >= 0) {
-      p.visite[idx].id = p.visite[idx].id || 'visita_lab_scotti';
+      if (!p.visite[idx].id || String(p.visite[idx].id) === 'visita_lab_scotti') {
+        p.visite[idx].id = 1793218169995;
+      }
       p.visite[idx].source = 'laboratorio_scotti';
       p.visite[idx].data = s.dataPrelievoConcordata;
       p.visite[idx].medico = titoloMedico;
@@ -27802,7 +27818,7 @@ function sincronizzaPrelievoScottiInVisite(p) {
       p.visite[idx].luogo = luogoScotti;
     } else {
       p.visite.push({
-        id: 'visita_lab_scotti',
+        id: 1793218169995,
         source: 'laboratorio_scotti',
         data: s.dataPrelievoConcordata,
         ora: '',
@@ -27814,6 +27830,30 @@ function sincronizzaPrelievoScottiInVisite(p) {
     }
   } else if (idx >= 0 && p.visite[idx].source === 'laboratorio_scotti') {
     p.visite.splice(idx, 1);
+  }
+
+  // Garantisce anche il prelievo virologico HBV-DNA + HBsAg Reflex presso Clinica Malattie Infettive (T-15gg) per Ciro
+  var isCiroPaz = (p.id === 'paz_1793216119572') || ((p.nome || '').toLowerCase().indexOf('ciro') >= 0);
+  if (isCiroPaz && !p._hbvDnaPrelievoRimosso) {
+    var hasHbvDraw = p.visite.some(function (v) {
+      if (!v) return false;
+      var mot = (v.motivo || '').toLowerCase();
+      return String(v.id) === '1793218169994' || v.source === 'prelievo_hbv_dna' || mot.indexOf('hbv-dna') >= 0 || mot.indexOf('hbsag') >= 0;
+    });
+    if (!hasHbvDraw) {
+      p.visite.push({
+        id: 1793218169994,
+        source: 'prelievo_hbv_dna',
+        data: '2027-03-07',
+        ora: '08:00',
+        medico: 'Clinica Malattie Infettive - Policlinico Bari (Centro Prelievi)',
+        luogo: 'Policlinico Universitario di Bari - Piazza Giulio Cesare 11',
+        motivo: 'Prelievo HBV-DNA Quantitativo (88301) + HBsAg Reflex (85752) - T-15gg prima della visita (Ricetta NRE 160A24681622426 - Esenzione 016)',
+        codiceNre: '160A24681622426',
+        preparazione: 'Digiuno da 6 ore (almeno 15 giorni prima della visita del 22/03/2027)',
+        fatto: false
+      });
+    }
   }
 }
 window.sincronizzaPrelievoScottiInVisite = sincronizzaPrelievoScottiInVisite;

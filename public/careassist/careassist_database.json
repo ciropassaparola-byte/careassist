@@ -6055,12 +6055,12 @@
           "quantitaQuota": 1,
           "modo": "Iniezione sottocute 1 volta al giorno, sempre alla stessa ora (Diabete) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 3,
-          "scorta": 3.04,
+          "scorta": 2.92,
           "giorniAlert": 15,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
           "tipoFormulazione": "penna",
-          "penneScorta": 3.04,
+          "penneScorta": 2.92,
           "unitaDoseDie": 36,
           "unitaPerPenna": 300,
           "pennePerScatola": 3,
@@ -6080,11 +6080,32 @@
           "ultimaDoseSomministrata": 1,
           "ultimoSitoIniezione": "Addome Destro",
           "ultimoRitiro": "2026-11-08T06:19:10.720Z",
-          "fattoOggiTimestamp": 1796056344499,
-          "fattoOggiGiorno": "2026-11-30"
+          "fattoOggiTimestamp": 1796145214981,
+          "fattoOggiGiorno": "2026-12-01"
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796145214981",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-01T17:13:34.981Z",
+          "farmacoId": 1793524442695,
+          "farmaco": "XULTOPHY penna",
+          "dosaggio": "36 Unità (sottocute)",
+          "orarioPrevisto": "17:30",
+          "orarioReale": "18:13",
+          "minutiRitardo": 43,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 43 minuti! Orario previsto: 17:30 - Orario effettivo assunzione: 18:13. Rimanenza scorta: 2.92 cpr.",
+          "operatore": "Operatore OSS / Caregiver"
+        },
+        {
+          "id": "esc_1796145206161",
+          "timestamp": "2026-12-01T17:13:26.160Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 18:13 il farmaco \"XULTOPHY penna\" delle ore 17:30 risulta non ancora spuntato (+43 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Operatore in turno)."
+        },
         {
           "id": "log_1796137760751",
           "tipo": "farmaco_ritardo",
@@ -14242,7 +14263,7 @@
       "lastModified": 1796040087679
     }
   ],
-  "lastModified": "2026-12-01T16:17:16.609Z",
+  "lastModified": "2026-12-01T17:19:29.445Z",
   "lastModifiedDevice": "pc",
   "lastModifiedBy": "Merge Intelligente USB <-> Web",
   "ultimoGiornoOperativo": "2026-11-30",
