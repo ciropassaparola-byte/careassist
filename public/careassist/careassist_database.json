@@ -101,9 +101,11 @@
           "dosaggio": "8 mg (1 capsula)",
           "modo": "A CENA, a stomaco pieno con acqua (Ipertrofia prostatica / diuresi)",
           "cprPerScatola": 30,
-          "scorta": 15,
-          "fattoOggi": false,
-          "ultimaDoseSomministrata": 1
+          "scorta": 14,
+          "fattoOggi": true,
+          "ultimaDoseSomministrata": 1,
+          "fattoOggiTimestamp": 1796151820812,
+          "fattoOggiGiorno": "2026-12-01"
         },
         {
           "id": 105,
@@ -114,10 +116,12 @@
           "dosaggio": "200 mg (2 capsule insieme)",
           "modo": "Dopo cena (Dose serale cumulativa di 2 capsule = 200 mg)",
           "cprPerScatola": 56,
-          "scorta": 514,
-          "fattoOggi": false,
+          "scorta": 513,
+          "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
-          "ultimoRitiro": "2026-11-07T19:46:40.008Z"
+          "ultimoRitiro": "2026-11-07T19:46:40.008Z",
+          "fattoOggiTimestamp": 1796151829733,
+          "fattoOggiGiorno": "2026-12-01"
         },
         {
           "id": 106,
@@ -128,12 +132,56 @@
           "dosaggio": "25 mg (1 cpr rivestita)",
           "modo": "Prima di coricarsi con acqua (Modulatore umore e sonno)",
           "cprPerScatola": 30,
-          "scorta": 16,
-          "fattoOggi": false,
-          "ultimaDoseSomministrata": 1
+          "scorta": 15,
+          "fattoOggi": true,
+          "ultimaDoseSomministrata": 1,
+          "fattoOggiTimestamp": 1796151835850,
+          "fattoOggiGiorno": "2026-12-01"
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796151835850",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-01T19:03:54.845Z",
+          "farmacoId": 106,
+          "farmaco": "Quetiapina Teva 25 mg",
+          "dosaggio": "25 mg (1 cpr rivestita)",
+          "orarioPrevisto": "21:30",
+          "orarioReale": "20:03",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 20:03 (Orario previsto: 21:30). Rimanenza scorta: 15 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796151829733",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-01T19:03:49.732Z",
+          "farmacoId": 105,
+          "farmaco": "VIMPAT 100 mg (3ª dose serale)",
+          "dosaggio": "200 mg (2 capsule insieme)",
+          "orarioPrevisto": "20:30",
+          "orarioReale": "20:03",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 20:03 (Orario previsto: 20:30). Rimanenza scorta: 513 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796151820812",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-01T19:03:40.811Z",
+          "farmacoId": 104,
+          "farmaco": "SILODYX 8 mg (Silodosina)",
+          "dosaggio": "8 mg (1 capsula)",
+          "orarioPrevisto": "20:00",
+          "orarioReale": "20:03",
+          "minutiRitardo": 3,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 3 minuti! Orario previsto: 20:00 - Orario effettivo assunzione: 20:03. Rimanenza scorta: 14 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
         {
           "id": "log_1796132421879",
           "tipo": "farmaco_ritardo",
@@ -2924,13 +2972,13 @@
           "dosaggio": "50.000 U.I. in 2,5 ml flaconcino monodose",
           "modo": "Assunzione orale periodica con un po' di cibo grasso [Ogni 15 giorni: il 15 e il 30 del mese]",
           "cprPerScatola": 1,
-          "scorta": 0.02,
+          "scorta": 0,
           "farmacia": "Farmacia MACARIO",
           "fattoOggi": true,
           "cadenzaTipo": "quindicinale_15_30",
           "ultimaDoseSomministrata": 0.06666666666666667,
-          "fattoOggiTimestamp": 1796039894687,
-          "fattoOggiGiorno": "2026-11-30"
+          "fattoOggiTimestamp": 1796153425781,
+          "fattoOggiGiorno": "2026-12-01"
         },
         {
           "id": 204,
@@ -2990,13 +3038,43 @@
           "dosaggio": "40 mg (1 compressa)",
           "modo": "La sera dopo cena o prima di dormire (Statina: controllo del colesterolo e lipidi)",
           "cprPerScatola": 28,
-          "scorta": 14,
+          "scorta": 13,
           "farmacia": "Farmacia MACARIO",
-          "fattoOggi": false,
-          "ultimaDoseSomministrata": 1
+          "fattoOggi": true,
+          "ultimaDoseSomministrata": 1,
+          "fattoOggiTimestamp": 1796153408274,
+          "fattoOggiGiorno": "2026-12-01"
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796153425781",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-01T19:30:25.780Z",
+          "farmacoId": 208,
+          "farmaco": "DIBASE 50.000 U.I. / 2,5 ml (Colecalciferolo)",
+          "dosaggio": "50.000 U.I. in 2,5 ml flaconcino monodose",
+          "orarioPrevisto": "10:00",
+          "orarioReale": "20:30",
+          "minutiRitardo": 630,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 10 ore e 30 min! Orario previsto: 10:00 - Orario effettivo assunzione: 20:30. Rimanenza scorta: 0 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796153408274",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-01T19:30:08.273Z",
+          "farmacoId": 207,
+          "farmaco": "Aplactin 40 mg (Pravastatina)",
+          "dosaggio": "40 mg (1 compressa)",
+          "orarioPrevisto": "20:30",
+          "orarioReale": "20:30",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 0 minuti! Orario previsto: 20:30 - Orario effettivo assunzione: 20:30. Rimanenza scorta: 13 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
         {
           "id": "log_1796132500297",
           "tipo": "farmaco",
@@ -14263,7 +14341,7 @@
       "lastModified": 1796040087679
     }
   ],
-  "lastModified": "2026-12-01T17:39:49.292Z",
+  "lastModified": "2026-12-01T19:35:22.422Z",
   "lastModifiedDevice": "pc",
   "lastModifiedBy": "Merge Intelligente USB <-> Web",
   "ultimoGiornoOperativo": "2026-11-30",
