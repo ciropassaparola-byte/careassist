@@ -29270,6 +29270,18 @@ var GUIDE_CONTESTUALI = {
       'Il tasto "Timer ON/OFF" permette di sospendere il conteggio quando il paziente è alzato in poltrona o deambulante.'
     ],
     utilita: '<b>Prevenzione piaghe certificata</b>: riduce del 90% l\'insorgenza di ulcere da decubito e certifica l\'avvenuta mobilizzazione per la tutela dell\'équipe.'
+  },
+  'diario-storico': {
+    icona: '📋',
+    titolo: 'Diario Storico & Consegne OSS',
+    sottotitolo: 'Cronologia completa di terapie, parametri vitali e consegne di turno',
+    scopo: 'Raccoglie in ordine cronologico tutte le attività svolte per l&#39;assistito: terapie somministrate, cambi posturali, parametri vitali e consegne vocali o testuali tra operatori.',
+    comeSiUsa: [
+      'Usa i filtri rapidi in alto (Tutto, Consegne Vocali, Farmaci, Parametri Vitali) per trovare subito le registrazioni che ti interessano.',
+      'Tocca Nuova Consegna OSS in basso per dettare o scrivere una nuova nota di passaggio turno.',
+      'Se elimini per errore una registrazione, puoi recuperarla in qualsiasi momento dal pulsante Cestino in basso.'
+    ],
+    utilita: '<b>Continuità assistenziale garantita</b>: ogni operatore e familiare può ricostruire in pochi secondi cosa è stato fatto nei turni precedenti, riducendo errori e dimenticanze.'
   }
 };
 
