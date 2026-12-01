@@ -2921,7 +2921,7 @@ app.post('/api/sync/execute', async (req, res) => {
         const deskQuestaDir = (desktopFolder && desktopFolder.trim()) ? desktopFolder.trim() : path.join(process.env.USERPROFILE || 'C:\\Users\\Utente', 'Desktop', 'questa');
 
         // URL del Cloud Master
-        const CLOUD_MASTER_URL = process.env.RENDER_EXTERNAL_URL || 'https://careassist-suite-pmze.onrender.com';
+        const CLOUD_MASTER_URL = process.env.RENDER_EXTERNAL_URL || 'https://careassist-kxg6.onrender.com';
 
         // ----------------------------------------------------
         // CASO 1: USB <-> DESKTOP (Robocopy Reale Bidirezionale/Incrementale)
@@ -3022,7 +3022,7 @@ const rootDataDir = path.resolve(__dirname, '..', 'data');
                 try { fs.writeFileSync(path.join(rootDataDir, 'veicoli_db.json'), JSON.stringify(dati.veicoli, null, 2), 'utf8'); } catch(e){}
                 counter++;
             }
-            if (dati.progetti) {
+            if (Array.isArray(dati.progetti) && dati.progetti.length > 0) {
                 await cloudSet("progetti", dati.progetti, progettiConfigPath);
                 try { fs.writeFileSync(path.join(rootDataDir, 'progetti_config.json'), JSON.stringify(dati.progetti, null, 2), 'utf8'); } catch(e){}
                 counter++;
@@ -3680,7 +3680,7 @@ async function inviaPushMobileEmergenza(titolo, messaggio, priorita = 5, tag = '
                         'Title': (titolo || '').replace(/[^\x20-\x7E]/g, ''),
                         'Priority': String(priorita), // 5 = Urgent/Max, suona anche in non disturbare
                         'Tags': tag,
-                        'Click': 'https://careassist-suite-pmze.onrender.com/careassist/',
+                        'Click': 'https://careassist-kxg6.onrender.com/careassist/',
                         'Content-Type': 'text/plain; charset=utf-8',
                         'Content-Length': Buffer.byteLength(postData)
                     }
@@ -3701,7 +3701,7 @@ async function inviaPushMobileEmergenza(titolo, messaggio, priorita = 5, tag = '
     if (cfg.telegramToken && cfg.telegramChatId) {
         try {
             const https = require('https');
-            const tgMsg = `🚨 *${titolo}*\n\n${messaggio}\n\n👉 [Apri CareAssist](https://careassist-suite-pmze.onrender.com/careassist/)`;
+            const tgMsg = `🚨 *${titolo}*\n\n${messaggio}\n\n👉 [Apri CareAssist](https://careassist-kxg6.onrender.com/careassist/)`;
             const tgUrl = `https://api.telegram.org/bot${cfg.telegramToken}/sendMessage`;
             const payload = JSON.stringify({
                 chat_id: cfg.telegramChatId,
@@ -3903,7 +3903,7 @@ app.listen(PORT, '0.0.0.0', () => {
 
     // Sistema Anti-Sospensione H24 (Keep-Alive per Render Cloud)
     // Invia un auto-ping leggero ogni 10 minuti per evitare che il server vada in standby
-    const KEEP_ALIVE_URL = process.env.RENDER_EXTERNAL_URL || 'https://careassist-suite-pmze.onrender.com';
+    const KEEP_ALIVE_URL = process.env.RENDER_EXTERNAL_URL || 'https://careassist-kxg6.onrender.com';
     function keepAlivePing() {
         try {
             const https = require('https');

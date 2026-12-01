@@ -447,7 +447,7 @@ function riproduciVoceNaturaleHD(testo, onEndCallback) {
   var ttsTesto = t.length > 2500 ? t.substring(0, 2500) : t;
   var encoded = encodeURIComponent(ttsTesto);
 
-  var cloudUrl = (window.location && window.location.origin ? window.location.origin : 'https://careassist-kxg8.onrender.com') + '/api/tts-umano?voice=elsa&text=' + encoded;
+  var cloudUrl = (window.location && window.location.origin ? window.location.origin : 'https://careassist-kxg6.onrender.com') + '/api/tts-umano?voice=elsa&text=' + encoded;
   var isLocalServer = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
   var primaryUrl = '/api/tts-umano?voice=elsa&text=' + encoded;
 
@@ -2597,7 +2597,7 @@ function saveDb(forceBeforeInitialSync, isBackgroundAutoLog) {
   inviaModificheAlServer();
 }
 
-const CAREASSIST_CLOUD_MASTER_URL = 'https://careassist-suite-pmze.onrender.com';
+const CAREASSIST_CLOUD_MASTER_URL = 'https://careassist-kxg6.onrender.com';
 
 function isLocalOrFileOrigin() {
   try {
@@ -17393,7 +17393,7 @@ function apriModalSmartphone() {
   // Determina l'URL corretto: se online o su Render usa HTTPS Cloud, altrimenti usa l'origine corrente
   var targetUrl = window.location.origin + '/careassist/';
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    targetUrl = 'https://careassist-suite-pmze.onrender.com/careassist/';
+    targetUrl = 'https://careassist-kxg6.onrender.com/careassist/';
   }
 
   // Genera dinamicamente il QR Code con l'indirizzo esatto
@@ -37351,7 +37351,7 @@ function precaricaAudioCestinoImmediato() {
     if (_audioCestinoPrecaricato) return;
     var encoded = encodeURIComponent(_testoCestinoFisso);
     var isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-    var url = (isLocal ? '/api/tts-umano' : 'https://careassist-suite-pmze.onrender.com/api/tts-umano') + '?voice=elsa&text=' + encoded;
+    var url = (isLocal ? '/api/tts-umano' : 'https://careassist-kxg6.onrender.com/api/tts-umano') + '?voice=elsa&text=' + encoded;
     _audioCestinoPrecaricato = new Audio(url);
     _audioCestinoPrecaricato.preload = 'auto';
     _audioCestinoPrecaricato.load();

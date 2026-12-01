@@ -15,8 +15,8 @@ const renderData = path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'data');
 const careassistUsbPath = path.join(suiteDir, 'public', 'careassist', 'careassist_database.json');
 const careassistRenderPath = path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'public', 'careassist', 'careassist_database.json');
 
-const CLOUD_URL_GET = 'https://careassist-suite-pmze.onrender.com/api/suite/backup-completo';
-const CLOUD_URL_POST = 'https://careassist-suite-pmze.onrender.com/api/suite/ripristina-backup';
+const CLOUD_URL_GET = 'https://careassist-kxg6.onrender.com/api/suite/backup-completo';
+const CLOUD_URL_POST = 'https://careassist-kxg6.onrender.com/api/suite/ripristina-backup';
 
 console.log('================================================================================');
 console.log('   🔄 SINCRONIZZAZIONE INTELLIGENTE BIDIREZIONALE: USB <--> WEB CLOUD');
@@ -209,6 +209,34 @@ function mergeObjectByKey(localObj, cloudObj) {
     return { ...cloudObj, ...localObj };
 }
 
+/**
+ * FUSIONE PROGETTI/APP DEL LAUNCHER (ARRAY ORDINATO)
+ * L'ordine locale (PC) vince; le app presenti solo sul cloud vengono aggiunte in fondo.
+ * (Prima si usava mergeObjectByKey con { ...cloud, ...local }: su un array produceva
+ * un oggetto {"0":..,"1":..} e l'ordine veniva perso/azzerato.)
+ */
+function mergeProgetti(localArr, cloudArr) {
+    const loc = Array.isArray(localArr) ? localArr : null;
+    const cld = Array.isArray(cloudArr) ? cloudArr : null;
+    if (!loc && !cld) return null;
+    if (!loc) return cld;
+    if (!cld) return loc;
+    const cloudMap = new Map(cld.filter(p => p && p.id).map(p => [p.id, p]));
+    const result = [];
+    const seen = new Set();
+    loc.forEach(p => {
+        if (!p || !p.id || seen.has(p.id)) return;
+        seen.add(p.id);
+        result.push({ ...(cloudMap.get(p.id) || {}), ...p });
+    });
+    cld.forEach(p => {
+        if (!p || !p.id || seen.has(p.id)) return;
+        seen.add(p.id);
+        result.push(p);
+    });
+    return result;
+}
+
 async function main() {
     try {
         const cloudDati = await getCloudData();
@@ -220,7 +248,7 @@ async function main() {
         const localSalute = readLocalJson(path.join(rootData, 'salute_db.json')) || readLocalJson(path.join(renderData, 'salute_db.json'));
         const localVeicoli = readLocalJson(path.join(rootData, 'veicoli_db.json')) || readLocalJson(path.join(renderData, 'veicoli_db.json'));
         const localTurnario = readLocalJson(path.join(rootData, 'turnario_settimanale.json')) || readLocalJson(path.join(renderData, 'turnario_settimanale.json'));
-        const localProgetti = readLocalJson(path.join(rootData, 'progetti_config.json')) || readLocalJson(path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'progetti_config.json'));
+        const localProgetti = readLocalJson(path.join(renderData, 'progetti_config.json')) || readLocalJson(path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'progetti_config.json')) || readLocalJson(path.join(rootData, 'progetti_config.json'));
 
         console.log('[*] 3. Esecuzione fusione intelligente (Merge senza sovrascritture)...');
         const mergedCareAssist = mergeCareAssist(localCA, cloudDati.careassist);
@@ -228,7 +256,7 @@ async function main() {
         const mergedSalute = mergeObjectByKey(localSalute, cloudDati.salute);
         const mergedVeicoli = mergeObjectByKey(localVeicoli, cloudDati.veicoli);
         const mergedTurnario = mergeObjectByKey(localTurnario, cloudDati.turnario);
-        const mergedProgetti = mergeObjectByKey(localProgetti, cloudDati.progetti);
+        const mergedProgetti = mergeProgetti(localProgetti, cloudDati.progetti);
 
         // SALVA SU USB IN TUTTE LE CARTELLE
         console.log('[*] 4. Aggiornamento file locali su Chiavetta USB...');
@@ -259,6 +287,7 @@ async function main() {
         }
         if (mergedProgetti) {
             saveLocalJson(path.join(rootData, 'progetti_config.json'), mergedProgetti);
+            saveLocalJson(path.join(renderData, 'progetti_config.json'), mergedProgetti);
             saveLocalJson(path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'progetti_config.json'), mergedProgetti);
             console.log('  [OK] Progetti & Launcher salvati su USB');
         }

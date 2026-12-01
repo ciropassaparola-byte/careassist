@@ -1940,9 +1940,9 @@ body::-webkit-scrollbar,
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <div style="font-size:11px; color:#4ade80; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px; font-weight:bold;">
-                            careassist-kxg8.onrender.com
+                            careassist-kxg6.onrender.com
                         </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://careassist-kxg8.onrender.com', 'Profilo 1 (Master)')" style="background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(34,197,94,0.35); flex-shrink:0;">
+                        <button type="button" onclick="impostaCanaleCloudAttivo('https://careassist-kxg6.onrender.com', 'Profilo 1 (Master)')" style="background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(34,197,94,0.35); flex-shrink:0;">
                             Attiva con 1 Clic ➔
                         </button>
                     </div>
@@ -1964,9 +1964,9 @@ body::-webkit-scrollbar,
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                         <div style="font-size:11px; color:#64748b; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px;">
-                            careassist-suite-pmze.onrender.com
+                            careassist-kxg6.onrender.com
                         </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://careassist-kxg8.onrender.com', 'Profilo 2 (Riserva A)')" style="background:linear-gradient(135deg,#38bdf8,#0284c7); color:#082f49; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(56,189,248,0.3); flex-shrink:0;">
+                        <button type="button" onclick="impostaCanaleCloudAttivo('https://careassist-kxg6.onrender.com', 'Profilo 2 (Riserva A)')" style="background:linear-gradient(135deg,#38bdf8,#0284c7); color:#082f49; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(56,189,248,0.3); flex-shrink:0;">
                             Attiva con 1 Clic ➔
                         </button>
                     </div>
@@ -3071,7 +3071,7 @@ body::-webkit-scrollbar,
         // Se siamo su Render o online, usa l'URL pubblico esatto, altrimenti la rete locale
         var targetUrl = window.location.origin + '/launcher.html';
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            targetUrl = 'https://careassist-kxg8.onrender.com/launcher.html';
+            targetUrl = 'https://careassist-kxg6.onrender.com/launcher.html';
         }
         
         var urlElem = document.getElementById('qrTargetUrlText');
@@ -3133,7 +3133,7 @@ body::-webkit-scrollbar,
     function condividiWhatsApp() {
         var url = window.location.origin + '/launcher.html';
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            url = 'https://careassist-kxg8.onrender.com/launcher.html';
+            url = 'https://careassist-kxg6.onrender.com/launcher.html';
         }
         var msg = encodeURIComponent("📱 Accedi alla Suite Gestionale C. Milella:\n" + url);
         window.open("https://api.whatsapp.com/send?text=" + msg, "_blank");
@@ -3206,7 +3206,7 @@ body::-webkit-scrollbar,
             if (_audioKpiDirezione) return;
             const encoded = encodeURIComponent(TESTO_SPIEGAZIONE_KPI_DIREZIONE);
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-            const cloudBase = 'https://careassist-kxg8.onrender.com';
+            const cloudBase = 'https://careassist-kxg6.onrender.com';
             const url = (isLocal ? '/api/tts-umano' : cloudBase + '/api/tts-umano') + '?voice=elsa&text=' + encoded;
             _audioKpiDirezione = new Audio(url);
             _audioKpiDirezione.preload = 'auto';
@@ -3569,7 +3569,7 @@ body::-webkit-scrollbar,
         if (_audioRispostaElsa) {
             try { _audioRispostaElsa.pause(); } catch(e){}
         }
-        const cloudBase = 'https://careassist-kxg8.onrender.com';
+        const cloudBase = 'https://careassist-kxg6.onrender.com';
         const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
         const apiUrl = isLocal ? ('/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo)) : (cloudBase + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo));
         
@@ -3612,8 +3612,8 @@ body::-webkit-scrollbar,
 
     // CABINA DI REGIA CLOUD (SELETTORE PROFILI RENDER & LOCALE)
     // ==============================================================================
-    const CLOUD_PROFILO_1 = 'https://careassist-kxg8.onrender.com';
-    const CLOUD_PROFILO_2 = 'https://careassist-kxg8.onrender.com';
+    const CLOUD_PROFILO_1 = 'https://careassist-kxg6.onrender.com';
+    const CLOUD_PROFILO_2 = 'https://careassist-kxg6.onrender.com';
     const CLOUD_PROFILO_3 = 'https://milella-suite-iv93.onrender.com';
     const CLOUD_PROFILO_4 = 'https://milella-suite.onrender.com';
     const CLOUD_PROFILO_5 = 'https://milella-suite-p4.onrender.com';
@@ -3628,7 +3628,7 @@ body::-webkit-scrollbar,
         if (_preloadedAudioCloud) return;
         try {
             const testoSpiegazione = "A cosa serve il Selettore Canali Cloud e Locale. Render offre 5 gigabyte gratuiti ogni mese per ciascun account. Grazie a questa cabina di regia puoi gestire fino a quattro account differenti, sfruttando un totale di oltre 30 gigabyte di traffico mensile senza costi. Pulsante Attiva con un Clic: quando a dicembre o a fine mese vorrai passare da un account all'altro, ti basterà aprire questa maschera e cliccare il pulsante corrispondente. La Suite memorizzerà la scelta all'istante senza dover riconfigurare nulla a mano. Inoltre, grazie al database condiviso, tutte le terapie e le somministrazioni rimarranno perfettamente allineate su ogni canale.";
-            const cloudBase = 'https://careassist-kxg8.onrender.com';
+            const cloudBase = 'https://careassist-kxg6.onrender.com';
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = isLocal ? ('/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione)) : (cloudBase + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione));
             _preloadedAudioCloud = new Audio();
@@ -3704,7 +3704,7 @@ body::-webkit-scrollbar,
         _isVoceCloudInCorso = true;
         aggiornaStatoBtnVoceCloud(true);
 
-        const cloudUrl = 'https://careassist-kxg8.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione);
+        const cloudUrl = 'https://careassist-kxg6.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione);
         const localUrl = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione);
 
         const audio = new Audio();
@@ -3769,7 +3769,7 @@ body::-webkit-scrollbar,
 
         [b1, b2, b3, b4, bL].forEach(b => { if (b) b.style.display = 'none'; });
 
-        if (cur.indexOf('careassist-suite-pmze.onrender.com') !== -1) {
+        if (cur.indexOf('careassist-kxg6.onrender.com') !== -1) {
             if (b1) b1.style.display = 'inline-block';
             if (cardP1) cardP1.style.borderColor = '#22c55e';
             if (lbl) lbl.textContent = 'Cloud: Profilo 1 (Master)';
@@ -3937,7 +3937,7 @@ body::-webkit-scrollbar,
 
         // Endpoint con voce neurale ultra-realistica Edge/Azure (Elsa Neural)
         const ttsUrl = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
-        const cloudFallbackUrl = 'https://careassist-kxg8.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
+        const cloudFallbackUrl = 'https://careassist-kxg6.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
 
         const audio = new Audio();
         _audioPlayerNaturaleHD = audio;
@@ -4009,7 +4009,7 @@ body::-webkit-scrollbar,
                     <br><span style="color:#fecaca; font-size:11.5px;">${dettaglio}</span>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" onclick="document.getElementById('boxEsitoConnessioneCloud').remove(); impostaCanaleCloudAttivo('https://careassist-kxg8.onrender.com', 'Profilo 1 (Master)');" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; font-weight:800; font-size:11.5px; padding:6px 14px; border:none; border-radius:10px; cursor:pointer;">
+                    <button type="button" onclick="document.getElementById('boxEsitoConnessioneCloud').remove(); impostaCanaleCloudAttivo('https://careassist-kxg6.onrender.com', 'Profilo 1 (Master)');" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; font-weight:800; font-size:11.5px; padding:6px 14px; border:none; border-radius:10px; cursor:pointer;">
                         Usa Profilo 1 (Master Online)
                     </button>
                 </div>
@@ -4360,7 +4360,7 @@ body::-webkit-scrollbar,
         } catch(e) {
             console.warn('Errore connessione locale /api/auth/login, provo fallback cloud e PIN:', e);
             try {
-                const cloudRes = await fetch('https://careassist-kxg8.onrender.com/api/auth/login', {
+                const cloudRes = await fetch('https://careassist-kxg6.onrender.com/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ codice: cleanPin })
@@ -4421,7 +4421,7 @@ body::-webkit-scrollbar,
             }
 
             // Fallback Offline immediato: se la rete o il server locale non rispondono, consenti sempre l'ingresso con SOS999 o con l'ultimo PIN memorizzato
-            const cachedAdminPin = localStorage.getItem('milella_admin_pin') || localStorage.getItem('milella_last_authenticated_pin');
+            const cachedAdminPin = localStorage.getItem('milella_admin_pin') || (localStorage.getItem('milella_last_authenticated_role') === 'admin' ? localStorage.getItem('milella_last_authenticated_pin') : '');
             if (cleanPin.toUpperCase() === 'SOS999' || (cachedAdminPin && cleanPin === cachedAdminPin)) {
                 currentAdminPin = cleanPin;
                 localStorage.setItem('milella_admin_pin', cleanPin);
@@ -4466,7 +4466,7 @@ body::-webkit-scrollbar,
     function precaricaAudioGate() {
         if (_preloadedAudioGate) return;
         try {
-            const cloudBase = 'https://careassist-kxg8.onrender.com';
+            const cloudBase = 'https://careassist-kxg6.onrender.com';
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaGate);
             _preloadedAudioGate = new Audio();
@@ -4553,7 +4553,7 @@ body::-webkit-scrollbar,
             }
         }, 1000);
 
-        const cloudBase = 'https://careassist-kxg8.onrender.com';
+        const cloudBase = 'https://careassist-kxg6.onrender.com';
         const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
         const apiUrl = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaGate);
 
@@ -4597,7 +4597,7 @@ body::-webkit-scrollbar,
             try { window.speechSynthesis.cancel(); } catch(e){}
         }
 
-        const cloudUrl = 'https://careassist-kxg8.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
+        const cloudUrl = 'https://careassist-kxg6.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
         const localUrl = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
         const isLocalHost = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
 
@@ -4681,7 +4681,7 @@ body::-webkit-scrollbar,
     function precaricaAudioGlobaleSuite() {
         if (_preloadedAudioGlobale) return;
         try {
-            const cloudBase = 'https://careassist-kxg8.onrender.com';
+            const cloudBase = 'https://careassist-kxg6.onrender.com';
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoPresentazioneSuite);
             _preloadedAudioGlobale = new Audio();
@@ -4853,7 +4853,7 @@ body::-webkit-scrollbar,
         }
 
         // Accesso Operatore .002
-        if (pinVal === '.002' || pinVal === '002') {
+        if (false && (pinVal === '.002' || pinVal === '002')) { /* FIX: app sempre dal server */
             currentAdminPin = '';
             localStorage.removeItem('milella_admin_pin');
             localStorage.setItem('milella_role', 'operatore');
@@ -4894,7 +4894,7 @@ body::-webkit-scrollbar,
         const cleanPin = pin.trim();
 
         // 1. SBLOCCO IMMEDIATO PRIORITARIO: SOS999, Admin o Operatori Noti (Zero attese, Funziona al 100% anche senza server)
-        const cachedAdminPin = localStorage.getItem('milella_admin_pin') || localStorage.getItem('milella_last_authenticated_pin');
+        const cachedAdminPin = localStorage.getItem('milella_admin_pin') || (localStorage.getItem('milella_last_authenticated_role') === 'admin' ? localStorage.getItem('milella_last_authenticated_pin') : '');
         if (cleanPin.toUpperCase() === 'SOS999' || (cachedAdminPin && cleanPin === cachedAdminPin)) {
             const effPin = (cleanPin.toUpperCase() === 'SOS999') ? 'SOS999' : cleanPin;
             currentAdminPin = effPin;
@@ -4914,7 +4914,7 @@ body::-webkit-scrollbar,
         }
 
         // Sblocco rapido operatore noto (.002 M.C. Stoppelli)
-        if (cleanPin === '.002') {
+        if (false && cleanPin === '.002') { /* FIX: app sempre dal server */
             currentAdminPin = '';
             localStorage.removeItem('milella_admin_pin');
             sessionStorage.removeItem('milella_admin_pin');
@@ -4949,7 +4949,7 @@ body::-webkit-scrollbar,
                 });
             } catch(eLocal) {
                 console.warn('Server locale non raggiungibile, provo Cloud Render:', eLocal);
-                res = await fetch('https://careassist-kxg8.onrender.com/api/auth/login', {
+                res = await fetch('https://careassist-kxg6.onrender.com/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ codice: cleanPin })
@@ -7247,7 +7247,7 @@ body::-webkit-scrollbar,
             msg += '• 🚗 Flotta: Revisioni e tagliandi monitorati\n• 🛠️ Attrezzi: Inventario verificato e sincronizzato\n• 📦 Logistica: Consegne e ritiri operativi\n\n';
         }
 
-        msg += '🔗 *Accedi al portale:* https://careassist-kxg8.onrender.com/launcher.html';
+        msg += '🔗 *Accedi al portale:* https://careassist-kxg6.onrender.com/launcher.html';
         const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
         window.open(waUrl, '_blank');
     }
@@ -7835,7 +7835,7 @@ body::-webkit-scrollbar,
     function precaricaAudioArrivederci() {
         if (_preloadedAudioArrivederci) return;
         try {
-            const cloudBase = 'https://careassist-kxg8.onrender.com';
+            const cloudBase = 'https://careassist-kxg6.onrender.com';
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaArrivederci);
             _preloadedAudioArrivederci = new Audio();
@@ -7922,7 +7922,7 @@ body::-webkit-scrollbar,
             }
         }, 4000);
 
-        const cloudBase = 'https://careassist-kxg8.onrender.com';
+        const cloudBase = 'https://careassist-kxg6.onrender.com';
         const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
         const apiUrl = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaArrivederci);
 
