@@ -17856,6 +17856,28 @@ function leggiSpiegazioneAllineamentoVocale() {
 }
 window.leggiSpiegazioneAllineamentoVocale = leggiSpiegazioneAllineamentoVocale;
 
+function getIdentitaOperatoreAttivo() {
+  var ruolo = localStorage.getItem('milella_role') || localStorage.getItem('milella_last_authenticated_role') || 'admin';
+  var nome = (localStorage.getItem('milella_user_nome') || localStorage.getItem('milella_last_authenticated_user') || '').trim();
+  if (ruolo === 'admin') {
+    if (!nome || /stoppelli/i.test(nome) || nome.toLowerCase() === 'operatore') {
+      nome = 'Ciro Milella (Admin)';
+      try {
+        localStorage.setItem('milella_user_nome', nome);
+        localStorage.setItem('milella_last_authenticated_user', nome);
+        localStorage.setItem('auth_user', nome);
+        localStorage.setItem('milella_role', 'admin');
+        localStorage.setItem('milella_last_authenticated_role', 'admin');
+        localStorage.setItem('auth_role', 'admin');
+      } catch(e) {}
+    }
+  } else if (!nome) {
+    nome = 'Operatore';
+  }
+  return { nome: nome, ruolo: ruolo };
+}
+window.getIdentitaOperatoreAttivo = getIdentitaOperatoreAttivo;
+
 function apriModalRiconciliazione(giorni, ultimaData) {
   var modal = document.getElementById('modal-riconciliazione');
   if (!modal) return;
@@ -17868,12 +17890,13 @@ function apriModalRiconciliazione(giorni, ultimaData) {
   if (oraAttuale >= 13 && oraAttuale < 18) saluto = "Buon pomeriggio";
   else if (oraAttuale >= 18 || oraAttuale < 6) saluto = "Buonasera";
 
-  var salutoEl = document.getElementById('riconciliazione-saluto-orario');
-  if (salutoEl) salutoEl.textContent = saluto + ' Operatore';
-
-  var opNome = localStorage.getItem('milella_user_nome') || localStorage.getItem('milella_last_authenticated_user') || 'Dott. Ciro Milella';
-  var opRuolo = localStorage.getItem('milella_role') || localStorage.getItem('milella_last_authenticated_role') || 'admin';
+  var identita = getIdentitaOperatoreAttivo();
+  var opNome = identita.nome;
+  var opRuolo = identita.ruolo;
   var ruoloBadgeText = (opRuolo === 'admin') ? 'Coordinatore Sanitario' : 'Operatore Socio-Sanitario (OSS)';
+
+  var salutoEl = document.getElementById('riconciliazione-saluto-orario');
+  if (salutoEl) salutoEl.textContent = saluto + (opRuolo === 'admin' ? ' Amministratore' : ' Operatore');
 
   var opNomeEl = document.getElementById('riconciliazione-operatore-nome');
   if (opNomeEl) opNomeEl.textContent = opNome;
@@ -18502,13 +18525,20 @@ function bootstrapCareAssist() {
     const _p = new URLSearchParams(window.location.search);
     const uUser = _p.get('auth_user') || _p.get('user');
     const uRole = _p.get('auth_role') || _p.get('role');
-    if (uUser) {
-      localStorage.setItem('milella_user_nome', uUser);
-      localStorage.setItem('milella_last_authenticated_user', uUser);
-    }
     if (uRole) {
       localStorage.setItem('milella_role', uRole);
       localStorage.setItem('milella_last_authenticated_role', uRole);
+      localStorage.setItem('auth_role', uRole);
+    }
+    const effRole = uRole || localStorage.getItem('milella_role') || localStorage.getItem('milella_last_authenticated_role') || 'admin';
+    if (uUser) {
+      const safeUser = (effRole === 'admin' && /stoppelli/i.test(uUser)) ? 'Ciro Milella (Admin)' : uUser;
+      localStorage.setItem('milella_user_nome', safeUser);
+      localStorage.setItem('milella_last_authenticated_user', safeUser);
+      localStorage.setItem('auth_user', safeUser);
+    }
+    if (typeof getIdentitaOperatoreAttivo === 'function') {
+      getIdentitaOperatoreAttivo();
     }
   } catch(eAuth) {}
 
@@ -19861,7 +19891,7 @@ function aggiornaCardBuongiornoMattino() {
   var ora = adesso.getHours();
 
   // 1. Riconoscimento dinamico dell'operatore autenticato
-  var opNome = localStorage.getItem('milella_user_nome') || localStorage.getItem('milella_last_authenticated_user') || 'Ciro';
+  var opNome = (typeof getIdentitaOperatoreAttivo === 'function') ? getIdentitaOperatoreAttivo().nome : (localStorage.getItem('milella_user_nome') || localStorage.getItem('milella_last_authenticated_user') || 'Ciro');
   // Puliamo suffissi tipo (Admin) per un saluto elegante
   var nomeDisplay = opNome.replace(/\(Admin\)/gi, '').trim();
 

@@ -1,19 +1,21 @@
 // Service Worker per CareAssist Pro: 100% Funzionamento Offline Domiciliare + Notifiche a Schermo Spento
-const CACHE_NAME = 'milella-v1796160000000';
+const CACHE_NAME = 'milella-v1796197000000';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './turni.html',
   './style.css',
   './style.css?v=395',
-  './app.js?v=1796160000000',
+  './app.js?v=1796197000000',
   './app.js',
   './suite_bridge.js',
   './turnario_admin.js',
   './turnario_admin.js?v=346',
   './TURNARIO_SETTIMANALE_A4.html',
   './qrcode_data_uri.js',
+  './suite_nav.js?v=1796197000000',
   './suite_nav.js',
+  './suite_security_gate.js?v=1796197000000',
   './suite_security_gate.js',
   './auth_token.js',
   './careassist_icon.jpg',

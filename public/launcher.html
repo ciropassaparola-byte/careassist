@@ -4161,8 +4161,20 @@ body::-webkit-scrollbar,
     let currentAdminPin = sessionStorage.getItem('milella_admin_pin') || '';
     let currentAppAbilitate = JSON.parse(sessionStorage.getItem('milella_app_abilitate') || '["all"]');
 
+    function normalizzaNomePerRuolo(role, nome) {
+        const n = (nome || '').trim();
+        if (role === 'admin') {
+            if (!n || /stoppelli/i.test(n) || n.toLowerCase() === 'operatore') {
+                return 'Ciro Milella (Admin)';
+            }
+            return n;
+        }
+        return n || 'Operatore';
+    }
+
     function applicaRuolo(role, nome, appAbilitate) {
         currentRole = role;
+        const nomeValido = normalizzaNomePerRuolo(role, nome || localStorage.getItem('milella_user_nome'));
         localStorage.setItem('milella_role', role);
         if (appAbilitate) {
             currentAppAbilitate = appAbilitate;
@@ -4182,6 +4194,15 @@ body::-webkit-scrollbar,
         const cloudBadge = document.getElementById('cloudStatusBadge');
 
         if (role === 'admin') {
+            localStorage.setItem('milella_role', 'admin');
+            localStorage.setItem('auth_role', 'admin');
+            localStorage.setItem('milella_user_nome', nomeValido);
+            localStorage.setItem('auth_user', nomeValido);
+            localStorage.setItem('milella_last_authenticated_user', nomeValido);
+            localStorage.setItem('milella_last_authenticated_role', 'admin');
+            localStorage.setItem('milella_last_authenticated_apps', JSON.stringify(['all']));
+            localStorage.setItem('milella_last_authenticated_paz', JSON.stringify(['all']));
+            localStorage.setItem('milella_app_abilitate', JSON.stringify(['all']));
             localStorage.setItem('milella_paz_abilitati', JSON.stringify(['all']));
             localStorage.setItem('milella_profili_salute', JSON.stringify(['all']));
             badgeIcon.textContent = '💎';
@@ -4200,6 +4221,11 @@ body::-webkit-scrollbar,
             adminCards.forEach(c => c.style.display = 'flex');
             adminBtns.forEach(b => b.style.display = 'inline-flex');
         } else {
+            if (role !== 'bloccato' && nome) {
+                localStorage.setItem('milella_user_nome', nomeValido);
+                localStorage.setItem('auth_user', nomeValido);
+                localStorage.setItem('auth_role', role);
+            }
             badgeIcon.textContent = '👷';
             badgeText.textContent = (role === 'bloccato') ? '🔑 Clicca per accedere con PIN' : (nome ? ('Operatore: ' + nome) : 'Modalità: Operatore Ordinario (Clicca per PIN)');
             badgeText.parentElement.style.background = 'rgba(212,175,55,0.1)';
@@ -4424,7 +4450,15 @@ body::-webkit-scrollbar,
                 sessionStorage.removeItem('milella_app_locked');
                 localStorage.removeItem('milella_session_unlocked');
                 localStorage.removeItem('milella_app_locked');
-                const lastUser = localStorage.getItem('milella_last_authenticated_user') || 'Ciro Milella (Admin)';
+                const lastUser = normalizzaNomePerRuolo('admin', localStorage.getItem('milella_last_authenticated_role') === 'admin' ? localStorage.getItem('milella_last_authenticated_user') : '');
+                localStorage.setItem('milella_role', 'admin');
+                localStorage.setItem('milella_user_nome', lastUser);
+                localStorage.setItem('auth_user', lastUser);
+                localStorage.setItem('auth_role', 'admin');
+                localStorage.setItem('milella_last_authenticated_user', lastUser);
+                localStorage.setItem('milella_last_authenticated_role', 'admin');
+                localStorage.setItem('milella_last_authenticated_apps', JSON.stringify(['all']));
+                localStorage.setItem('milella_last_authenticated_paz', JSON.stringify(['all']));
                 applicaRuolo('admin', lastUser, ['all']);
                 document.documentElement.classList.add('suite-already-unlocked');
                 document.getElementById('gateBloccoIngresso').style.display = 'none';
@@ -4827,6 +4861,12 @@ body::-webkit-scrollbar,
             localStorage.setItem('milella_last_authenticated_pin', 'SOS999');
             localStorage.setItem('milella_role', 'admin');
             localStorage.setItem('milella_user_nome', 'Ciro Milella (Admin)');
+            localStorage.setItem('auth_user', 'Ciro Milella (Admin)');
+            localStorage.setItem('auth_role', 'admin');
+            localStorage.setItem('milella_last_authenticated_user', 'Ciro Milella (Admin)');
+            localStorage.setItem('milella_last_authenticated_role', 'admin');
+            localStorage.setItem('milella_last_authenticated_apps', JSON.stringify(['all']));
+            localStorage.setItem('milella_last_authenticated_paz', JSON.stringify(['all']));
             localStorage.setItem('milella_app_abilitate', JSON.stringify(['all']));
             localStorage.setItem('milella_paz_abilitati', JSON.stringify(['all']));
             localStorage.setItem('milella_profili_salute', JSON.stringify(['all']));
@@ -4898,7 +4938,15 @@ body::-webkit-scrollbar,
             sessionStorage.removeItem('milella_app_locked');
             localStorage.removeItem('milella_session_unlocked');
             localStorage.removeItem('milella_app_locked');
-            const lastUser = localStorage.getItem('milella_last_authenticated_user') || 'Ciro Milella (Admin)';
+            const lastUser = normalizzaNomePerRuolo('admin', localStorage.getItem('milella_last_authenticated_role') === 'admin' ? localStorage.getItem('milella_last_authenticated_user') : '');
+            localStorage.setItem('milella_role', 'admin');
+            localStorage.setItem('milella_user_nome', lastUser);
+            localStorage.setItem('auth_user', lastUser);
+            localStorage.setItem('auth_role', 'admin');
+            localStorage.setItem('milella_last_authenticated_user', lastUser);
+            localStorage.setItem('milella_last_authenticated_role', 'admin');
+            localStorage.setItem('milella_last_authenticated_apps', JSON.stringify(['all']));
+            localStorage.setItem('milella_last_authenticated_paz', JSON.stringify(['all']));
             applicaRuolo('admin', lastUser, ['all']);
             document.documentElement.classList.add('suite-already-unlocked');
             const gBox = document.getElementById('gateBloccoIngresso');
@@ -5021,8 +5069,8 @@ body::-webkit-scrollbar,
             btnBio.innerHTML = '<span style="font-size:20px;">⏳</span> AVVICINA L\'IMPRONTA...';
         }
 
-        const savedLastUser = localStorage.getItem('milella_last_authenticated_user') || 'Ciro Milella (Admin)';
         const savedLastRole = localStorage.getItem('milella_last_authenticated_role') || 'admin';
+        const savedLastUser = normalizzaNomePerRuolo(savedLastRole, localStorage.getItem('milella_last_authenticated_user'));
         const savedLastAppsRaw = localStorage.getItem('milella_last_authenticated_apps') || '["all"]';
         const savedLastPin = localStorage.getItem('milella_last_authenticated_pin') || localStorage.getItem('milella_admin_pin') || 'SOS999';
 
@@ -5041,7 +5089,11 @@ body::-webkit-scrollbar,
             } else {
                 localStorage.setItem('milella_user_pin', savedLastPin);
             }
+            localStorage.setItem('milella_role', savedLastRole);
+            localStorage.setItem('auth_role', savedLastRole);
             localStorage.setItem('milella_user_nome', savedLastUser);
+            localStorage.setItem('auth_user', savedLastUser);
+            localStorage.setItem('milella_last_authenticated_user', savedLastUser);
             const savedApps = JSON.parse(savedLastAppsRaw);
             localStorage.setItem('milella_app_abilitate', JSON.stringify(savedApps));
 
@@ -7090,8 +7142,8 @@ body::-webkit-scrollbar,
         try { sessionStorage.setItem("isLogged", "true"); } catch(e){}
         if (!url) return;
         const token = localStorage.getItem('milella_session_token') || localStorage.getItem('milella_token') || sessionStorage.getItem('milella_token') || '';
-        const user = localStorage.getItem('milella_user_nome') || '';
         const role = localStorage.getItem('milella_role') || 'operatore';
+        const user = normalizzaNomePerRuolo(role, localStorage.getItem('milella_user_nome') || '');
         const pin = localStorage.getItem('milella_admin_pin') || localStorage.getItem('milella_user_pin') || '';
 
         // Assicura persistenza globale di dominio
@@ -7177,7 +7229,7 @@ body::-webkit-scrollbar,
     // ==============================================================================
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js?v=1796146500000').then(reg => {
+            navigator.serviceWorker.register('/sw.js?v=1796197000000').then(reg => {
                 if (reg) reg.update();
                 console.log('[PWA] Service Worker attivo:', reg.scope);
             }).catch(err => console.warn('[PWA] SW register notice:', err));
