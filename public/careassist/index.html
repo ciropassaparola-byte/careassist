@@ -5603,9 +5603,9 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px;">
             <div id="label-smartphone-url"
               style="font-size:15px; font-weight:900; color:#1d4ed8; letter-spacing:0.5px; font-family:monospace; word-break:break-all;">
-              https://milella-suite-iv93.onrender.com/careassist/
+              https://careassist-kxg6.onrender.com/careassist/
             </div>
-            <a id="btn-smartphone-open-browser" href="https://milella-suite-iv93.onrender.com/careassist/"
+            <a id="btn-smartphone-open-browser" href="https://careassist-kxg6.onrender.com/careassist/"
               target="_blank" class="btn btn-outline"
               style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:#eff6ff; color:#1d4ed8; border-color:#93c5fd; font-weight:700; white-space:nowrap;">
               🌐 Apri nel Browser
@@ -10031,9 +10031,9 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
   <!-- OCR ENGINE FOR SMART DRUG SCANNER -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-  <script src="qrcode_data_uri.js"></script>
+  <script src="qrcode_data_uri.js?v=1796199500000"></script>
   <script src="auth_token.js"></script>
-  <script src="app.js?v=1796197000000"></script>
+  <script src="app.js?v=1796199500000"></script>
   <script src="turnario_admin.js?v=1795547181265"></script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -10044,7 +10044,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
         window.location.reload();
       });
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=1796197000000', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('./sw.js?v=1796199500000', { updateViaCache: 'none' }).then(function (reg) {
           console.log('CareAssist Pro Offline Service Worker registrato:', reg.scope);
           try { reg.update(); } catch (e) { }
         }).catch(function (err) {
@@ -10055,8 +10055,8 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
   </script>
 
   <!-- Universal Suite Mobile Bottom Navigation & Security Gate -->
-  <script src="suite_security_gate.js?v=1796197000000"></script>
-  <script src="suite_nav.js?v=1796197000000"></script>
+  <script src="suite_security_gate.js?v=1796199500000"></script>
+  <script src="suite_nav.js?v=1796199500000"></script>
   <!-- STILE SPECIFICO PER STAMPA DOSSIER CLINICO A4 -->
   <style>
     @media print {
@@ -12520,7 +12520,7 @@ function toggleVoceBollarioElsa(e) {
       fermaVoceBollarioElsa();
     });
   } else {
-    const ttsBase = (typeof getCareAssistSyncBase === 'function') ? getCareAssistSyncBase() : 'https://careassist-suite-pmze.onrender.com';
+    const ttsBase = (typeof getCareAssistSyncBase === 'function') ? getCareAssistSyncBase() : 'https://careassist-kxg6.onrender.com';
     const apiUrl = (ttsBase ? ttsBase : '') + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
     const audio = new Audio(apiUrl);
     _audioBollarioElsa = audio;

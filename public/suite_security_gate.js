@@ -138,6 +138,9 @@
                 localStorage.setItem('milella_session_unlocked_time', String(Date.now()));
                 sessionStorage.setItem('milella_user_nome', data.nome || 'Operatore');
                 localStorage.setItem('milella_user_nome', data.nome || 'Operatore');
+                localStorage.setItem('milella_last_authenticated_user', data.nome || 'Operatore');
+                localStorage.setItem('auth_user', data.nome || 'Operatore');
+                localStorage.setItem('auth_role', data.ruolo || 'operatore');
                 localStorage.setItem('milella_last_authenticated_pin', pin);
                 localStorage.setItem('milella_last_authenticated_role', data.ruolo || 'operatore');
                 localStorage.setItem('milella_role', data.ruolo || 'operatore');
@@ -169,7 +172,7 @@
             }
         } catch(e) {
             // Fallback offline con ultimo PIN salvato localmente
-            const isMaster = (pin.toUpperCase() === 'SOS999'); if (isMaster) { sessionStorage.setItem(SESSION_KEY, 'true'); localStorage.setItem(SESSION_KEY, 'true'); localStorage.setItem('milella_role', 'admin'); localStorage.setItem('milella_last_authenticated_role', 'admin'); localStorage.setItem('milella_admin_pin', 'SOS999'); localStorage.setItem('milella_app_abilitate', JSON.stringify(['all'])); localStorage.setItem('milella_paz_abilitati', JSON.stringify(['all'])); localStorage.setItem('milella_profili_salute', JSON.stringify(['all'])); const overlay = document.getElementById('suiteSecurityGateOverlay'); if (overlay) overlay.style.display = 'none'; if (typeof window.renderAll === 'function') window.renderAll(); return; } const savedPin = localStorage.getItem('milella_admin_pin') || localStorage.getItem('milella_user_pin') || localStorage.getItem('milella_last_authenticated_pin');
+            const isMaster = (pin.toUpperCase() === 'SOS999'); if (isMaster) { sessionStorage.setItem(SESSION_KEY, 'true'); localStorage.setItem(SESSION_KEY, 'true'); sessionStorage.setItem('milella_user_nome', 'Ciro Milella (Admin)'); localStorage.setItem('milella_user_nome', 'Ciro Milella (Admin)'); localStorage.setItem('milella_last_authenticated_user', 'Ciro Milella (Admin)'); localStorage.setItem('auth_user', 'Ciro Milella (Admin)'); localStorage.setItem('auth_role', 'admin'); localStorage.setItem('milella_role', 'admin'); localStorage.setItem('milella_last_authenticated_role', 'admin'); localStorage.setItem('milella_admin_pin', 'SOS999'); localStorage.setItem('milella_app_abilitate', JSON.stringify(['all'])); localStorage.setItem('milella_paz_abilitati', JSON.stringify(['all'])); localStorage.setItem('milella_profili_salute', JSON.stringify(['all'])); const overlay = document.getElementById('suiteSecurityGateOverlay'); if (overlay) overlay.style.display = 'none'; if (typeof window.renderAll === 'function') window.renderAll(); return; } const savedPin = localStorage.getItem('milella_admin_pin') || localStorage.getItem('milella_user_pin') || localStorage.getItem('milella_last_authenticated_pin');
             if (savedPin && pin.toLowerCase() === savedPin.toLowerCase()) {
                 sessionStorage.setItem(SESSION_KEY, 'true');
                 localStorage.setItem(SESSION_KEY, 'true');

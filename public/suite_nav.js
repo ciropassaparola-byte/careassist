@@ -503,6 +503,10 @@
       if (isMaster) {
         localStorage.setItem('milella_role', 'admin');
         localStorage.setItem('milella_last_authenticated_role', 'admin');
+        localStorage.setItem('auth_role', 'admin');
+        localStorage.setItem('milella_user_nome', 'Ciro Milella (Admin)');
+        localStorage.setItem('milella_last_authenticated_user', 'Ciro Milella (Admin)');
+        localStorage.setItem('auth_user', 'Ciro Milella (Admin)');
         localStorage.setItem('milella_admin_pin', 'SOS999');
         localStorage.setItem('milella_app_abilitate', JSON.stringify(['all']));
         localStorage.setItem('milella_paz_abilitati', JSON.stringify(['all']));
@@ -510,10 +514,15 @@
         localStorage.setItem('milella_last_authenticated_paz', JSON.stringify(['all']));
       }
       if (authData) {
-        if (authData.nome) localStorage.setItem('milella_user_nome', authData.nome);
+        if (authData.nome) {
+          localStorage.setItem('milella_user_nome', authData.nome);
+          localStorage.setItem('milella_last_authenticated_user', authData.nome);
+          localStorage.setItem('auth_user', authData.nome);
+        }
         if (authData.ruolo) {
           localStorage.setItem('milella_role', authData.ruolo);
           localStorage.setItem('milella_last_authenticated_role', authData.ruolo);
+          localStorage.setItem('auth_role', authData.ruolo);
         }
         if (authData.ruolo === 'admin') {
           localStorage.setItem('milella_admin_pin', pin);

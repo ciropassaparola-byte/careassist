@@ -2010,30 +2010,6 @@ body::-webkit-scrollbar,
                     </div>
                 </div>
 
-                <!-- SCHEDA PROFILO 5 (ciromilella1@gmail.com) -->
-                <div id="cardCloudP5" style="background:rgba(255,255,255,0.04); border:1.5px solid rgba(244,63,94,0.3); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">
-                                <span>🔴</span> <span>Profilo 5 - Riserva D</span>
-                                <span id="badgeActiveP5" style="display:none; background:#f43f5e; color:#fff; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>ciromilella1@gmail.com</strong> (5 GB)</div>
-                        </div>
-                        <span id="liveStatusP5" style="font-size:11px; font-weight:800; color:#fb7185; background:rgba(244,63,94,0.15); border:1px solid rgba(244,63,94,0.3); padding:3px 8px; border-radius:10px;">
-                            ⏳ Standby Dicembre
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:11px; color:#64748b; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px;">
-                            milella-suite-p4.onrender.com
-                        </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://milella-suite-p4.onrender.com', 'Profilo 5 (Riserva D)')" style="background:linear-gradient(135deg,#f43f5e,#be123c); color:#fff; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(244,63,94,0.3); flex-shrink:0;">
-                            Attiva con 1 Clic ➔
-                        </button>
-                    </div>
-                </div>
-
                 <!-- SCHEDA PROFILO 6 (ciropassaparola@gmail.com / suitecorleto@gmail.com) -->
                 <div id="cardCloudP6" style="background:rgba(255,255,255,0.04); border:1.5px solid rgba(20,184,166,0.3); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
@@ -3636,7 +3612,7 @@ body::-webkit-scrollbar,
         if (modal) {
             modal.style.display = 'flex';
             aggiornaIndicatoriCanaleInUso();
-            testaSemaforiCloud();
+            // Il controllo dei semafori si avvia solo col pulsante manuale per non svegliare i profili di riserva
             // Pre-carica l'audio per eliminare ogni ritardo quando l'utente clicca
             precaricaAudioVoceCloud();
         }
@@ -3788,7 +3764,6 @@ body::-webkit-scrollbar,
             { id: 'liveStatusP2', url: CLOUD_PROFILO_2, labelOk: '🟢 ONLINE (5 GB)' },
             { id: 'liveStatusP3', url: CLOUD_PROFILO_3, labelOk: '🟢 ONLINE (5 GB)' },
             { id: 'liveStatusP4', url: CLOUD_PROFILO_4, labelOk: '🟢 ONLINE (5 GB)' },
-            { id: 'liveStatusP5', url: (typeof CLOUD_PROFILO_5 !== 'undefined' ? CLOUD_PROFILO_5 : 'https://milella-suite-p4.onrender.com'), labelOk: '🟢 ONLINE (5 GB)' },
             { id: 'liveStatusP6', url: (typeof CLOUD_PROFILO_6 !== 'undefined' ? CLOUD_PROFILO_6 : 'https://milella-suite-41ff.onrender.com'), labelOk: '🟢 ONLINE (5 GB)' }
         ];
 
@@ -7229,7 +7204,7 @@ body::-webkit-scrollbar,
     // ==============================================================================
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js?v=1796197000000').then(reg => {
+            navigator.serviceWorker.register('/sw.js?v=1796199500000').then(reg => {
                 if (reg) reg.update();
                 console.log('[PWA] Service Worker attivo:', reg.scope);
             }).catch(err => console.warn('[PWA] SW register notice:', err));

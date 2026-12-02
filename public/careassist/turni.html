@@ -2436,7 +2436,6 @@
           : `🔒 <b>Accesso ${profilo.nome}:</b> consultazione turni e consegne cliniche personali. Privilegi di modifica riservati all'Admin Coordinatore`;
       }
     }
-    }
 
     function cambiaVista(mode) {
       currentViewMode = mode;
@@ -3465,7 +3464,7 @@
         msg += `Coordinamento Operatori Sanitari & Domiciliari H24\n`;
         msg += `Pianificazione attiva e conforme D.Lgs. 66/2003.\n\n`;
         msg += `👉 Per consultare il tabellone completo e registrare cambi turno:\n`;
-        msg += `https://milella-suite-iv93.onrender.com/careassist/turni.html\n\n`;
+        msg += `https://careassist-kxg6.onrender.com/careassist/turni.html\n\n`;
         msg += `_CareAssist Pro • Direzione Operativa_`;
         
         const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
@@ -3681,7 +3680,7 @@ const testoGuidaTurnarioCompleto = "A cosa serve il Roster Sanitario e Turnario 
 function precaricaAudioTurnario() {
   if (_preloadedAudioTurnario) return;
   try {
-    const cloudBase = 'https://careassist-suite-pmze.onrender.com';
+    const cloudBase = 'https://careassist-kxg6.onrender.com';
     const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
     const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaTurnarioCompleto);
     _preloadedAudioTurnario = new Audio();
@@ -3782,7 +3781,7 @@ function toggleVoceGuidaTurnario() {
     }
   }, 4000);
 
-  const cloudBase = 'https://careassist-suite-pmze.onrender.com';
+  const cloudBase = 'https://careassist-kxg6.onrender.com';
   const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
   const apiUrl = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
 
@@ -3926,7 +3925,7 @@ window.toggleVoceGuidaTurnario = toggleVoceGuidaTurnario;
       if (btn) btn.innerHTML = '<span>⏹️</span> <span>Interrompi</span>';
 
       // Use TTS Edge Elsa Neural if available via endpoint, else Web Speech API
-      var url = 'https://careassist-suite-pmze.onrender.com/api/tts?text=' + encodeURIComponent(testo) + '&voice=it-IT-ElsaNeural';
+      var url = 'https://careassist-kxg6.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
       var a = new Audio(url);
       _audioGuidaTurni = a;
       a.onended = function() {
