@@ -219,6 +219,8 @@
             @media (max-width: 900px) {
                 #suite-sync-pill { bottom: 84px; left: 12px; }
                 #suite-sync-popover { bottom: 122px; left: 12px; }
+                body:not(:has(.mobile-bottom-bar)) #suite-sync-pill { bottom: 10px; left: 10px; }
+                body:not(:has(.mobile-bottom-bar)) #suite-sync-popover { bottom: 48px; left: 10px; }
             }
             body:has(.modal-overlay.active) #suite-sync-pill,
             body:has(.modal-overlay.active) #suite-sync-popover,

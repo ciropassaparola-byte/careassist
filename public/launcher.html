@@ -7234,7 +7234,7 @@ body::-webkit-scrollbar,
     // ==============================================================================
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js?v=1796229000000').then(reg => {
+            navigator.serviceWorker.register('/sw.js?v=1796230600000').then(reg => {
                 if (reg) reg.update();
                 console.log('[PWA] Service Worker attivo:', reg.scope);
             }).catch(err => console.warn('[PWA] SW register notice:', err));
@@ -8849,23 +8849,28 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         const veiMatches = veiItems.slice(0, 5);
 
         let html = '';
+        let hasUniversalMatches = false;
         function addGroup(label, color, items, hrefFn) {
             if (!items.length) return;
+            hasUniversalMatches = true;
             html += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:800;color:${color};text-transform:uppercase;margin-bottom:5px;">${label} (${items.length})</div><div style="display:flex;flex-direction:column;gap:5px;">`;
             items.forEach(it => {
                 const href = hrefFn(it);
-                html += `<a href="${href}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#f8fafc;text-decoration:none;font-size:12.5px;"><span><strong>${escapeHtmlSearch(it.main)}</strong>${it.sub ? ` <small style="color:#94a3b8;">— ${escapeHtmlSearch(it.sub)}</small>` : ''}</span><span style="color:#38bdf8;font-weight:800;">Apri ➔</span></a>`;
+                html += `<a href="${href}" onclick="event.preventDefault(); if(typeof navigaVersoApp==='function'){navigaVersoApp(this.getAttribute('href'));}else{window.location.href=this.getAttribute('href');}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#f8fafc;text-decoration:none;font-size:12.5px;"><span><strong>${escapeHtmlSearch(it.main)}</strong>${it.sub ? ` <small style="color:#94a3b8;">— ${escapeHtmlSearch(it.sub)}</small>` : ''}</span><span style="color:#38bdf8;font-weight:800;">Apri ➔</span></a>`;
             });
             html += `</div></div>`;
         }
 
-        addGroup('🩺 CareAssist Pro', '#7dd3fc', caMatches.map(p => ({ main: `${p.cognome || ''} ${p.nome || ''}`.trim() || 'Paziente', sub: p.patologie || '' })), () => '/careassist/index.html');
+        addGroup('🩺 CareAssist Pro', '#7dd3fc', caMatches.map(p => ({ id: p.id || '', main: `${p.cognome || ''} ${p.nome || ''}`.trim() || 'Paziente', sub: p.patologie || '' })), (it) => '/careassist/index.html' + (it.id ? ('?paziente=' + encodeURIComponent(it.id)) : ''));
         addGroup('🍳 Il Ricettario', '#fde68a', ricMatches.map(r => ({ main: r.titolo || 'Ricetta', sub: r.categoria || '', raw: r.titolo || '' })), (it) => '/ricettario/?q=' + encodeURIComponent(it.raw));
-        addGroup('🛠️ Inventario Attrezzi', '#d8b4fe', invMatches.map(a => ({ main: a.nome || 'Attrezzo', sub: a.posizione || a.categoria || '' })), () => '/inventario.html');
+        addGroup('🛠️ Inventario Attrezzi', '#d8b4fe', invMatches.map(a => ({ main: a.nome || 'Attrezzo', sub: a.posizione || a.categoria || '', raw: a.nome || '' })), (it) => '/inventario.html' + (it.raw ? ('?q=' + encodeURIComponent(it.raw)) : ''));
         addGroup('🚗 Flotta & Veicoli', '#fcd34d', veiMatches.map(v => ({ main: v.title, sub: v.sub })), () => '/veicoli_mobile/');
 
         if (!html) {
             html = `<div style="text-align:center;padding:10px;color:#94a3b8;font-size:12.5px;">Nessun risultato trovato per "<strong>${escapeHtmlSearch(query)}</strong>" in tutta la Suite.</div>`;
+        } else {
+            const noMsg = document.getElementById('noSearchResultsMsg');
+            if (noMsg && hasUniversalMatches) noMsg.style.display = 'none';
         }
         resEl.innerHTML = html;
     }
@@ -8892,7 +8897,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
     window.aggiornaStatoBackupReminder();
 })();
 </script>
-<script src="/suite_shield.js?v=4"></script>
+<script src="/suite_shield.js?v=5"></script>
 </body>
 </html>
 
