@@ -1635,6 +1635,10 @@ body::-webkit-scrollbar,
                     <span id="icoBriefingElsa" class="chip-icon">☀️</span>
                     <span id="txtBriefingElsa" class="chip-label">Briefing Mattino (Elsa)</span>
                 </button>
+                <button id="btnCassettaBackupSuite" type="button" onclick="eseguiBackupCassettaSicurezza()" class="top-action-chip" style="background:linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); color:#ffffff; font-weight:800; border:1px solid #7dd3fc; box-shadow:0 3px 12px rgba(14,165,233,0.35); cursor:pointer;" title="Scarica 1 file di sicurezza con tutte le 6 app">
+                    <span id="icoBackupCassetta" class="chip-icon">🛡️</span>
+                    <span id="txtBackupCassetta" class="chip-label">Backup Sicurezza</span>
+                </button>
                 <button id="btnAnagraficaPazientiSuite" onclick="apriAnagraficaCentraleModal()" class="top-action-chip chip-pazienti admin-only-btn" style="display:none;">
                     <span class="chip-icon">👥</span>
                     <span class="chip-label">Anagrafica Pazienti</span>
@@ -1690,6 +1694,19 @@ body::-webkit-scrollbar,
         <div class="header">
             <h2>Gestione Aziendale</h2>
             <h1>C. <span>MILELLA</span></h1>
+        </div>
+
+        <!-- BARRA RICERCA UNIVERSALE + PROMEMORIA BACKUP 7 GIORNI -->
+        <div id="suiteUniversalSearchBox" style="width:100%; max-width:900px; margin:0 auto 1.4rem auto; background:rgba(15, 23, 42, 0.85); border:1.5px solid rgba(56, 189, 248, 0.35); border-radius:18px; padding:12px 14px; box-shadow:0 10px 28px rgba(2, 6, 23, 0.45); backdrop-filter:blur(14px); box-sizing:border-box;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <input type="text" id="suiteUniversalSearchInput" placeholder="🔍 Cerca in tutta la Suite (pazienti, ricette, attrezzi, veicoli)..." autocomplete="off" style="flex:1; background:rgba(7, 23, 44, 0.9); border:1.5px solid rgba(125, 211, 252, 0.35); color:#f8fafc; padding:10px 14px; border-radius:12px; font-size:13.5px; font-weight:600; outline:none;">
+                <button type="button" id="btnClearUniversalSearch" onclick="pulisciRicercaUniversaleSuite()" style="display:none; background:rgba(255,255,255,0.12); color:#f8fafc; border:1px solid rgba(255,255,255,0.22); border-radius:10px; padding:9px 12px; font-weight:800; cursor:pointer;" title="Pulisci ricerca">✕</button>
+            </div>
+            <div id="suiteUniversalSearchResults" style="display:none; margin-top:10px; max-height:320px; overflow-y:auto; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;"></div>
+            <div id="backupReminderBar" style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:11.5px; color:#94a3b8;">
+                <span id="backupReminderText">🛡️ Verifica stato Cassetta di Sicurezza...</span>
+                <button type="button" onclick="eseguiBackupCassettaSicurezza()" style="background:rgba(14,165,233,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:3px 10px; font-size:11px; font-weight:800; cursor:pointer;">💾 Salva Copia Ora</button>
+            </div>
         </div>
 
         <!-- BANNER SMART NOTIFICHE & PROMEMORIA SUITE -->
@@ -8690,7 +8707,207 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
     };
 })();
 </script>
-<script src="/suite_shield.js?v=2"></script>
+<script>
+(function() {
+    function escapeHtmlSearch(str) {
+        return String(str || '').replace(/[&<>"']/g, function(m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+    }
+
+    window.aggiornaStatoBackupReminder = function() {
+        const txtEl = document.getElementById('backupReminderText');
+        const barEl = document.getElementById('backupReminderBar');
+        if (!txtEl) return;
+        const lastRaw = localStorage.getItem('milella_last_manual_backup');
+        if (!lastRaw) {
+            txtEl.innerHTML = '<span style="color:#fde68a; font-weight:700;">💡 Nessuna copia di sicurezza salvata di recente sul dispositivo.</span>';
+            return;
+        }
+        const ts = parseInt(lastRaw, 10);
+        if (isNaN(ts)) return;
+        const days = Math.floor((Date.now() - ts) / 86400000);
+        const dateStr = new Date(ts).toLocaleDateString('it-IT');
+        if (days >= 7) {
+            txtEl.innerHTML = `<span style="color:#fca5a5; font-weight:800;">⚠️ Consigliato Backup Sicurezza (ultimo il ${dateStr}, ${days} giorni fa)</span>`;
+            if (barEl) barEl.style.color = '#fca5a5';
+        } else {
+            txtEl.innerHTML = `<span style="color:#6ee7b7; font-weight:700;">✅ Cassetta di Sicurezza aggiornata (ultimo backup: ${days === 0 ? 'oggi' : dateStr})</span>`;
+        }
+    };
+
+    window.eseguiBackupCassettaSicurezza = async function() {
+        const ico = document.getElementById('icoBackupCassetta');
+        const txt = document.getElementById('txtBackupCassetta');
+        if (ico) ico.textContent = '⏳';
+        if (txt) txt.textContent = 'Salvataggio...';
+        try {
+            const res = await fetch('/api/suite/backup-completo', { cache: 'no-store' });
+            if (res.status === 401 || res.status === 403) {
+                alert('Per scaricare la Cassetta di Sicurezza accedi prima con il PIN Amministratore.');
+                if (typeof window.apriLoginModal === 'function') window.apriLoginModal();
+                return;
+            }
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const today = new Date().toISOString().slice(0, 10);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_Suite_Milella_${today}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+            localStorage.setItem('milella_last_manual_backup', String(Date.now()));
+            window.aggiornaStatoBackupReminder();
+            if (ico) ico.textContent = '✅';
+            if (txt) txt.textContent = 'Backup Salvato!';
+            setTimeout(() => {
+                if (ico) ico.textContent = '🛡️';
+                if (txt) txt.textContent = 'Backup Sicurezza';
+            }, 3000);
+        } catch (err) {
+            alert('Errore durante il salvataggio della Cassetta di Sicurezza: ' + err.message);
+            if (ico) ico.textContent = '🛡️';
+            if (txt) txt.textContent = 'Backup Sicurezza';
+        }
+    };
+
+    window.__suiteSearchCache = null;
+    let searchLoadingPromise = null;
+
+    async function loadUniversalSearchIndex() {
+        if (window.__suiteSearchCache) return window.__suiteSearchCache;
+        if (searchLoadingPromise) return searchLoadingPromise;
+
+        const safeJson = (r) => (r && r.ok) ? r.json().catch(() => null) : Promise.resolve(null);
+        searchLoadingPromise = Promise.allSettled([
+            fetch('/api/get-db', { cache: 'no-store' }).then(safeJson),
+            fetch('/api/recipes', { cache: 'no-store' }).then(safeJson),
+            fetch('/api/inventory', { cache: 'no-store' }).then(safeJson),
+            fetch('/api/veicoli/data', { cache: 'no-store' }).then(safeJson)
+        ]).then(([caRes, ricRes, invRes, veiRes]) => {
+            const cache = {
+                careassist: (caRes.status === 'fulfilled' && caRes.value && Array.isArray(caRes.value.pazienti)) ? caRes.value.pazienti : [],
+                ricette: (ricRes.status === 'fulfilled' && Array.isArray(ricRes.value)) ? ricRes.value : [],
+                inventario: (invRes.status === 'fulfilled' && Array.isArray(invRes.value)) ? invRes.value : [],
+                veicoli: (veiRes.status === 'fulfilled' && veiRes.value) ? veiRes.value : { spese: [], rifornimenti: [], scadenze: [] }
+            };
+            window.__suiteSearchCache = cache;
+            return cache;
+        }).finally(() => {
+            searchLoadingPromise = null;
+        });
+        return searchLoadingPromise;
+    }
+
+    function renderUniversalSearchResults(query, cache) {
+        const resEl = document.getElementById('suiteUniversalSearchResults');
+        if (!resEl) return;
+        const q = String(query || '').trim().toLowerCase();
+        if (q.length < 2) {
+            resEl.style.display = 'none';
+            resEl.innerHTML = '';
+            return;
+        }
+        resEl.style.display = 'block';
+
+        const caMatches = (cache.careassist || []).filter(p =>
+            `${p.nome || ''} ${p.cognome || ''} ${p.patologie || ''} ${p.note || ''}`.toLowerCase().includes(q)
+        ).slice(0, 5);
+
+        const ricMatches = (cache.ricette || []).filter(r =>
+            `${r.titolo || ''} ${r.categoria || ''} ${r.ingredienti || ''}`.toLowerCase().includes(q)
+        ).slice(0, 5);
+
+        const invMatches = (cache.inventario || []).filter(a =>
+            `${a.nome || ''} ${a.posizione || ''} ${a.categoria || ''} ${a.note || ''}`.toLowerCase().includes(q)
+        ).slice(0, 5);
+
+        const veiItems = [];
+        if (Array.isArray(cache.veicoli.spese)) {
+            cache.veicoli.spese.forEach(s => {
+                if (`${s.descrizione || ''} ${s.note || ''} ${s.data || ''}`.toLowerCase().includes(q)) {
+                    veiItems.push({ title: s.descrizione || 'Spesa officina', sub: `${s.data || ''} • €${s.costo || 0}` });
+                }
+            });
+        }
+        if (Array.isArray(cache.veicoli.scadenze)) {
+            cache.veicoli.scadenze.forEach(s => {
+                if (`${s.titolo || s.tipo || s.descrizione || ''} ${s.data || s.scadenza || ''}`.toLowerCase().includes(q)) {
+                    veiItems.push({ title: s.titolo || s.tipo || s.descrizione || 'Scadenza', sub: s.data || s.scadenza || '' });
+                }
+            });
+        }
+        if (Array.isArray(cache.veicoli.rifornimenti)) {
+            cache.veicoli.rifornimenti.forEach(r => {
+                if (`carburante rifornimento benzina gasolio ${r.data || ''} ${r.note || ''}`.toLowerCase().includes(q)) {
+                    veiItems.push({ title: `Rifornimento ${r.data || ''}`, sub: `€${r.costo || 0}` });
+                }
+            });
+        }
+        const veiMatches = veiItems.slice(0, 5);
+
+        let html = '';
+        function addGroup(label, color, items, hrefFn) {
+            if (!items.length) return;
+            html += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:800;color:${color};text-transform:uppercase;margin-bottom:5px;">${label} (${items.length})</div><div style="display:flex;flex-direction:column;gap:5px;">`;
+            items.forEach(it => {
+                const href = hrefFn(it);
+                html += `<a href="${href}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#f8fafc;text-decoration:none;font-size:12.5px;"><span><strong>${escapeHtmlSearch(it.main)}</strong>${it.sub ? ` <small style="color:#94a3b8;">— ${escapeHtmlSearch(it.sub)}</small>` : ''}</span><span style="color:#38bdf8;font-weight:800;">Apri ➔</span></a>`;
+            });
+            html += `</div></div>`;
+        }
+
+        addGroup('🩺 CareAssist Pro', '#7dd3fc', caMatches.map(p => ({ main: `${p.cognome || ''} ${p.nome || ''}`.trim() || 'Paziente', sub: p.patologie || '' })), () => '/careassist/index.html');
+        addGroup('🍳 Il Ricettario', '#fde68a', ricMatches.map(r => ({ main: r.titolo || 'Ricetta', sub: r.categoria || '', raw: r.titolo || '' })), (it) => '/ricettario/?q=' + encodeURIComponent(it.raw));
+        addGroup('🛠️ Inventario Attrezzi', '#d8b4fe', invMatches.map(a => ({ main: a.nome || 'Attrezzo', sub: a.posizione || a.categoria || '' })), () => '/inventario.html');
+        addGroup('🚗 Flotta & Veicoli', '#fcd34d', veiMatches.map(v => ({ main: v.title, sub: v.sub })), () => '/veicoli_mobile/');
+
+        if (!html) {
+            html = `<div style="text-align:center;padding:10px;color:#94a3b8;font-size:12.5px;">Nessun risultato trovato per "<strong>${escapeHtmlSearch(query)}</strong>" in tutta la Suite.</div>`;
+        }
+        resEl.innerHTML = html;
+    }
+
+    window.pulisciRicercaUniversaleSuite = function() {
+        const inp = document.getElementById('suiteUniversalSearchInput');
+        const clr = document.getElementById('btnClearUniversalSearch');
+        const resEl = document.getElementById('suiteUniversalSearchResults');
+        if (inp) inp.value = '';
+        if (clr) clr.style.display = 'none';
+        if (resEl) { resEl.style.display = 'none'; resEl.innerHTML = ''; }
+    };
+
+    const searchInp = document.getElementById('suiteUniversalSearchInput');
+    if (searchInp) {
+        searchInp.addEventListener('focus', () => { loadUniversalSearchIndex(); });
+        searchInp.addEventListener('input', async () => {
+            const val = searchInp.value || '';
+            const clr = document.getElementById('btnClearUniversalSearch');
+            if (clr) clr.style.display = val.trim() ? 'inline-block' : 'none';
+            if (val.trim().length < 2) {
+                renderUniversalSearchResults(val, {});
+                return;
+            }
+            const resEl = document.getElementById('suiteUniversalSearchResults');
+            if (resEl && !window.__suiteSearchCache) {
+                resEl.style.display = 'block';
+                resEl.innerHTML = '<div style="text-align:center;padding:8px;color:#bae6fd;font-size:12px;">⏳ Ricerca in tutte le app...</div>';
+            }
+            const cache = await loadUniversalSearchIndex();
+            renderUniversalSearchResults(val, cache);
+        });
+    }
+
+    window.aggiornaStatoBackupReminder();
+})();
+</script>
+<script src="/suite_shield.js?v=4"></script>
 </body>
 </html>
 

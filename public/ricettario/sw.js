@@ -1,5 +1,5 @@
 // Service Worker per Il Ricettario di Famiglia - 100% Funzionamento Offline
-const CACHE_NAME = 'ricettario-web-v9';
+const CACHE_NAME = 'ricettario-web-v10';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

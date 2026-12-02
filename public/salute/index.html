@@ -1540,12 +1540,15 @@
                                 👤 {NAME}
                             </span>
                         </div>
-                        <div style="display:flex; gap:8px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button type="button" onclick="promptStorico('{PROF}')" style="background:#f59e0b; color:#000; border:none; padding:7px 14px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                                 📅 Data Passata
                             </button>
                             <button type="button" onclick="openWeightHistoryManager('{PROF}')" style="background:#3b82f6; color:#fff; border:none; padding:7px 14px; border-radius:10px; font-weight:700; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
                                 ✏️ Storico / Elimina
+                            </button>
+                            <button type="button" onclick="apriSchedaMedicoSalute('{PROF}')" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:7px 14px; border-radius:10px; font-weight:800; font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+                                📄 Scheda Medico
                             </button>
                         </div>
                     </div>
@@ -4913,8 +4916,177 @@
         };
     </script>
 
+    <!-- MODALE SCHEDA VISITA MEDICA 1-TOCCO -->
+    <div id="modalSchedaMedicoSalute" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.82); backdrop-filter:blur(10px); z-index:99999; align-items:center; justify-content:center; padding:14px;">
+        <div style="background:#ffffff; color:#0f172a; border-radius:20px; width:100%; max-width:680px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.45); border:2px solid #0284c7;">
+            <div style="background:linear-gradient(135deg,#07172c 0%,#0f2544 100%); color:#ffffff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:1.4rem;">🩺</span>
+                    <div>
+                        <div style="font-size:1.05rem; font-weight:800; color:#bae6fd;">Scheda Riepilogativa per Visita Medica</div>
+                        <div style="font-size:0.78rem; color:#94a3b8;">Suite Salute C. Milella • Report pronto A4 / WhatsApp</div>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('modalSchedaMedicoSalute').style.display='none'; document.getElementById('modalSchedaMedicoSalute').classList.remove('active');" style="background:rgba(255,255,255,0.14); color:#ffffff; border:none; width:34px; height:34px; border-radius:50%; font-size:1.1rem; font-weight:800; cursor:pointer;">✕</button>
+            </div>
+            <div id="schedaMedicoBody" style="padding:18px; overflow-y:auto; flex:1; font-family:'Plus Jakarta Sans', system-ui, sans-serif; font-size:0.92rem; line-height:1.5;"></div>
+            <div style="padding:12px 18px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+                <button type="button" onclick="inviaSchedaMedicoWhatsApp()" style="background:#25D366; color:#ffffff; border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:0.88rem; cursor:pointer;">💬 Invia su WhatsApp</button>
+                <button type="button" onclick="stampaSchedaMedicoSalute()" style="background:linear-gradient(135deg,#0284c7,#2563eb); color:#ffffff; border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:0.88rem; cursor:pointer;">🖨️ Stampa / Salva PDF (A4)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            window.__ultimaSchedaMedico = null;
+
+            function escapeHtmlMed(s) {
+                return String(s || '').replace(/[&<>"']/g, function(c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            window.apriSchedaMedicoSalute = function(prof) {
+                const name = (document.getElementById('profile_name_' + prof)?.innerText || prof).trim();
+                const heightRaw = (document.getElementById('height_' + prof)?.innerText || '').trim();
+                const startRaw = (document.getElementById('start_' + prof)?.innerText || '').trim();
+                const goalRaw = (document.getElementById('goal_' + prof)?.innerText || '').trim();
+                const pathology = (document.getElementById('pathology_name_display_' + prof)?.innerText || 'Generale').trim();
+                const goldenRule = (document.getElementById('pathology_golden_rule_' + prof)?.innerText || '').trim();
+                const waterTxt = (document.getElementById('quick-water-count-' + prof)?.innerText || '--').trim();
+
+                let logs = [];
+                try {
+                    const raw = localStorage.getItem('weightLog_' + prof);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) logs = parsed.slice();
+                    }
+                } catch (e) {}
+
+                logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+                const latest = logs[0] || null;
+                const latestWeight = latest ? parseFloat(latest.weight) : parseFloat(startRaw.replace(',', '.'));
+                const startWeight = parseFloat(startRaw.replace(',', '.'));
+                const goalWeight = parseFloat(goalRaw.replace(',', '.'));
+                const heightCm = parseFloat(heightRaw.replace(',', '.'));
+
+                let deltaStartStr = '--';
+                if (!isNaN(latestWeight) && !isNaN(startWeight)) {
+                    const d = latestWeight - startWeight;
+                    deltaStartStr = (d > 0 ? '+' : '') + d.toFixed(1) + ' kg';
+                }
+
+                // Variazione ultimi 30 giorni
+                let delta30Str = '--';
+                if (latest && logs.length > 1) {
+                    const cutoff = new Date();
+                    cutoff.setDate(cutoff.getDate() - 30);
+                    const cutStr = cutoff.toISOString().slice(0, 10);
+                    const old30 = logs.slice().reverse().find(x => (x.date || '') >= cutStr) || logs[logs.length - 1];
+                    if (old30 && old30 !== latest) {
+                        const d30 = parseFloat(latest.weight) - parseFloat(old30.weight);
+                        if (!isNaN(d30)) delta30Str = (d30 > 0 ? '+' : '') + d30.toFixed(1) + ' kg (dal ' + old30.date + ')';
+                    }
+                }
+
+                let bmiStr = '--';
+                if (!isNaN(latestWeight) && !isNaN(heightCm) && heightCm > 50) {
+                    const hm = heightCm / 100;
+                    bmiStr = (latestWeight / (hm * hm)).toFixed(1);
+                }
+
+                const last10 = logs.slice(0, 10);
+                const todayIt = new Date().toLocaleDateString('it-IT');
+
+                window.__ultimaSchedaMedico = {
+                    name, heightRaw, startRaw, goalRaw, pathology, goldenRule, waterTxt,
+                    latestWeight: isNaN(latestWeight) ? '--' : latestWeight.toFixed(1),
+                    latestDate: latest ? (latest.date || '--') : '--',
+                    deltaStartStr, delta30Str, bmiStr, last10, todayIt
+                };
+
+                let tableRows = '';
+                if (last10.length === 0) {
+                    tableRows = '<tr><td colspan="2" style="padding:8px;text-align:center;color:#64748b;">Nessuna pesata registrata.</td></tr>';
+                } else {
+                    last10.forEach(r => {
+                        tableRows += `<tr><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;">${escapeHtmlMed(r.date || '--')}</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0;font-weight:700;text-align:right;">${escapeHtmlMed(r.weight)} kg</td></tr>`;
+                    });
+                }
+
+                const bodyEl = document.getElementById('schedaMedicoBody');
+                if (bodyEl) {
+                    bodyEl.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:14px;">
+                            <div>
+                                <div style="font-size:1.25rem;font-weight:800;color:#0f172a;">👤 ${escapeHtmlMed(name)}</div>
+                                <div style="font-size:0.82rem;color:#64748b;">Report clinico generato il ${todayIt}</div>
+                            </div>
+                            <span style="background:#e0f2fe;color:#0369a1;font-weight:800;padding:4px 12px;border-radius:14px;font-size:0.82rem;">🩺 ${escapeHtmlMed(pathology)}</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:14px;">
+                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;"><div style="font-size:0.75rem;color:#64748b;font-weight:700;">PESO ATTUALE</div><div style="font-size:1.3rem;font-weight:900;color:#0284c7;">${window.__ultimaSchedaMedico.latestWeight} kg</div><div style="font-size:0.74rem;color:#64748b;">del ${escapeHtmlMed(window.__ultimaSchedaMedico.latestDate)}</div></div>
+                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;"><div style="font-size:0.75rem;color:#64748b;font-weight:700;">INIZIO / OBIETTIVO</div><div style="font-size:1.05rem;font-weight:800;color:#0f172a;">${escapeHtmlMed(startRaw || '--')} ➔ ${escapeHtmlMed(goalRaw || '--')} kg</div><div style="font-size:0.74rem;color:#64748b;">Altezza: ${escapeHtmlMed(heightRaw || '--')} cm</div></div>
+                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;"><div style="font-size:0.75rem;color:#64748b;font-weight:700;">VARIAZIONE TOTALE</div><div style="font-size:1.2rem;font-weight:900;color:#059669;">${escapeHtmlMed(deltaStartStr)}</div><div style="font-size:0.74rem;color:#64748b;">BMI: ${escapeHtmlMed(bmiStr)}</div></div>
+                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;"><div style="font-size:0.75rem;color:#64748b;font-weight:700;">ULTIMI 30 GIORNI</div><div style="font-size:1rem;font-weight:800;color:#0f172a;">${escapeHtmlMed(delta30Str)}</div><div style="font-size:0.74rem;color:#0284c7;">💧 Oggi: ${escapeHtmlMed(waterTxt)}</div></div>
+                        </div>
+                        ${goldenRule ? `<div style="background:#f0fdf4;border-left:4px solid #10b981;padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:0.86rem;"><strong>💡 Protocollo / Nota Clinica:</strong> ${escapeHtmlMed(goldenRule)}</div>` : ''}
+                        <div style="font-weight:800;color:#0f172a;margin-bottom:6px;">📊 Ultime 10 Rilevazioni Peso</div>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.88rem;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+                            <thead><tr style="background:#f1f5f9;color:#475569;"><th style="padding:8px 10px;text-align:left;">Data</th><th style="padding:8px 10px;text-align:right;">Peso</th></tr></thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    `;
+                }
+
+                const modal = document.getElementById('modalSchedaMedicoSalute');
+                if (modal) {
+                    modal.style.display = 'flex';
+                    modal.classList.add('active');
+                }
+            };
+
+            window.stampaSchedaMedicoSalute = function() {
+                const bodyEl = document.getElementById('schedaMedicoBody');
+                if (!bodyEl) return;
+                const w = window.open('', '_blank', 'width=820,height=960');
+                if (!w) {
+                    window.print();
+                    return;
+                }
+                w.document.write(`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Scheda Visita Medica</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#0f172a;}@page{size:A4;margin:16mm;}</style></head><body>${bodyEl.innerHTML}</body></html>`);
+                w.document.close();
+                w.focus();
+                setTimeout(() => { w.print(); }, 300);
+            };
+
+            window.inviaSchedaMedicoWhatsApp = function() {
+                const d = window.__ultimaSchedaMedico;
+                if (!d) return;
+                let txt = `🩺 *SCHEDA VISITA MEDICA (${d.todayIt})*\n`;
+                txt += `👤 *Paziente:* ${d.name}\n`;
+                txt += `📋 *Focus / Patologia:* ${d.pathology}\n\n`;
+                txt += `⚖️ *Peso Attuale:* ${d.latestWeight} kg (del ${d.latestDate})\n`;
+                txt += `📏 *Altezza:* ${d.heightRaw || '--'} cm | *BMI:* ${d.bmiStr}\n`;
+                txt += `🎯 *Percorso:* ${d.startRaw || '--'} kg ➔ Obiettivo ${d.goalRaw || '--'} kg\n`;
+                txt += `📈 *Variazione Totale:* ${d.deltaStartStr}\n`;
+                txt += `🗓️ *Ultimi 30 giorni:* ${d.delta30Str}\n`;
+                txt += `💧 *Idratazione oggi:* ${d.waterTxt}\n\n`;
+                if (d.last10 && d.last10.length) {
+                    txt += `📊 *Ultime rilevazioni:*\n`;
+                    d.last10.slice(0, 6).forEach(r => {
+                        txt += `• ${r.date}: ${r.weight} kg\n`;
+                    });
+                }
+                window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+            };
+        })();
+    </script>
+
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=2"></script>
+    <script src="/suite_shield.js?v=4"></script>
 </body>
 
 </html>

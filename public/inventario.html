@@ -50,7 +50,10 @@
                 <form id="addForm" class="add-form">
                     <input type="hidden" id="editItemId" value="">
                     <div class="input-group">
-                        <label for="attrezzoNome">Nome Attrezzo</label>
+                        <label for="attrezzoNome" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                            <span>Nome Attrezzo</span>
+                            <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('attrezzoNome', this)">🎤 Detta</button>
+                        </label>
                         <input type="text" id="attrezzoNome" placeholder="Es. Smerigliatrice Bosch" required autocomplete="off">
                     </div>
 
@@ -98,7 +101,10 @@
                     </div>
 
                     <div class="input-group">
-                        <label for="attrezzoNote">Note / Dettagli</label>
+                        <label for="attrezzoNote" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                            <span>Note / Dettagli</span>
+                            <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('attrezzoNote', this)">🎤 Detta</button>
+                        </label>
                         <input type="text" id="attrezzoNote" placeholder="Es. Ripiano 3, Scatola Geox" autocomplete="off">
                     </div>
 
@@ -561,6 +567,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=2"></script>
+    <script src="/suite_shield.js?v=4"></script>
 </body>
 </html>

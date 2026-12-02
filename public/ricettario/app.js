@@ -483,6 +483,50 @@ if (btnClearShoppingList) {
     });
 }
 
+const SHOPPING_AISLES = [
+    {
+        id: 'ortofrutta',
+        title: '🥬 Ortofrutta & Verdure',
+        keywords: ['pomodor', 'zucchin', 'carciof', 'patat', 'cipoll', 'aglio', 'carot', 'sedano', 'insalat', 'rucol', 'basilic', 'prezzemol', 'spinac', 'melanzan', 'peperon', 'limone', 'aranc', 'mela', 'pera', 'fragol', 'fungh', 'zucc', 'cavol', 'broccol', 'fagiolin', 'pisell', 'asparag', 'frutta', 'verdur']
+    },
+    {
+        id: 'carne_pesce',
+        title: '🥩 Carne, Pesce & Salumi',
+        keywords: ['pollo', 'tacchin', 'manzo', 'vitell', 'maial', 'carne', 'salsicc', 'prosciutto', 'pancett', 'speck', 'bresaol', 'tonno', 'salmon', 'merluzz', 'pesce', 'cozz', 'vongol', 'gamber', 'calamari', 'alici', 'polpo']
+    },
+    {
+        id: 'latticini',
+        title: '🧀 Latticini & Uova',
+        keywords: ['latte', 'burro', 'panna', 'mozzarell', 'parmigian', 'pecorin', 'grana', 'ricott', 'formagg', 'yogurt', 'uova', 'uovo', 'scamorz', 'provol', 'mascarpon']
+    },
+    {
+        id: 'dispensa',
+        title: '🍝 Pasta, Riso & Dispensa',
+        keywords: ['pasta', 'riso', 'farin', 'farro', 'orzo', 'pane', 'pangrattat', 'pan grattat', 'lenticch', 'ceci', 'fagiol', 'piselli secchi', 'zucchero', 'lievito', 'cacao', 'caffè', 'biscott', 'passat', 'pelati', 'brodo']
+    },
+    {
+        id: 'condimenti',
+        title: '🧂 Olio, Spezie & Condimenti',
+        keywords: ['olio', 'sale', 'pepe', 'aceto', 'origan', 'rosmarin', 'salvia', 'alloro', 'peperoncin', 'noce moscat', 'curcum', 'curry', 'zafferan', 'senape', 'maionese', 'salsa', 'soia', 'miele']
+    },
+    {
+        id: 'altro',
+        title: '🛒 Altro',
+        keywords: []
+    }
+];
+
+function categorizzaIngredienteSpesa(name) {
+    const low = String(name || '').toLowerCase();
+    for (let i = 0; i < SHOPPING_AISLES.length - 1; i++) {
+        const aisle = SHOPPING_AISLES[i];
+        if (aisle.keywords.some(kw => low.includes(kw))) {
+            return aisle;
+        }
+    }
+    return SHOPPING_AISLES[SHOPPING_AISLES.length - 1];
+}
+
 function generateShoppingList() {
     if (!shoppingListContainer) return;
     let selectedRecipes = allRecipes.filter(r => shoppingListRecipeIds.has(r.id));
@@ -495,7 +539,7 @@ function generateShoppingList() {
 
     if (shoppingSubtitle) {
         const recipeTitles = selectedRecipes.map(r => `<b>${r.titolo}</b>`).join(', ');
-        shoppingSubtitle.innerHTML = `Ricette incluse (${selectedRecipes.length}): ${recipeTitles}`;
+        shoppingSubtitle.innerHTML = `Ricette incluse (${selectedRecipes.length}): ${recipeTitles} • Organizzata per corsie del supermercato`;
     }
 
     let allLines = [];
@@ -531,9 +575,12 @@ function generateShoppingList() {
         }
     });
 
-    let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+    const grouped = {};
+    SHOPPING_AISLES.forEach(a => { grouped[a.id] = []; });
+
     for (let key in aggregated) {
         const item = aggregated[key];
+        const aisle = categorizzaIngredienteSpesa(item.name);
         let displayStr = '';
         if (item.qty > 0) {
             const qtyStr = (item.qty % 1 === 0) ? item.qty : item.qty.toFixed(1).replace('.', ',');
@@ -541,29 +588,53 @@ function generateShoppingList() {
         } else {
             displayStr = item.name;
         }
-        
-        html += `
-            <label class="shopping-item" style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:#f8fafc; border-radius:8px; cursor:pointer; border-left:4px solid var(--primary); transition: background 0.2s;">
-                <input type="checkbox" onchange="this.parentElement.style.opacity = this.checked ? '0.5' : '1'; this.nextElementSibling.style.textDecoration = this.checked ? 'line-through' : 'none';" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;">
-                <span class="text-content" style="font-size:1.05rem; color:#1e293b; text-transform:capitalize;">${displayStr}</span>
-            </label>
-        `;
+        grouped[aisle.id].push(displayStr);
     }
+
+    let html = '<div style="display:flex; flex-direction:column; gap:10px;">';
+    SHOPPING_AISLES.forEach(aisle => {
+        const rows = grouped[aisle.id];
+        if (!rows || rows.length === 0) return;
+        html += `<div class="shopping-aisle-group" data-aisle-title="${aisle.title}">`;
+        html += `<div class="shopping-aisle-header">${aisle.title}</div>`;
+        html += `<div style="display:flex; flex-direction:column; gap:6px;">`;
+        rows.forEach(displayStr => {
+            html += `
+                <label class="shopping-item" style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:#f8fafc; border-radius:8px; cursor:pointer; border-left:4px solid var(--primary); transition: background 0.2s;">
+                    <input type="checkbox" onchange="this.parentElement.style.opacity = this.checked ? '0.5' : '1'; this.nextElementSibling.style.textDecoration = this.checked ? 'line-through' : 'none';" style="width:18px; height:18px; accent-color:var(--primary); cursor:pointer;">
+                    <span class="text-content" style="font-size:1.02rem; color:#1e293b; text-transform:capitalize;">${displayStr}</span>
+                </label>
+            `;
+        });
+        html += `</div></div>`;
+    });
     html += '</div>';
 
     shoppingListContainer.innerHTML = html;
 }
 
 function getShoppingListText() {
-    let textToCopy = "🛒 *LA MIA LISTA DELLA SPESA* 🛒\n\n";
+    let textToCopy = "🛒 *LA MIA LISTA DELLA SPESA (PER CORSIE)* 🛒\n\n";
     let selectedRecipes = allRecipes.filter(r => shoppingListRecipeIds.has(r.id));
     if (selectedRecipes.length > 0) {
         textToCopy += `🍽️ *Ricette:* ${selectedRecipes.map(r => r.titolo).join(', ')}\n\n`;
     }
-    document.querySelectorAll('.shopping-item .text-content').forEach(el => {
-        textToCopy += `◻️ ${el.textContent.trim()}\n`;
-    });
-    textToCopy += "\n_Generato da Il Ricettario di Famiglia_ ❤️";
+    const groups = document.querySelectorAll('#shoppingListContainer .shopping-aisle-group');
+    if (groups.length > 0) {
+        groups.forEach(g => {
+            const title = g.getAttribute('data-aisle-title') || '';
+            if (title) textToCopy += `*${title}*\n`;
+            g.querySelectorAll('.shopping-item .text-content').forEach(el => {
+                textToCopy += `◻️ ${el.textContent.trim()}\n`;
+            });
+            textToCopy += "\n";
+        });
+    } else {
+        document.querySelectorAll('.shopping-item .text-content').forEach(el => {
+            textToCopy += `◻️ ${el.textContent.trim()}\n`;
+        });
+    }
+    textToCopy += "_Generato da Il Ricettario di Famiglia_ ❤️";
     return textToCopy;
 }
 

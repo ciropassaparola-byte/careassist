@@ -229,6 +229,35 @@
             @media print {
                 #suite-sync-pill, #suite-sync-popover { display: none !important; }
             }
+            .suite-mic-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+                color: #1d4ed8;
+                border: 1px solid #93c5fd;
+                border-radius: 10px;
+                padding: 4px 10px;
+                font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+                font-size: 11.5px;
+                font-weight: 800;
+                cursor: pointer;
+                transition: transform 0.15s, background 0.2s;
+            }
+            .suite-mic-btn:hover {
+                transform: translateY(-1px);
+            }
+            .suite-mic-btn.listening {
+                background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+                color: #ffffff;
+                border-color: #fecaca;
+                animation: pulseMicBtn 1.1s infinite;
+            }
+            @keyframes pulseMicBtn {
+                0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+                70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+                100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+            }
         `;
         document.head.appendChild(syncStyle);
 
@@ -373,4 +402,91 @@
         }
     }
     initSuiteSyncSemaforo();
+
+    // ==============================================================================
+    // 4. DETTATURA VOCALE GLOBALE ("DETTA A VOCE") SU TUTTA LA SUITE
+    // ==============================================================================
+    let activeRecognition = null;
+    let activeMicBtn = null;
+    let activeMicOrigText = '';
+
+    function resetMicUi() {
+        if (activeMicBtn) {
+            activeMicBtn.classList.remove('listening');
+            activeMicBtn.textContent = activeMicOrigText || '🎤 Detta';
+        }
+        activeRecognition = null;
+        activeMicBtn = null;
+        activeMicOrigText = '';
+    }
+
+    window.avviaDettaturaVocaleSuite = function (targetId, btnEl) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+            alert('La dettatura vocale non è supportata su questo browser.\nSu Android usa Chrome aggiornato oppure il microfono della tastiera del telefono.');
+            return;
+        }
+
+        if (activeRecognition) {
+            const wasSame = (activeMicBtn === btnEl);
+            try { activeRecognition.stop(); } catch (e) {}
+            resetMicUi();
+            if (wasSame) return;
+        }
+
+        try {
+            const rec = new SpeechRec();
+            rec.lang = 'it-IT';
+            rec.interimResults = false;
+            rec.continuous = false;
+            rec.maxAlternatives = 1;
+
+            activeRecognition = rec;
+            activeMicBtn = btnEl || null;
+            activeMicOrigText = btnEl ? btnEl.textContent : '🎤 Detta';
+            if (btnEl) {
+                btnEl.classList.add('listening');
+                btnEl.textContent = '🔴 In ascolto...';
+            }
+
+            rec.onresult = function (event) {
+                try {
+                    const transcript = (event.results && event.results[0] && event.results[0][0])
+                        ? String(event.results[0][0].transcript || '').trim()
+                        : '';
+                    if (transcript) {
+                        const prev = String(target.value || '');
+                        if (!prev.trim()) {
+                            target.value = transcript;
+                        } else if (target.tagName === 'TEXTAREA') {
+                            target.value = prev.replace(/\s+$/, '') + '\n' + transcript;
+                        } else {
+                            target.value = prev.replace(/\s+$/, '') + ' ' + transcript;
+                        }
+                        target.dispatchEvent(new Event('input', { bubbles: true }));
+                        target.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                } catch (e) {}
+            };
+
+            rec.onerror = function (ev) {
+                if (ev && ev.error === 'not-allowed') {
+                    alert('Permesso microfono negato. Abilita il microfono nelle impostazioni del browser per dettare a voce.');
+                }
+                resetMicUi();
+            };
+
+            rec.onend = function () {
+                resetMicUi();
+            };
+
+            rec.start();
+        } catch (err) {
+            resetMicUi();
+            alert('Impossibile avviare il microfono in questo momento.');
+        }
+    };
 })();

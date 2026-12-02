@@ -1609,6 +1609,30 @@ input[type="text"],.form-group input,
     height: 20px;
     accent-color: var(--primary);
 }
+.form-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 0.45rem;
+}
+.form-label-row label {
+    margin-bottom: 0;
+}
+.shopping-aisle-group {
+    margin-bottom: 12px;
+}
+.shopping-aisle-header {
+    background: linear-gradient(135deg, #07172c 0%, #1e3a8a 100%);
+    color: #fde68a;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+}
 
 /* =========================================
    PLANNER SETTIMANALE

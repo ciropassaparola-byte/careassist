@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -271,17 +271,26 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="ingredienti">Ingredienti (uno per riga)</label>
+                    <div class="form-label-row">
+                        <label for="ingredienti">Ingredienti (uno per riga)</label>
+                        <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('ingredienti', this)">🎤 Detta</button>
+                    </div>
                     <textarea id="ingredienti" rows="4" required placeholder="- 500g di farina..."></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label for="procedimento">Procedimento</label>
+                    <div class="form-label-row">
+                        <label for="procedimento">Procedimento</label>
+                        <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('procedimento', this)">🎤 Detta</button>
+                    </div>
                     <textarea id="procedimento" rows="6" required placeholder="1. Inizia preparando..."></textarea>
                 </div>
                 
                 <div class="form-group">
-                    <label for="note">Note Speciali & Segreti</label>
+                    <div class="form-label-row">
+                        <label for="note">Note Speciali & Segreti</label>
+                        <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('note', this)">🎤 Detta</button>
+                    </div>
                     <textarea id="note" rows="3" placeholder="Aggiungi una nota personale per rendere perfetto il piatto..."></textarea>
                 </div>
 
@@ -553,8 +562,8 @@
     </div>
 
     <script src="html2canvas.min.js"></script>
-    <script src="data.js?v=6"></script>
-    <script src="app.js?v=6"></script>
+    <script src="data.js?v=7"></script>
+    <script src="app.js?v=7"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -704,6 +713,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=3"></script>
+    <script src="/suite_shield.js?v=4"></script>
 </body>
 </html>
