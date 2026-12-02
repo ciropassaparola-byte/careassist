@@ -1003,19 +1003,25 @@ app.post('/api/careassist/turnario', (req, res) => {
 app.get('/api/suite/backup-completo', requireAuth({ admin: true, allowQuery: true }), async (req, res) => {
     try {
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const turnarioVal = await cloudGet("turnario_settimanale", null);
+        const progettiVal = await cloudGet("progetti", null);
+        const inventarioVal = await cloudGet("inventario", null);
+        const careassistVal = await cloudGet("careassist", null);
+        const saluteVal = await cloudGet("salute", null);
+        const veicoliVal = await cloudGet("veicoli", null);
         const backupPayload = {
             suite: "Suite Milella Aziendale",
             versione: "2.5.0",
             timestamp: new Date().toISOString(),
             autore: "Ciro Milella (Admin)",
             dati: {
-                turnario: memoryCache.get("turnario_settimanale") || (fs.existsSync(turnarioPath) ? JSON.parse(fs.readFileSync(turnarioPath, 'utf8') || '{}') : {}),
+                turnario: turnarioVal || (fs.existsSync(turnarioPath) ? JSON.parse(fs.readFileSync(turnarioPath, 'utf8') || '{}') : {}),
                 operatori: (fs.existsSync(path.join(__dirname, 'operatori.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'operatori.json'), 'utf8') || '[]') : []),
-                progetti: (fs.existsSync(progettiConfigPath) ? JSON.parse(fs.readFileSync(progettiConfigPath, 'utf8') || '[]') : []),
-                inventario: (fs.existsSync(path.join(__dirname, 'data', 'inventario.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'inventario.json'), 'utf8') || '[]') : []),
-                careassist: (fs.existsSync(careAssistDbFile) ? JSON.parse(fs.readFileSync(careAssistDbFile, 'utf8') || '{}') : {}),
-                salute: (fs.existsSync(path.join(__dirname, 'data', 'salute_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'salute_db.json'), 'utf8') || '{}') : {}),
-                veicoli: (fs.existsSync(path.join(__dirname, 'data', 'veicoli_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'veicoli_db.json'), 'utf8') || '{}') : {})
+                progetti: progettiVal || (fs.existsSync(progettiConfigPath) ? JSON.parse(fs.readFileSync(progettiConfigPath, 'utf8') || '[]') : []),
+                inventario: inventarioVal || (fs.existsSync(path.join(__dirname, 'data', 'inventario.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'inventario.json'), 'utf8') || '[]') : []),
+                careassist: careassistVal || (fs.existsSync(careAssistDbFile) ? JSON.parse(fs.readFileSync(careAssistDbFile, 'utf8') || '{}') : {}),
+                salute: saluteVal || (fs.existsSync(path.join(__dirname, 'data', 'salute_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'salute_db.json'), 'utf8') || '{}') : {}),
+                veicoli: veicoliVal || (fs.existsSync(path.join(__dirname, 'data', 'veicoli_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'veicoli_db.json'), 'utf8') || '{}') : {})
             }
         };
 

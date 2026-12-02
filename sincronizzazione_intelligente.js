@@ -303,6 +303,75 @@ function mergeObjectByKey(localObj, cloudObj) {
 }
 
 /**
+ * FUSIONE INTELLIGENTE PROGETTO SALUTE (WEIGHTLOG PER DATA/TIMESTAMP & DELETED LOG)
+ */
+function mergeSalute(localObj, cloudObj) {
+    if (!localObj && !cloudObj) return {};
+    if (!localObj) return cloudObj;
+    if (!cloudObj) return localObj;
+
+    const merged = { ...cloudObj, ...localObj };
+    const lmLocal = Number(localObj.lastModified || 0);
+    const lmCloud = Number(cloudObj.lastModified || 0);
+    if (lmCloud > lmLocal) merged.lastModified = cloudObj.lastModified;
+
+    const delSet = new Set([
+        ...(Array.isArray(cloudObj._deletedWeightsLog) ? cloudObj._deletedWeightsLog : []),
+        ...(Array.isArray(localObj._deletedWeightsLog) ? localObj._deletedWeightsLog : [])
+    ]);
+    merged._deletedWeightsLog = Array.from(delSet);
+
+    const parseLog = (raw) => {
+        if (!raw) return [];
+        if (Array.isArray(raw)) return raw;
+        try {
+            const p = JSON.parse(raw);
+            return Array.isArray(p) ? p : [];
+        } catch (e) {
+            return [];
+        }
+    };
+
+    const mergeWeightArrays = (profName, arrA, arrB) => {
+        const map = new Map();
+        arrA.forEach(item => {
+            if (item && item.date) map.set(item.date, item);
+        });
+        arrB.forEach(item => {
+            if (!item || !item.date) return;
+            const prev = map.get(item.date);
+            if (!prev || Number(item.timestamp || 0) >= Number(prev.timestamp || 0)) {
+                map.set(item.date, item);
+            }
+        });
+        return Array.from(map.values())
+            .filter(item => !delSet.has(profName + '|' + item.date))
+            .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.timestamp || 0) - Number(b.timestamp || 0)));
+    };
+
+    const allKeys = new Set([...Object.keys(cloudObj), ...Object.keys(localObj)]);
+    allKeys.forEach(k => {
+        if (!k.startsWith('weightLog_')) return;
+        const profName = k.replace('weightLog_', '');
+        const arrCloud = parseLog(cloudObj[k]);
+        const arrLocal = parseLog(localObj[k]);
+        merged[k] = JSON.stringify(mergeWeightArrays(profName, arrLocal, arrCloud));
+    });
+
+    // Sincronizza weightLog_moglie e weightLog_1
+    const wm = parseLog(merged['weightLog_moglie']);
+    const w1 = parseLog(merged['weightLog_1']);
+    if (wm.length > 0 || w1.length > 0) {
+        const synced = mergeWeightArrays('moglie', wm, w1).filter(item => !delSet.has('1|' + item.date));
+        const syncedStr = JSON.stringify(synced);
+        merged['weightLog_moglie'] = syncedStr;
+        merged['weightLog_1'] = syncedStr;
+    }
+
+    return merged;
+}
+
+/**
  * FUSIONE PROGETTI/APP DEL LAUNCHER (ARRAY ORDINATO)
  * L'ordine locale (PC) vince; le app presenti solo sul cloud vengono aggiunte in fondo.
  */
@@ -345,7 +414,7 @@ async function main() {
         console.log('[*] 3. Esecuzione fusione intelligente (Merge senza sovrascritture)...');
         const mergedCareAssist = mergeCareAssist(localCA, cloudDati.careassist);
         const mergedInventario = mergeArrayById(localInv, cloudDati.inventario);
-        const mergedSalute = mergeObjectByKey(localSalute, cloudDati.salute);
+        const mergedSalute = mergeSalute(localSalute, cloudDati.salute);
         const mergedVeicoli = mergeObjectByKey(localVeicoli, cloudDati.veicoli);
         const mergedTurnario = mergeObjectByKey(localTurnario, cloudDati.turnario);
         const mergedProgetti = mergeProgetti(localProgetti, cloudDati.progetti);

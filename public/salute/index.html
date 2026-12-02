@@ -4556,32 +4556,47 @@
                 }
             }
 
+            const _origSetItem = localStorage.setItem.bind(localStorage);
+
             // ── CARICA dati dal server e aggiorna localStorage ────────────────
             async function loadFromCloud() {
                 try {
                     const resp = await fetch(getApiBase() + '/api/salute/data', { cache: 'no-store' });
                     if (!resp.ok) return;
                     const remote = await resp.json();
+                    const delSet = new Set(Array.isArray(remote._deletedWeightsLog) ? remote._deletedWeightsLog : []);
+                    if (delSet.size > 0) {
+                        _origSetItem('_deletedWeightsLog', JSON.stringify(Array.from(delSet)));
+                    }
                     let loaded = 0;
                     Object.entries(remote).forEach(([k, v]) => {
                         if (!isMyKey(k)) return;
                         const stored = localStorage.getItem(k);
                         if (stored === null || stored === undefined || stored === '') {
                             // Key missing locally → load from cloud
-                            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                            _origSetItem(k, typeof v === 'string' ? v : JSON.stringify(v));
                             loaded++;
                         } else {
-                            // Both exist: for weightLog arrays, merge (cloud wins for extra entries)
+                            // Both exist: for weightLog arrays, merge per date with most recent timestamp
                             if (k.startsWith('weightLog_')) {
                                 try {
+                                    const profName = k.replace('weightLog_', '');
                                     const arrCloud = typeof v === 'string' ? JSON.parse(v) : (Array.isArray(v) ? v : []);
                                     const arrLocal = JSON.parse(stored);
                                     if (Array.isArray(arrCloud) && Array.isArray(arrLocal)) {
                                         const map = new Map();
                                         arrLocal.forEach(e => { if (e && e.date) map.set(e.date, e); });
-                                        arrCloud.forEach(e => { if (e && e.date) map.set(e.date, e); });
-                                        const merged = Array.from(map.values()).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-                                        localStorage.setItem(k, JSON.stringify(merged));
+                                        arrCloud.forEach(e => {
+                                            if (!e || !e.date) return;
+                                            const prev = map.get(e.date);
+                                            if (!prev || Number(e.timestamp || 0) >= Number(prev.timestamp || 0)) {
+                                                map.set(e.date, e);
+                                            }
+                                        });
+                                        const merged = Array.from(map.values())
+                                            .filter(e => !delSet.has(profName + '|' + e.date))
+                                            .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (Number(a.timestamp || 0) - Number(b.timestamp || 0)));
+                                        _origSetItem(k, JSON.stringify(merged));
                                         loaded++;
                                     }
                                 } catch (e) { }
@@ -4598,7 +4613,7 @@
                                                 merged[f] = localObj[f];
                                             }
                                         });
-                                        localStorage.setItem(k, JSON.stringify(merged));
+                                        _origSetItem(k, JSON.stringify(merged));
                                         loaded++;
                                     }
                                 } catch (e) { }
@@ -4607,9 +4622,12 @@
                     });
                     if (loaded > 0) {
                         console.log('[Salute Cloud] Caricati ' + loaded + ' campi dal server. Pagina in aggiornamento...');
-                        // Trigger render refresh if functions are available
                         setTimeout(() => {
                             if (typeof renderTabs === 'function') try { renderTabs(); } catch (e) { }
+                            if (typeof window.initAllProfiles === 'function') try { window.initAllProfiles(); } catch (e) { }
+                            if (typeof renderProfiles === 'function') try { renderProfiles(); } catch (e) { }
+                            const curP = window.activeProfile || localStorage.getItem('activeProfile') || 'moglie';
+                            if (typeof loadProgress === 'function') try { loadProgress(curP); } catch (e) { }
                             if (typeof updateBMI === 'function') {
                                 try {
                                     const profiles = JSON.parse(localStorage.getItem('health_profiles') || '[]');
@@ -4662,7 +4680,6 @@
             }
 
             // ── INTERCETTA localStorage.setItem per auto-sync ─────────────────
-            const _origSetItem = localStorage.setItem.bind(localStorage);
             localStorage.setItem = function (key, value) {
                 _origSetItem(key, value);
                 if (isMyKey(key) && !key.startsWith('photos_')) {
