@@ -8991,7 +8991,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         pazienti.forEach(p => {
             if (!p) return;
             const nome = p.nome || 'Assistito';
-            const href = '/careassist/?paziente=' + encodeURIComponent(p.id || nome);
+            const href = '/careassist/index.html?paziente=' + encodeURIComponent(p.id || nome);
 
             if (Array.isArray(p.visite)) {
                 p.visite.forEach(v => {
@@ -9105,7 +9105,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
             const borderCol = isRed ? 'rgba(239,68,68,0.35)' : 'rgba(245,158,11,0.32)';
             const bgCol = isRed ? 'rgba(239,68,68,0.10)' : 'rgba(245,158,11,0.09)';
             return `
-                <div onclick="navigaVersoApp('${escapeHtmlSearch(a.href)}')" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:${bgCol}; border:1px solid ${borderCol}; border-radius:12px; padding:8px 12px; cursor:pointer;">
+                <a href="${escapeHtmlSearch(a.href)}" onclick="event.preventDefault(); if(typeof navigaVersoApp==='function'){navigaVersoApp(this.getAttribute('href'));}else{window.location.href=this.getAttribute('href');}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:${bgCol}; border:1px solid ${borderCol}; border-radius:12px; padding:8px 12px; cursor:pointer; text-decoration:none; color:inherit;">
                     <div style="display:flex; align-items:center; gap:9px; min-width:0;">
                         <span style="width:9px; height:9px; border-radius:50%; background:${dotColor}; box-shadow:0 0 8px ${dotColor}; flex-shrink:0;"></span>
                         <span style="font-size:15px; flex-shrink:0;">${a.icon}</span>
@@ -9115,7 +9115,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
                         </div>
                     </div>
                     <span style="font-size:11.5px; font-weight:800; color:#7dd3fc; white-space:nowrap; flex-shrink:0;">Apri →</span>
-                </div>
+                </a>
             `;
         }).join('');
     };
