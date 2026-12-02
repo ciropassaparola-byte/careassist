@@ -1,7 +1,10 @@
-﻿node_modules/
+node_modules/
 *.exe
 *.zip
 *.log
 uploads/
 *.bak
 *.bak_*
+*.accdb
+public/mednutri/Dati_Clinici_USB/
+/CareAssist_Pro/

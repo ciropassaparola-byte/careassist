@@ -183,7 +183,9 @@ async function autoSeedCloudDatabase() {
         if (fs.existsSync(salF)) {
             try { await cloudSet('salute', JSON.parse(fs.readFileSync(salF, 'utf8') || '{}')); } catch(e){}
         }
-        const careF = path.join(__dirname, 'CareAssist_Pro', 'careassist_database.json');
+        const careF = fs.existsSync(path.join(__dirname, 'public', 'careassist', 'careassist_database.json'))
+            ? path.join(__dirname, 'public', 'careassist', 'careassist_database.json')
+            : path.join(__dirname, 'CareAssist_Pro', 'careassist_database.json');
         if (fs.existsSync(careF)) {
             try { await cloudSet('careassist', JSON.parse(fs.readFileSync(careF, 'utf8') || '{}')); } catch(e){}
         }
