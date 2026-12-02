@@ -8,11 +8,12 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#B71C1C">
-    <link rel="stylesheet" href="style.css?v=4">
+    <meta name="theme-color" content="#07172c">
+    <link rel="stylesheet" href="style.css?v=5">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -27,22 +28,37 @@
     <!-- Sfondo Elegante -->
     <div class="bg-pattern"></div>
 
-    <!-- Hero Banner -->
-    <header class="hero-section">
-        <nav class="top-nav-hero">
-            <div class="nav-content">
-                <div class="nav-links" style="margin-left: auto; display: flex; gap: 10px; align-items: center;">
-                    <button onclick="window.location.href='/launcher.html'" style="background: rgba(15, 23, 42, 0.7); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 8px 18px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: all 0.3s;" title="Torna al Portale Aziendale">🏠 Torna al Menu</button>
-                    <button id="btnNewRecipe" class="btn-primary"><span>+</span> Nuova Ricetta</button>
+    <!-- Header Executive Suite (uniforme a CareAssist Pro) -->
+    <header class="app-header">
+        <div class="header-main-bar">
+            <div class="header-left">
+                <div class="brand" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Il Ricettario - Suite Executive">
+                    <div class="brand-icon">🍳</div>
+                    <div class="brand-text">
+                        <span class="brand-title">Il Ricettario</span>
+                        <span class="brand-sub">👑 CIRO MILELLA • SUITE EXECUTIVE</span>
+                    </div>
                 </div>
             </div>
-        </nav>
-        <div class="hero-content">
-            <h1 class="hero-title">Il Ricettario di Famiglia</h1>
-        <div style="margin-top: 6px; font-size: 0.95rem; font-weight: 800; color: #fef08a; letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);">👑 CIRO MILELLA</div>
-            <p class="hero-subtitle">Profumi, ricordi e l'arte di cucinare col cuore.</p>
+            <div class="header-actions">
+                <select id="headerVoiceSelect" class="header-voice-select" title="Scegli voce Chef HD" aria-label="Scegli voce Chef HD">
+                    <option value="elsa">🔊 Elsa (CareAssist HD)</option>
+                    <option value="isabella">👩‍🍳 Isabella (Calda HD)</option>
+                    <option value="diego">👨‍🍳 Diego (Chef HD)</option>
+                </select>
+                <button type="button" class="btn-header-ghost" onclick="window.location.href='/launcher.html'" title="Torna al Portale Aziendale">🏠 Menu</button>
+                <button type="button" id="btnNewRecipe" class="btn-header-primary"><span>+</span> Nuova</button>
+            </div>
         </div>
     </header>
+
+    <!-- Hero Banner Compatto Executive -->
+    <section class="hero-section hero-executive">
+        <div class="hero-content">
+            <h1 class="hero-title">Il Ricettario di Famiglia</h1>
+            <p class="hero-subtitle" id="heroSubtitleText">Profumi, ricordi e l'arte di cucinare col cuore — con la voce HD di Elsa.</p>
+        </div>
+    </section>
 
     <div class="main-layout">
         <!-- Sidebar -->
@@ -292,6 +308,20 @@
                         <!-- Popolato dinamicamente -->
                     </div>
                 </div>
+
+                <!-- Pannello Voce Chef HD -->
+                <div class="chef-audio-card" id="chefAudioBar" data-html2canvas-ignore="true">
+                    <div class="chef-audio-controls">
+                        <button type="button" id="btnChefReadFull" class="btn-chef-play" title="Scorciatoia da tastiera: ALT+V">🔊 Ascolta Elsa — Presenta il Piatto</button>
+                        <button type="button" id="btnChefPause" class="btn-chef-secondary" style="display:none;">⏸️ Pausa</button>
+                        <select id="chefVoiceSelect" class="chef-voice-select" aria-label="Voce Chef">
+                            <option value="elsa">🔊 Elsa (CareAssist HD)</option>
+                            <option value="isabella">👩‍🍳 Isabella (Calda HD)</option>
+                            <option value="diego">👨‍🍳 Diego (Chef HD)</option>
+                        </select>
+                    </div>
+                    <div id="chefAudioStatus" class="chef-audio-status">✨ Elsa è pronta a raccontarti profumi, ingredienti e preparazione passo dopo passo.</div>
+                </div>
                 
                 <div class="view-content-split">
                     <div class="view-ingredients">
@@ -397,9 +427,11 @@
                     <span id="focusStepCounter" class="focus-counter">Passo 1 di X</span>
                     <button id="btnFocusNext" class="btn-focus-nav">Successivo →</button>
                 </div>
-                <div style="text-align: center; margin-top: 2rem;">
-                    <button id="btnReadAloud" class="btn-primary focus-read-btn" title="Scorciatoia da tastiera: ALT+V">🗣️ Leggi Passo Attuale</button>
+                <div class="focus-voice-bar">
+                    <button id="btnReadAloud" class="btn-primary focus-read-btn" title="Scorciatoia da tastiera: ALT+V">🔊 Elsa legge questo passo</button>
+                    <button id="btnFocusAutoRead" type="button" class="btn-focus-auto" title="Leggi in automatico quando cambi passo">🔁 Auto-lettura: OFF</button>
                 </div>
+                <div id="focusAudioStatus" class="focus-audio-status"></div>
             </div>
         </div>
     </div>
@@ -509,8 +541,8 @@
     </div>
 
     <script src="html2canvas.min.js"></script>
-    <script src="data.js"></script>
-    <script src="app.js"></script>
+    <script src="data.js?v=5"></script>
+    <script src="app.js?v=5"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

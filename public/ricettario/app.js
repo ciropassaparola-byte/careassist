@@ -229,6 +229,8 @@ function createRecipeCard(r) {
 
     const card = document.createElement('div');
     card.className = 'recipe-card';
+    card.dataset.recipeId = r.id;
+    const activeVoiceLabel = (typeof getActiveChefVoice === 'function') ? getActiveChefVoice().label : 'Elsa';
     card.innerHTML = `
         <button class="card-shop-btn ${shopClass}" onclick="toggleShoppingList('${r.id}', event)" title="Aggiungi alla spesa">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
@@ -238,6 +240,7 @@ function createRecipeCard(r) {
         <span class="card-badge">${r.categoria}</span>
         <div class="card-img-wrapper">
             <img src="${r.foto || '/ricettario/hero_banner.jpg'}" alt="${r.titolo}" class="card-image" onerror="ricettaImgFallback(this)">
+            <button type="button" class="card-voice-btn" title="Ascolta ricetta con ${activeVoiceLabel}" onclick="speakRecipeFromCard('${r.id}', event)">🔊</button>
             <div class="card-hover-overlay">
                 <span class="btn-scopri">Scopri Ricetta</span>
             </div>
@@ -545,11 +548,13 @@ btnCloseModal.addEventListener('click', () => {
 });
 
 btnCloseView.addEventListener('click', () => {
+    if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
     viewModal.classList.remove('active');
 });
 
 if(btnBackRecipe) {
     btnBackRecipe.addEventListener('click', () => {
+        if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
         viewModal.classList.remove('active');
     });
 }
@@ -656,11 +661,17 @@ let currentBasePortions = 1;
 let currentDisplayedPortions = 1;
 
 function openViewModal(recipe) {
+    if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
     currentRecipeId = recipe.id;
     currentBasePortions = parseInt(recipe.porzioni) || 1;
     currentDisplayedPortions = currentBasePortions;
 
-    document.getElementById('viewImage').src = recipe.foto || 'https://via.placeholder.com/800x400?text=Nessuna+Foto';
+    const viewImg = document.getElementById('viewImage');
+    if (viewImg) {
+        delete viewImg.dataset.triedRicettario;
+        viewImg.onerror = function() { ricettaImgFallback(this); };
+        viewImg.src = recipe.foto || '/ricettario/hero_banner.jpg';
+    }
     
     // Mostriamo sia l'origine che la categoria nella badge
     const originText = recipe.origine || 'Non specificata';
@@ -794,6 +805,7 @@ function renderIngredientsForView() {
 btnEditRecipe.addEventListener('click', () => {
     const recipeToEdit = allRecipes.find(r => r.id === currentRecipeId);
     if (!recipeToEdit) return;
+    if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
 
     viewModal.classList.remove('active');
     
@@ -831,6 +843,7 @@ btnEditRecipe.addEventListener('click', () => {
 // Delete Recipe
 btnDeleteRecipe.addEventListener('click', async () => {
     if (!confirm("Sei sicuro di voler eliminare per sempre questa ricetta?")) return;
+    if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
     
     // Se c'è una foto, eliminala dal server
     const recipeToDelete = allRecipes.find(r => r.id === currentRecipeId);
@@ -1022,6 +1035,9 @@ document.getElementById('btnFocusNext').addEventListener('click', () => {
     if (currentFocusStep < focusStepsArray.length - 1) {
         currentFocusStep++;
         renderFocusStep();
+        if (focusAutoRead) {
+            ChefVoicePlayer.playFocusStep(focusStepsArray[currentFocusStep], currentFocusStep, focusStepsArray.length);
+        }
     }
 });
 
@@ -1029,22 +1045,497 @@ document.getElementById('btnFocusPrev').addEventListener('click', () => {
     if (currentFocusStep > 0) {
         currentFocusStep--;
         renderFocusStep();
+        if (focusAutoRead) {
+            ChefVoicePlayer.playFocusStep(focusStepsArray[currentFocusStep], currentFocusStep, focusStepsArray.length);
+        }
     }
 });
 
-const btnReadAloud = document.getElementById('btnReadAloud');
-if (btnReadAloud) {
-    btnReadAloud.addEventListener('click', () => {
-        if ('speechSynthesis' in window && focusStepsArray.length > 0) {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(focusStepsArray[currentFocusStep]);
-            utterance.lang = 'it-IT';
-            window.speechSynthesis.speak(utterance);
+// ==========================================
+// MOTORE VOCALE NATURALE HD "CHEF" (ELSA / ISABELLA / DIEGO)
+// ==========================================
+const CHEF_VOICES = {
+    elsa: { id: "elsa", label: "Elsa", title: "Elsa (CareAssist HD)" },
+    isabella: { id: "isabella", label: "Isabella", title: "Isabella (Calda HD)" },
+    diego: { id: "diego", label: "Diego", title: "Diego (Chef HD)" }
+};
+
+let selectedChefVoice = localStorage.getItem("ricettario_voice") || "elsa";
+if (!CHEF_VOICES[selectedChefVoice]) selectedChefVoice = "elsa";
+let focusAutoRead = localStorage.getItem("ricettario_focus_autoread") === "true";
+
+function getActiveChefVoice() {
+    return CHEF_VOICES[selectedChefVoice] || CHEF_VOICES.elsa;
+}
+
+function normalizzaTestoCulinario(rawStr) {
+    let txt = String(rawStr || "");
+    txt = txt.replace(/[🍽️🥕🔥✨👨‍🍳👩‍🍳⏱️🥘👥💶🍳📅🏳️❤️🤍🔊⏸️⏹️➔•*]/g, " ");
+    txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*(gr\.?|g)\b/gi, "$1 grammi");
+    txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*kg\b/gi, "$1 chili");
+    txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*ml\b/gi, "$1 millilitri");
+    txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*cl\b/gi, "$1 centilitri");
+    txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*min\.?\b/gi, "$1 minuti");
+    txt = txt.replace(/\bq\.?\s*b\.?\b/gi, "quanto basta");
+    txt = txt.replace(/\bcucch\.?\b/gi, "cucchiai");
+    txt = txt.replace(/\bEVO\b/g, "extravergine d'oliva");
+    txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*°\s*C?\b/gi, "$1 gradi");
+    txt = txt.replace(/\s+/g, " ").trim();
+    return txt;
+}
+
+function spezzaTestoNaturale(text, maxLen = 390) {
+    const clean = normalizzaTestoCulinario(text);
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+    const parts = clean.split(/(?<=[.!?])\s+/);
+    const chunks = [];
+    let current = "";
+    for (const part of parts) {
+        if ((current + " " + part).trim().length <= maxLen) {
+            current = (current + " " + part).trim();
         } else {
-            showToast("Il tuo browser non supporta la sintesi vocale.");
+            if (current) chunks.push(current);
+            if (part.length <= maxLen) {
+                current = part;
+            } else {
+                const sub = part.split(/(?<=[,;:])\s+/);
+                let subCur = "";
+                for (const s of sub) {
+                    if ((subCur + " " + s).trim().length <= maxLen) {
+                        subCur = (subCur + " " + s).trim();
+                    } else {
+                        if (subCur) chunks.push(subCur);
+                        subCur = s;
+                    }
+                }
+                current = subCur;
+            }
+        }
+    }
+    if (current) chunks.push(current);
+    return chunks;
+}
+
+function scaleIngredientLine(line, multiplier) {
+    if (!multiplier || multiplier === 1) return line.trim();
+    const match = line.trim().match(/^([^0-9]*)(\d+(?:[.,]\d+)?)(.*)$/);
+    if (!match) return line.trim();
+    const num = parseFloat(match[2].replace(",", "."));
+    const scaled = num * multiplier;
+    const scaledStr = scaled % 1 === 0 ? String(scaled) : scaled.toFixed(1).replace(".", ",");
+    return (match[1] + scaledStr + match[3]).trim();
+}
+
+function buildAppetizingChefSegments(recipe, displayedPortions, basePortions) {
+    const segments = [];
+    const cat = String(recipe.categoria || "").toLowerCase();
+    let introHook = "Oggi portiamo in tavola un piatto davvero speciale, di quelli che profumano tutta la casa:";
+    if (cat.includes("primi")) introHook = "Oggi ai fornelli prepariamo un primo piatto caldo, avvolgente e irresistibile:";
+    else if (cat.includes("secondi")) introHook = "Oggi ci dedichiamo a un secondo ricco di sapore, morbido e succulento:";
+    else if (cat.includes("dolci")) introHook = "Oggi accendiamo il forno per una dolce coccola profumata che conquista al primo morso:";
+    else if (cat.includes("antipast")) introHook = "Cominciamo stuzzicando l'appetito con una sfiziosa bontà da condividere:";
+    else if (cat.includes("contorn")) introHook = "Accompagniamo il pasto con un contorno gustoso, profumato e colorato:";
+    else if (cat.includes("lievitat")) introHook = "Mettiamo le mani in pasta per sfornare qualcosa di caldo e fragrante:";
+
+    const tPrep = parseInt(recipe.tempo, 10) || 0;
+    const tCott = parseInt(recipe.tempo_cottura, 10) || 0;
+    let timeText = "";
+    if (tPrep > 0 && tCott > 0) timeText = `Calcola circa ${tPrep} minuti per preparare il tagliere e ${tCott} minuti di cottura.`;
+    else if (tPrep > 0) timeText = `Si prepara in appena ${tPrep} minuti.`;
+    else if (tCott > 0) timeText = `Cuoce dolcemente in ${tCott} minuti.`;
+
+    const portCount = displayedPortions || parseInt(recipe.porzioni, 10) || 0;
+    const portText = portCount > 0 ? `Ecco le dosi giuste per ${portCount} ${portCount === 1 ? "persona" : "persone"}.` : "";
+    const originText = recipe.origine ? `Una ricetta ${recipe.origine}.` : "";
+
+    segments.push({
+        label: "🍽️ Presentazione del piatto",
+        text: normalizzaTestoCulinario(`${introHook} ${recipe.titolo}. ${originText} ${timeText} ${portText}`)
+    });
+
+    const baseP = parseInt(basePortions, 10) || parseInt(recipe.porzioni, 10) || 1;
+    const mult = (displayedPortions && baseP) ? (displayedPortions / baseP) : 1;
+    const ingLines = String(recipe.ingredienti || "").split("\n").map(l => scaleIngredientLine(l, mult)).filter(Boolean);
+    if (ingLines.length > 0) {
+        const ingSpeech = "Prepariamo sul tagliere tutti gli ingredienti freschi: " + ingLines.join(", ") + ".";
+        spezzaTestoNaturale(ingSpeech, 380).forEach((chunk) => {
+            segments.push({ label: "🥕 Ingredienti sul tagliere", text: chunk });
+        });
+    }
+
+    let steps = String(recipe.procedimento || "").split("\n").map(s => s.trim()).filter(Boolean);
+    if (steps.length === 1) {
+        steps = String(recipe.procedimento || "").split(/(?<=\.)\s+/).map(s => s.trim()).filter(Boolean);
+    }
+    if (steps.length > 0) {
+        const connectors = ["Per prima cosa,", "Subito dopo,", "Poi,", "A questo punto,", "Proseguiamo:", "Infine,"];
+        const voicedSteps = steps.map((s, idx) => {
+            const cleanedStep = s.replace(/^\d+[\.)]\s*/, "");
+            const conn = idx === 0 ? connectors[0] : (idx === steps.length - 1 ? connectors[5] : connectors[1 + ((idx - 1) % 4)]);
+            return `${conn} ${cleanedStep}`;
+        });
+        const procSpeech = "E adesso accendiamo i fornelli e lasciamoci avvolgere dal profumo! " + voicedSteps.join(" ");
+        spezzaTestoNaturale(procSpeech, 390).forEach((chunk) => {
+            segments.push({ label: "🔥 Ai fornelli passo dopo passo", text: chunk });
+        });
+    }
+
+    const notePart = (recipe.note && recipe.note.trim())
+        ? `Un piccolo segreto di casa per renderlo davvero speciale: ${recipe.note.trim()}. `
+        : "";
+    segments.push({
+        label: "✨ Segreti & Buon appetito!",
+        text: normalizzaTestoCulinario(`${notePart}Il profumo in cucina parla già da solo: porta subito in tavola e... buon appetito!`)
+    });
+
+    return segments;
+}
+
+const ChefVoicePlayer = {
+    sessionId: 0,
+    isPlaying: false,
+    isPaused: false,
+    mode: null, // 'view' | 'focus' | 'card'
+    activeRecipeId: null,
+    audio: null,
+    objectUrls: [],
+    prefetched: new Map(),
+
+    async fetchSegmentUrl(text, voiceId) {
+        const key = `${voiceId}::${text}`;
+        if (this.prefetched.has(key)) {
+            return await this.prefetched.get(key);
+        }
+        const p = (async () => {
+            const url = `/api/tts-umano?voice=${encodeURIComponent(voiceId)}&text=${encodeURIComponent(text)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const blob = await res.blob();
+            if (!blob || blob.size < 200) throw new Error("Audio vuoto");
+            const objUrl = URL.createObjectURL(blob);
+            this.objectUrls.push(objUrl);
+            return objUrl;
+        })();
+        this.prefetched.set(key, p);
+        return await p;
+    },
+
+    stop(silent) {
+        this.sessionId++;
+        this.isPlaying = false;
+        this.isPaused = false;
+        const oldMode = this.mode;
+        this.mode = null;
+        this.activeRecipeId = null;
+
+        if (this.audio) {
+            try { this.audio.pause(); this.audio.src = ""; } catch (e) {}
+            this.audio = null;
+        }
+        if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        this.prefetched.clear();
+        this.objectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        this.objectUrls = [];
+
+        if (!silent) {
+            this.updateUiIdle(oldMode);
+        }
+    },
+
+    togglePause() {
+        if (!this.isPlaying) return;
+        if (this.audio) {
+            if (this.audio.paused) {
+                this.audio.play().catch(() => {});
+                this.isPaused = false;
+            } else {
+                this.audio.pause();
+                this.isPaused = true;
+            }
+        } else if ("speechSynthesis" in window) {
+            if (this.isPaused) {
+                window.speechSynthesis.resume();
+                this.isPaused = false;
+            } else {
+                window.speechSynthesis.pause();
+                this.isPaused = true;
+            }
+        }
+        this.updatePauseBtn();
+    },
+
+    updatePauseBtn() {
+        const btnPause = document.getElementById("btnChefPause");
+        if (!btnPause) return;
+        if (this.isPlaying && this.mode === "view") {
+            btnPause.style.display = "inline-flex";
+            btnPause.textContent = this.isPaused ? "▶️ Riprendi" : "⏸️ Pausa";
+        } else {
+            btnPause.style.display = "none";
+        }
+    },
+
+    updateStatus(mode, text) {
+        if (mode === "view") {
+            const el = document.getElementById("chefAudioStatus");
+            if (el) el.textContent = text;
+        } else if (mode === "focus") {
+            const el = document.getElementById("focusAudioStatus");
+            if (el) el.textContent = text;
+        }
+    },
+
+    updateUiIdle() {
+        const vName = getActiveChefVoice().label;
+        const btnFull = document.getElementById("btnChefReadFull");
+        if (btnFull) {
+            btnFull.classList.remove("is-playing");
+            btnFull.textContent = `🔊 Ascolta ${vName} — Presenta il Piatto`;
+        }
+        const btnPause = document.getElementById("btnChefPause");
+        if (btnPause) btnPause.style.display = "none";
+
+        const statusView = document.getElementById("chefAudioStatus");
+        if (statusView) {
+            statusView.textContent = `✨ ${vName} è pronta a raccontarti profumi, ingredienti e preparazione passo dopo passo.`;
+        }
+
+        const btnRead = document.getElementById("btnReadAloud");
+        if (btnRead) {
+            btnRead.classList.remove("is-playing");
+            btnRead.textContent = `🔊 ${vName} legge questo passo`;
+        }
+        const statusFocus = document.getElementById("focusAudioStatus");
+        if (statusFocus) statusFocus.textContent = "";
+
+        document.querySelectorAll(".recipe-card.speaking").forEach(c => c.classList.remove("speaking"));
+        document.querySelectorAll(".card-voice-btn.speaking").forEach(b => {
+            b.classList.remove("speaking");
+            b.textContent = "🔊";
+        });
+    },
+
+    playOfflineFallback(segments, mySession, mode) {
+        return new Promise((resolve) => {
+            if (!("speechSynthesis" in window)) {
+                showToast("Sintesi vocale non supportata su questo dispositivo.");
+                resolve();
+                return;
+            }
+            this.updateStatus(mode, "📡 Modalità offline: lettura con voce del dispositivo");
+            const voices = window.speechSynthesis.getVoices() || [];
+            const itVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("it")) || null;
+            let idx = 0;
+            const next = () => {
+                if (this.sessionId !== mySession) { resolve(); return; }
+                if (idx >= segments.length) { resolve(); return; }
+                const seg = segments[idx++];
+                const utt = new SpeechSynthesisUtterance(seg.text);
+                utt.lang = "it-IT";
+                utt.rate = 0.94;
+                if (itVoice) utt.voice = itVoice;
+                utt.onend = () => next();
+                utt.onerror = () => resolve();
+                window.speechSynthesis.speak(utt);
+            };
+            next();
+        });
+    },
+
+    async playSegments(segments, mode, recipeId) {
+        this.stop(true);
+        const mySession = this.sessionId;
+        const voiceId = getActiveChefVoice().id;
+        const vName = getActiveChefVoice().label;
+
+        this.isPlaying = true;
+        this.isPaused = false;
+        this.mode = mode;
+        this.activeRecipeId = recipeId || null;
+
+        if (mode === "view") {
+            const btnFull = document.getElementById("btnChefReadFull");
+            if (btnFull) {
+                btnFull.classList.add("is-playing");
+                btnFull.textContent = `⏹️ Ferma ${vName}`;
+            }
+            this.updatePauseBtn();
+        } else if (mode === "focus") {
+            const btnRead = document.getElementById("btnReadAloud");
+            if (btnRead) {
+                btnRead.classList.add("is-playing");
+                btnRead.textContent = `⏹️ Ferma ${vName}`;
+            }
+        } else if (mode === "card" && recipeId) {
+            const cardEl = document.querySelector(`.recipe-card[data-recipe-id="${recipeId}"]`);
+            if (cardEl) {
+                cardEl.classList.add("speaking");
+                const vBtn = cardEl.querySelector(".card-voice-btn");
+                if (vBtn) { vBtn.classList.add("speaking"); vBtn.textContent = "⏹️"; }
+            }
+        }
+
+        try {
+            for (let i = 0; i < segments.length; i++) {
+                if (this.sessionId !== mySession) return;
+                const seg = segments[i];
+                this.updateStatus(mode, `🎙️ ${vName} HD • ${seg.label} (${i + 1}/${segments.length})`);
+
+                if (i + 1 < segments.length) {
+                    this.fetchSegmentUrl(segments[i + 1].text, voiceId).catch(() => {});
+                }
+
+                const audioUrl = await this.fetchSegmentUrl(seg.text, voiceId);
+                if (this.sessionId !== mySession) return;
+
+                await new Promise((resolve, reject) => {
+                    const aud = new Audio(audioUrl);
+                    aud.playbackRate = 0.96;
+                    this.audio = aud;
+                    aud.onended = () => resolve();
+                    aud.onerror = () => reject(new Error("Errore audio"));
+                    aud.play().catch(reject);
+                });
+
+                if (this.sessionId !== mySession) return;
+                if (i < segments.length - 1) {
+                    await new Promise(r => setTimeout(r, 280));
+                }
+            }
+        } catch (err) {
+            if (this.sessionId !== mySession) return;
+            await this.playOfflineFallback(segments, mySession, mode);
+        }
+
+        if (this.sessionId === mySession) {
+            this.stop(false);
+        }
+    },
+
+    playRecipe(recipe, mode, displayedPortions, basePortions) {
+        if (!recipe) return;
+        const segments = buildAppetizingChefSegments(recipe, displayedPortions, basePortions);
+        return this.playSegments(segments, mode, recipe.id);
+    },
+
+    playFocusStep(stepText, stepIdx, totalSteps) {
+        if (!stepText) return;
+        const cleaned = String(stepText).replace(/^\d+[\.)]\s*/, "");
+        const intro = stepIdx === 0
+            ? "Partiamo con il primo passo:"
+            : (stepIdx === totalSteps - 1 ? `Ultimo passo, numero ${stepIdx + 1} di ${totalSteps}:` : `Passo ${stepIdx + 1} di ${totalSteps}:`);
+        const outro = stepIdx === totalSteps - 1 ? " E con questo il piatto è pronto: buon appetito!" : "";
+        const chunks = spezzaTestoNaturale(`${intro} ${cleaned}${outro}`, 390);
+        const segments = chunks.map(c => ({ label: `Passo ${stepIdx + 1} di ${totalSteps}`, text: c }));
+        return this.playSegments(segments, "focus", currentRecipeId);
+    }
+};
+
+function syncVoiceSelectors() {
+    const voiceObj = getActiveChefVoice();
+    const headerSel = document.getElementById("headerVoiceSelect");
+    const chefSel = document.getElementById("chefVoiceSelect");
+    if (headerSel) headerSel.value = voiceObj.id;
+    if (chefSel) chefSel.value = voiceObj.id;
+
+    const heroSub = document.getElementById("heroSubtitleText");
+    if (heroSub) {
+        heroSub.textContent = `Profumi, ricordi e l'arte di cucinare col cuore — con la voce HD di ${voiceObj.label}.`;
+    }
+    if (!ChefVoicePlayer.isPlaying) {
+        ChefVoicePlayer.updateUiIdle();
+    }
+    document.querySelectorAll(".card-voice-btn").forEach(btn => {
+        if (!btn.classList.contains("speaking")) {
+            btn.title = `Ascolta ricetta con ${voiceObj.label}`;
         }
     });
 }
+
+function handleVoiceSelectionChange(newVoice) {
+    if (!CHEF_VOICES[newVoice]) return;
+    selectedChefVoice = newVoice;
+    localStorage.setItem("ricettario_voice", newVoice);
+    const wasPlaying = ChefVoicePlayer.isPlaying;
+    if (wasPlaying) ChefVoicePlayer.stop();
+    syncVoiceSelectors();
+    showToast(`Voce Chef impostata: ${getActiveChefVoice().title}`);
+}
+
+const headerVoiceSelect = document.getElementById("headerVoiceSelect");
+if (headerVoiceSelect) {
+    headerVoiceSelect.addEventListener("change", (e) => handleVoiceSelectionChange(e.target.value));
+}
+const chefVoiceSelect = document.getElementById("chefVoiceSelect");
+if (chefVoiceSelect) {
+    chefVoiceSelect.addEventListener("change", (e) => handleVoiceSelectionChange(e.target.value));
+}
+
+const btnChefReadFull = document.getElementById("btnChefReadFull");
+if (btnChefReadFull) {
+    btnChefReadFull.addEventListener("click", () => {
+        if (ChefVoicePlayer.isPlaying && ChefVoicePlayer.mode === "view") {
+            ChefVoicePlayer.stop();
+            return;
+        }
+        const recipe = allRecipes.find(r => r.id === currentRecipeId);
+        if (recipe) {
+            ChefVoicePlayer.playRecipe(recipe, "view", currentDisplayedPortions, currentBasePortions);
+        }
+    });
+}
+
+const btnChefPause = document.getElementById("btnChefPause");
+if (btnChefPause) {
+    btnChefPause.addEventListener("click", () => ChefVoicePlayer.togglePause());
+}
+
+window.speakRecipeFromCard = function(id, event) {
+    if (event) event.stopPropagation();
+    if (ChefVoicePlayer.isPlaying && ChefVoicePlayer.mode === "card" && ChefVoicePlayer.activeRecipeId === id) {
+        ChefVoicePlayer.stop();
+        return;
+    }
+    const recipe = allRecipes.find(r => r.id === id);
+    if (!recipe) return;
+    showToast(`🎙️ ${getActiveChefVoice().label} presenta: ${recipe.titolo}`);
+    ChefVoicePlayer.playRecipe(recipe, "card", parseInt(recipe.porzioni, 10) || 1, parseInt(recipe.porzioni, 10) || 1);
+};
+
+const btnReadAloud = document.getElementById("btnReadAloud");
+if (btnReadAloud) {
+    btnReadAloud.addEventListener("click", () => {
+        if (ChefVoicePlayer.isPlaying && ChefVoicePlayer.mode === "focus") {
+            ChefVoicePlayer.stop();
+            return;
+        }
+        if (focusStepsArray.length > 0) {
+            ChefVoicePlayer.playFocusStep(focusStepsArray[currentFocusStep], currentFocusStep, focusStepsArray.length);
+        } else {
+            showToast("Nessun passaggio da leggere.");
+        }
+    });
+}
+
+const btnFocusAutoRead = document.getElementById("btnFocusAutoRead");
+function updateFocusAutoBtn() {
+    if (!btnFocusAutoRead) return;
+    btnFocusAutoRead.classList.toggle("active", focusAutoRead);
+    btnFocusAutoRead.textContent = focusAutoRead ? "🔁 Auto-lettura: ON" : "🔁 Auto-lettura: OFF";
+}
+if (btnFocusAutoRead) {
+    updateFocusAutoBtn();
+    btnFocusAutoRead.addEventListener("click", () => {
+        focusAutoRead = !focusAutoRead;
+        localStorage.setItem("ricettario_focus_autoread", String(focusAutoRead));
+        updateFocusAutoBtn();
+        showToast(focusAutoRead ? "Auto-lettura passi attivata" : "Auto-lettura passi disattivata");
+    });
+}
+syncVoiceSelectors();
 
 // Timer Logic
 window.startSmartTimer = function(minutes, event) {
@@ -1098,11 +1589,11 @@ function formatTime(totalSeconds) {
 
 btnCloseFocus.addEventListener('click', () => {
     focusModal.classList.remove('active');
-    if(window.speechSynthesis) {
+    if (typeof ChefVoicePlayer !== 'undefined') {
+        ChefVoicePlayer.stop();
+    } else if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
     }
-    const btnReadAloud = document.getElementById('btnReadAloud');
-    if(btnReadAloud) btnReadAloud.innerHTML = '🗣️ Leggi Ricetta';
 });
 
 // ==========================================
@@ -1324,13 +1815,17 @@ document.addEventListener('keydown', (e) => {
     if (e.altKey && e.key.toLowerCase() === 'v') {
         e.preventDefault();
         const btn = document.getElementById('btnReadAloud');
-        // Controlla se il modale Focus Mode è aperto (quindi se il bottone è visibile)
-        const focusModal = document.getElementById('focusModal');
-        if (btn && focusModal && focusModal.classList.contains('active')) {
+        const btnFull = document.getElementById('btnChefReadFull');
+        const focusModalEl = document.getElementById('focusModal');
+        const viewModalEl = document.getElementById('viewModal');
+        if (btn && focusModalEl && focusModalEl.classList.contains('active')) {
             btn.click();
-            showToast("Scorciatoia: Lettore Vocale");
+            showToast("Scorciatoia: Lettore Vocale HD");
+        } else if (btnFull && viewModalEl && viewModalEl.classList.contains('active')) {
+            btnFull.click();
+            showToast("Scorciatoia: Chef Parlante HD");
         } else {
-            showToast("Apri una ricetta in 'CUCINA ORA' per usare il Lettore (ALT + V)");
+            showToast("Apri una ricetta per ascoltare la voce di " + getActiveChefVoice().label + " (ALT + V)");
         }
     }
     
