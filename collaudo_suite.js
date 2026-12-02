@@ -208,6 +208,14 @@ async function checkHttpServer() {
             else fail('App GET ' + p, 'HTTP ' + r.status);
         }
 
+        // Foto Ricettario via /uploads fallback
+        const fotoRicRes = await httpReq(PORT, 'GET', '/uploads/pasta_lenticchie.jpg');
+        if (fotoRicRes.status === 200 && fotoRicRes.body.length > 1000) {
+            pass('Foto Ricettario GET /uploads/pasta_lenticchie.jpg', 'HTTP 200 (' + fotoRicRes.body.length + ' B)');
+        } else {
+            fail('Foto Ricettario GET /uploads/pasta_lenticchie.jpg', 'HTTP ' + fotoRicRes.status);
+        }
+
         // API dati reali
         const caRes = await httpReq(PORT, 'GET', '/api/get-db');
         try {

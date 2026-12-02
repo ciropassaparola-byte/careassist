@@ -197,6 +197,21 @@ function renderRecipes() {
     });
 }
 
+function ricettaImgFallback(img) {
+    if (!img) return;
+    if (!img.dataset.triedRicettario) {
+        img.dataset.triedRicettario = '1';
+        const src = img.getAttribute('src') || '';
+        const name = src.split('/').pop();
+        if (name && !src.includes('/ricettario/')) {
+            img.src = '/ricettario/' + name;
+            return;
+        }
+    }
+    img.onerror = null;
+    img.src = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%23f8fafc'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-family='Arial,sans-serif' font-size='22' font-weight='bold'%3ERicetta%3C/text%3E%3C/svg%3E";
+}
+
 function createRecipeCard(r) {
     const ingPreviewArray = r.ingredienti.split('\n').filter(i => i.trim() !== '');
     const ingPreview = ingPreviewArray.slice(0, 3).join(', ') + (ingPreviewArray.length > 3 ? '...' : '');
@@ -222,7 +237,7 @@ function createRecipeCard(r) {
         <button class="card-fav-btn ${favClass}" onclick="toggleFavorite('${r.id}', event)">${isFav}</button>
         <span class="card-badge">${r.categoria}</span>
         <div class="card-img-wrapper">
-            <img src="${r.foto || 'https://via.placeholder.com/400x300?text=Nessuna+Foto'}" alt="${r.titolo}" class="card-image">
+            <img src="${r.foto || '/ricettario/hero_banner.jpg'}" alt="${r.titolo}" class="card-image" onerror="ricettaImgFallback(this)">
             <div class="card-hover-overlay">
                 <span class="btn-scopri">Scopri Ricetta</span>
             </div>

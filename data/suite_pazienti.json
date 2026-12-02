@@ -85,12 +85,12 @@
           "dosaggio": "100 mg (1 capsula)",
           "modo": "A pranzo con acqua (Controllo neurologico)",
           "cprPerScatola": 56,
-          "scorta": 508,
+          "scorta": 507,
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
           "ultimoRitiro": "2026-11-07T19:46:40.008Z",
-          "fattoOggiTimestamp": 1796132421879,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796217405185,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 104,
@@ -140,6 +140,27 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796217405186",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T13:16:45.185Z",
+          "farmacoId": 1032,
+          "farmaco": "VIMPAT 100 mg (2ª dose)",
+          "dosaggio": "100 mg (1 capsula)",
+          "orarioPrevisto": "13:30",
+          "orarioReale": "14:16",
+          "minutiRitardo": 46,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 46 minuti! Orario previsto: 13:30 - Orario effettivo assunzione: 14:16. Rimanenza scorta: 507 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "esc_1796217394477",
+          "timestamp": "2026-12-02T13:16:34.472Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:16 il farmaco \"VIMPAT 100 mg (2ª dose)\" delle ore 13:30 risulta non ancora spuntato (+46 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
         {
           "id": "log_1796195566425",
           "tipo": "farmaco",
@@ -3064,12 +3085,12 @@
           "dosaggio": "100 mg (1 cpr gastroresistente)",
           "modo": "A metà o fine pranzo con abbondante acqua (Antiaggregante piastrinico salvacuore)",
           "cprPerScatola": 30,
-          "scorta": 9,
+          "scorta": 8,
           "farmacia": "Farmacia MACARIO",
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796132484201,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796217471336,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 205,
@@ -3080,13 +3101,13 @@
           "dosaggio": "300 mg (1 compressa)",
           "modo": "Dopo pranzo (Uricosurico: riduzione e controllo dell'acido urico e prevenzione gotta)",
           "cprPerScatola": 30,
-          "scorta": 219,
+          "scorta": 218,
           "farmacia": "Farmacia MACARIO",
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
           "ultimoRitiro": "2026-11-07T20:18:10.813Z",
-          "fattoOggiTimestamp": 1796132490362,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796217477025,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 206,
@@ -3122,6 +3143,48 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796217477025",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T13:17:57.024Z",
+          "farmacoId": 205,
+          "farmaco": "Allopurinolo Teva Italia 300 mg",
+          "dosaggio": "300 mg (1 compressa)",
+          "orarioPrevisto": "13:30",
+          "orarioReale": "14:17",
+          "minutiRitardo": 47,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 47 minuti! Orario previsto: 13:30 - Orario effettivo assunzione: 14:17. Rimanenza scorta: 218 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "log_1796217471336",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T13:17:51.335Z",
+          "farmacoId": 204,
+          "farmaco": "Cardioaspirin 100 mg (Acido Acetilsalicilico)",
+          "dosaggio": "100 mg (1 cpr gastroresistente)",
+          "orarioPrevisto": "13:00",
+          "orarioReale": "14:17",
+          "minutiRitardo": 77,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 1 ore e 17 min! Orario previsto: 13:00 - Orario effettivo assunzione: 14:17. Rimanenza scorta: 8 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "esc_1796217394783",
+          "timestamp": "2026-12-02T13:16:34.472Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:16 il farmaco \"Allopurinolo Teva Italia 300 mg\" delle ore 13:30 risulta non ancora spuntato (+46 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
+        {
+          "id": "esc_1796217394647",
+          "timestamp": "2026-12-02T13:16:34.472Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:16 il farmaco \"Cardioaspirin 100 mg (Acido Acetilsalicilico)\" delle ore 13:00 risulta non ancora spuntato (+76 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
         {
           "id": "log_1796209876879",
           "tipo": "farmaco_ritardo",
@@ -6147,7 +6210,7 @@
           "quantitaQuota": 1,
           "modo": "A pranzo con acqua (Antiaggregante piastrinico / prevenzione cardiovascolare) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 28,
-          "scorta": 63,
+          "scorta": 62,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -6164,8 +6227,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796134868019,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796217494909,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794119202709,
@@ -6177,7 +6240,7 @@
           "quantitaQuota": 1,
           "modo": "Al mattino con acqua (Diabete / cuore / reni) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 28,
-          "scorta": 47,
+          "scorta": 46,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -6194,8 +6257,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796134875141,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796217499668,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794120309246,
@@ -6327,6 +6390,48 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796217499668",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T13:18:19.667Z",
+          "farmacoId": 1794119202709,
+          "farmaco": "FORXIGA 10 mg",
+          "dosaggio": "10 mg (1 cpr)",
+          "orarioPrevisto": "13:30",
+          "orarioReale": "14:18",
+          "minutiRitardo": 48,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 48 minuti! Orario previsto: 13:30 - Orario effettivo assunzione: 14:18. Rimanenza scorta: 46 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "log_1796217494909",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T13:18:14.909Z",
+          "farmacoId": 1794118995873,
+          "farmaco": "AVERELIX 75 mg",
+          "dosaggio": "75 mg (1 cpr)",
+          "orarioPrevisto": "13:29",
+          "orarioReale": "14:18",
+          "minutiRitardo": 49,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 49 minuti! Orario previsto: 13:29 - Orario effettivo assunzione: 14:18. Rimanenza scorta: 62 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "esc_1796217395091",
+          "timestamp": "2026-12-02T13:16:34.472Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:16 il farmaco \"FORXIGA 10 mg\" delle ore 13:30 risulta non ancora spuntato (+46 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
+        {
+          "id": "esc_1796217394929",
+          "timestamp": "2026-12-02T13:16:34.472Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 14:16 il farmaco \"AVERELIX 75 mg\" delle ore 13:29 risulta non ancora spuntato (+47 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
         {
           "id": "log_1796202128359",
           "tipo": "farmaco",
@@ -15784,5 +15889,5 @@
       "esito": "Ripristinato forzatamente al 75%-100%"
     }
   ],
-  "ultimoAggiornamento": "2026-12-02T13:19:06.199Z"
+  "ultimoAggiornamento": "2026-12-02T14:33:59.618Z"
 }

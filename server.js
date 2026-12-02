@@ -222,6 +222,7 @@ async function startServer() {
     app.use('/Foto_Attrezzi', express.static(path.join(__dirname, 'public', 'Foto_Attrezzi')));
     app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
     app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+    app.use('/uploads', express.static(path.join(__dirname, 'public', 'ricettario')));
     app.use('/uploads', express.static(path.join(__dirname, '..', 'RicettarioWeb', 'public', 'uploads')));
 
     // Servizio Statico Ricettario (funziona sia in Cloud su Render sia in locale USB)
