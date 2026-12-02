@@ -3031,12 +3031,12 @@
           "dosaggio": "25 mg (1 compressa)",
           "modo": "Al mattino (Diuretico dell'ansa per eliminazione liquidi in eccesso ed edemi)",
           "cprPerScatola": 30,
-          "scorta": 9,
+          "scorta": 8,
           "farmacia": "Farmacia MACARIO",
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796113210353,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796200952017,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 208,
@@ -3052,8 +3052,8 @@
           "fattoOggi": true,
           "cadenzaTipo": "quindicinale_15_30",
           "ultimaDoseSomministrata": 0.06666666666666667,
-          "fattoOggiTimestamp": 1796153425781,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796209876878,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 204,
@@ -3122,6 +3122,41 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796209876879",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T11:11:16.878Z",
+          "farmacoId": 208,
+          "farmaco": "DIBASE 50.000 U.I. / 2,5 ml (Colecalciferolo)",
+          "dosaggio": "50.000 U.I. in 2,5 ml flaconcino monodose",
+          "orarioPrevisto": "10:00",
+          "orarioReale": "12:11",
+          "minutiRitardo": 131,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 2 ore e 11 min! Orario previsto: 10:00 - Orario effettivo assunzione: 12:11. Rimanenza scorta: 0 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "log_1796200952017",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T08:42:32.016Z",
+          "farmacoId": 203,
+          "farmaco": "Lasix 25 mg (Furosemide)",
+          "dosaggio": "25 mg (1 compressa)",
+          "orarioPrevisto": "09:00",
+          "orarioReale": "09:42",
+          "minutiRitardo": 42,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 42 minuti! Orario previsto: 09:00 - Orario effettivo assunzione: 09:42. Rimanenza scorta: 8 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "esc_1796200943889",
+          "timestamp": "2026-12-02T08:42:23.886Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 09:42 il farmaco \"Lasix 25 mg (Furosemide)\" delle ore 09:00 risulta non ancora spuntato (+42 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
         {
           "id": "log_1796195661910",
           "tipo": "farmaco",
@@ -6039,8 +6074,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796115946850,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796202116148,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794119856922,
@@ -6052,7 +6087,7 @@
           "quantitaQuota": 2,
           "modo": "30 min prima dei pasti a stomaco vuoto con acqua (Parkinson) - ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 50,
-          "scorta": 22,
+          "scorta": 20,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -6069,8 +6104,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 2,
-          "fattoOggiTimestamp": 1796116051088,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796202121528,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794119962919,
@@ -6082,7 +6117,7 @@
           "quantitaQuota": 1,
           "modo": "A stomaco pieno (Antinfiammatorio: dolore artrosi) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 20,
-          "scorta": 11,
+          "scorta": 10,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -6099,8 +6134,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796119975168,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796202128358,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794118995873,
@@ -6292,6 +6327,48 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796202128359",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-02T09:02:08.358Z",
+          "farmacoId": 1794119962919,
+          "farmaco": "ARCOXIA 90 mg",
+          "dosaggio": "90 mg (1 cpr)",
+          "orarioPrevisto": "10:30",
+          "orarioReale": "10:02",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 10:02 (Orario previsto: 10:30). Rimanenza scorta: 10 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "log_1796202121528",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T09:02:01.527Z",
+          "farmacoId": 1794119856922,
+          "farmaco": "SINEMET 100+25 mg (1ª dose: 2 cpr - ore 10:00)",
+          "dosaggio": "100/25 mg (2 cpr)",
+          "orarioPrevisto": "10:00",
+          "orarioReale": "10:02",
+          "minutiRitardo": 2,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 2 minuti! Orario previsto: 10:00 - Orario effettivo assunzione: 10:02. Rimanenza scorta: 20 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "log_1796202116148",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T09:01:56.147Z",
+          "farmacoId": 1794120216740,
+          "farmaco": "CONGESCOR 2,5 mg",
+          "dosaggio": "2,5 mg (1 cpr)",
+          "orarioPrevisto": "10:00",
+          "orarioReale": "10:01",
+          "minutiRitardo": 1,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 1 minuti! Orario previsto: 10:00 - Orario effettivo assunzione: 10:01. Rimanenza scorta: 0 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
         {
           "id": "esc_1796196006722",
           "timestamp": "2026-12-02T07:20:06.643Z",
@@ -13741,7 +13818,7 @@
           "quantitaQuota": 1,
           "modo": "Al mattino con acqua • Beta-bloccante per ipertensione arteriosa, angina pectoris e aritmie.",
           "cprPerScatola": 42,
-          "scorta": 27,
+          "scorta": 26,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -13758,8 +13835,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796108795355,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796200965774,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794159380065,
@@ -13771,7 +13848,7 @@
           "quantitaQuota": 1,
           "modo": "Al mattino a colazione (ACE-inibitore / Pressione e insufficienza cardiaca) • ACE-inibitore: controllo ottimale dell'ipertensione e rimodellamento miocardico.",
           "cprPerScatola": 28,
-          "scorta": 8,
+          "scorta": 7,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -13788,11 +13865,53 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796108799356,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796200972280,
+          "fattoOggiGiorno": "2026-12-02"
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796200972281",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T08:42:52.280Z",
+          "farmacoId": 1794159380065,
+          "farmaco": "Triatec 5 mg",
+          "dosaggio": "5 mg (1 cpr)",
+          "orarioPrevisto": "08:30",
+          "orarioReale": "09:42",
+          "minutiRitardo": 72,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 1 ore e 12 min! Orario previsto: 08:30 - Orario effettivo assunzione: 09:42. Rimanenza scorta: 7 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "log_1796200965774",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T08:42:45.773Z",
+          "farmacoId": 1794145563718,
+          "farmaco": "ATENOLOLO HEXAL",
+          "dosaggio": "50 mg (1 cpr)",
+          "orarioPrevisto": "08:30",
+          "orarioReale": "09:42",
+          "minutiRitardo": 72,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 1 ore e 12 min! Orario previsto: 08:30 - Orario effettivo assunzione: 09:42. Rimanenza scorta: 26 cpr.",
+          "operatore": "Ciro Milella (Admin)"
+        },
+        {
+          "id": "esc_1796200944390",
+          "timestamp": "2026-12-02T08:42:23.886Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 09:42 il farmaco \"Triatec 5 mg\" delle ore 08:30 risulta non ancora spuntato (+72 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
+        {
+          "id": "esc_1796200944145",
+          "timestamp": "2026-12-02T08:42:23.886Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 09:42 il farmaco \"ATENOLOLO HEXAL\" delle ore 08:30 risulta non ancora spuntato (+72 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (Ciro Milella (Admin))."
+        },
         {
           "id": "log_1796108799356",
           "tipo": "farmaco",
@@ -15665,5 +15784,5 @@
       "esito": "Ripristinato forzatamente al 75%-100%"
     }
   ],
-  "ultimoAggiornamento": "2026-12-02T11:32:16.988Z"
+  "ultimoAggiornamento": "2026-12-02T12:08:45.961Z"
 }

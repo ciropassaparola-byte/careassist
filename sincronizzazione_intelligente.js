@@ -372,6 +372,48 @@ function mergeSalute(localObj, cloudObj) {
 }
 
 /**
+ * FUSIONE INTELLIGENTE FLOTTA VEICOLI (RIFORNIMENTI, SPESE & RIMBORSI PER ID)
+ */
+function mergeVeicoli(localObj, cloudObj) {
+    if (!localObj && !cloudObj) return {};
+    if (!localObj) return cloudObj;
+    if (!cloudObj) return localObj;
+
+    const merged = { ...cloudObj, ...localObj };
+    const mergeById = (arrC, arrL, sortByDateDesc) => {
+        const c = Array.isArray(arrC) ? arrC : [];
+        const l = Array.isArray(arrL) ? arrL : [];
+        const map = new Map();
+        c.forEach((item, idx) => {
+            if (!item) return;
+            const k = String(item.id != null ? item.id : ('c_' + idx + '_' + (item.data || '')));
+            map.set(k, item);
+        });
+        l.forEach((item, idx) => {
+            if (!item) return;
+            const k = String(item.id != null ? item.id : ('l_' + idx + '_' + (item.data || '')));
+            map.set(k, map.has(k) ? { ...map.get(k), ...item } : item);
+        });
+        const out = Array.from(map.values());
+        if (sortByDateDesc) {
+            out.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+        }
+        return out;
+    };
+
+    if (cloudObj.rifornimenti || localObj.rifornimenti) {
+        merged.rifornimenti = mergeById(cloudObj.rifornimenti, localObj.rifornimenti, true);
+    }
+    if (cloudObj.spese || localObj.spese) {
+        merged.spese = mergeById(cloudObj.spese, localObj.spese, true);
+    }
+    if (cloudObj.rimborsiMesi || localObj.rimborsiMesi) {
+        merged.rimborsiMesi = mergeById(cloudObj.rimborsiMesi, localObj.rimborsiMesi, false);
+    }
+    return merged;
+}
+
+/**
  * FUSIONE PROGETTI/APP DEL LAUNCHER (ARRAY ORDINATO)
  * L'ordine locale (PC) vince; le app presenti solo sul cloud vengono aggiunte in fondo.
  */
@@ -407,7 +449,8 @@ async function main() {
         const localCA = readLocalJson(careassistUsbPath) || readLocalJson(careassistRenderPath);
         const localInv = readLocalJson(path.join(rootData, 'inventario.json')) || readLocalJson(path.join(renderData, 'inventario.json'));
         const localSalute = readLocalJson(path.join(rootData, 'salute_db.json')) || readLocalJson(path.join(renderData, 'salute_db.json'));
-        const localVeicoli = readLocalJson(path.join(rootData, 'veicoli_db.json')) || readLocalJson(path.join(renderData, 'veicoli_db.json'));
+        const localVeicoli = readLocalJson(path.join(rootData, 'veicoli_cloud_db.json')) || readLocalJson(path.join(renderData, 'veicoli_cloud_db.json')) || readLocalJson(path.join(rootData, 'veicoli_db.json')) || readLocalJson(path.join(renderData, 'veicoli_db.json'));
+        const localRicette = readLocalJson(path.join(rootData, 'ricette.json')) || readLocalJson(path.join(renderData, 'ricette.json'));
         const localTurnario = readLocalJson(path.join(rootData, 'turnario_settimanale.json')) || readLocalJson(path.join(renderData, 'turnario_settimanale.json'));
         const localProgetti = readLocalJson(path.join(renderData, 'progetti_config.json')) || readLocalJson(path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'progetti_config.json')) || readLocalJson(path.join(rootData, 'progetti_config.json'));
 
@@ -415,7 +458,8 @@ async function main() {
         const mergedCareAssist = mergeCareAssist(localCA, cloudDati.careassist);
         const mergedInventario = mergeArrayById(localInv, cloudDati.inventario);
         const mergedSalute = mergeSalute(localSalute, cloudDati.salute);
-        const mergedVeicoli = mergeObjectByKey(localVeicoli, cloudDati.veicoli);
+        const mergedVeicoli = mergeVeicoli(localVeicoli, cloudDati.veicoli);
+        const mergedRicette = mergeArrayById(localRicette, cloudDati.ricette);
         const mergedTurnario = mergeObjectByKey(localTurnario, cloudDati.turnario);
         const mergedProgetti = mergeProgetti(localProgetti, cloudDati.progetti);
 
@@ -437,9 +481,14 @@ async function main() {
             console.log('  [OK] Salute DB salvato su USB');
         }
         if (mergedVeicoli) {
-            saveLocalJson(path.join(rootData, 'veicoli_db.json'), mergedVeicoli);
-            saveLocalJson(path.join(renderData, 'veicoli_db.json'), mergedVeicoli);
+            saveLocalJson(path.join(rootData, 'veicoli_cloud_db.json'), mergedVeicoli);
+            saveLocalJson(path.join(renderData, 'veicoli_cloud_db.json'), mergedVeicoli);
             console.log('  [OK] Veicoli DB salvato su USB');
+        }
+        if (mergedRicette) {
+            saveLocalJson(path.join(rootData, 'ricette.json'), mergedRicette);
+            saveLocalJson(path.join(renderData, 'ricette.json'), mergedRicette);
+            console.log('  [OK] Ricettario salvato su USB (' + mergedRicette.length + ' ricette)');
         }
         if (mergedTurnario) {
             saveLocalJson(path.join(rootData, 'turnario_settimanale.json'), mergedTurnario);
@@ -465,6 +514,7 @@ async function main() {
                 inventario: mergedInventario,
                 salute: mergedSalute,
                 veicoli: mergedVeicoli,
+                ricette: mergedRicette,
                 turnario: mergedTurnario,
                 progetti: mergedProgetti
             }

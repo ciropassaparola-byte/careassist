@@ -362,7 +362,7 @@ function saveAppData() {
 
 async function caricaDatiDaServer() {
   try {
-    const res = await fetch('/api/veicoli/data');
+    const res = await fetch('/api/veicoli/data', { cache: 'no-store' });
     if (res.ok) {
       const serverData = await res.json();
       if (serverData && (serverData.rifornimenti?.length > 0 || serverData.spese?.length > 0)) {

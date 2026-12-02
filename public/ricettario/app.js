@@ -43,7 +43,7 @@ const fotoPath = document.getElementById('fotoPath');
 // Fetch Recipes on load con fallback offline e auto-sync
 async function loadRecipes() {
     try {
-        const res = await fetch('/api/recipes');
+        const res = await fetch('/api/recipes', { cache: 'no-store' });
         if (res.ok) {
             allRecipes = await res.json();
             localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));

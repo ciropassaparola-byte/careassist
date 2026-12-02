@@ -238,19 +238,23 @@ async function startServer() {
     if (!fs.existsSync(ricettarioUploadsDir)) fs.mkdirSync(ricettarioUploadsDir, { recursive: true });
     if (!fs.existsSync(ricettarioJsonPath)) fs.writeFileSync(ricettarioJsonPath, '[]');
 
-    // API Ricettario Native (Zero errori proxy)
-    app.get(['/api/recipes', '/ricettario/api/recipes'], (req, res) => {
+    // API Ricettario Native (MongoDB + disco locale atomico)
+    app.get(['/api/recipes', '/ricettario/api/recipes'], async (req, res) => {
         try {
-            const data = fs.readFileSync(ricettarioJsonPath, 'utf8');
-            res.json(JSON.parse(data || '[]'));
+            res.setHeader('Cache-Control', 'no-store');
+            let data = await cloudGet('ricette', null);
+            if (data === null) {
+                data = fs.existsSync(ricettarioJsonPath) ? JSON.parse(fs.readFileSync(ricettarioJsonPath, 'utf8') || '[]') : [];
+            }
+            res.json(Array.isArray(data) ? data : []);
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
     });
 
-    app.post(['/api/recipes', '/ricettario/api/recipes'], (req, res) => {
+    app.post(['/api/recipes', '/ricettario/api/recipes'], async (req, res) => {
         try {
-            safeWriteAtomic(ricettarioJsonPath, JSON.stringify(req.body, null, 4));
+            await cloudSet('ricette', req.body, ricettarioJsonPath);
             res.json({ success: true });
         } catch (e) {
             res.status(500).json({ error: e.message });
@@ -1009,6 +1013,7 @@ app.get('/api/suite/backup-completo', requireAuth({ admin: true, allowQuery: tru
         const careassistVal = await cloudGet("careassist", null);
         const saluteVal = await cloudGet("salute", null);
         const veicoliVal = await cloudGet("veicoli", null);
+        const ricetteVal = await cloudGet("ricette", null);
         const backupPayload = {
             suite: "Suite Milella Aziendale",
             versione: "2.5.0",
@@ -1021,7 +1026,8 @@ app.get('/api/suite/backup-completo', requireAuth({ admin: true, allowQuery: tru
                 inventario: inventarioVal || (fs.existsSync(path.join(__dirname, 'data', 'inventario.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'inventario.json'), 'utf8') || '[]') : []),
                 careassist: careassistVal || (fs.existsSync(careAssistDbFile) ? JSON.parse(fs.readFileSync(careAssistDbFile, 'utf8') || '{}') : {}),
                 salute: saluteVal || (fs.existsSync(path.join(__dirname, 'data', 'salute_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'salute_db.json'), 'utf8') || '{}') : {}),
-                veicoli: veicoliVal || (fs.existsSync(path.join(__dirname, 'data', 'veicoli_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'veicoli_db.json'), 'utf8') || '{}') : {})
+                veicoli: veicoliVal || (fs.existsSync(path.join(__dirname, 'data', 'veicoli_cloud_db.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'veicoli_cloud_db.json'), 'utf8') || '{}') : {}),
+                ricette: ricetteVal || (fs.existsSync(path.join(__dirname, 'data', 'ricette.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'ricette.json'), 'utf8') || '[]') : [])
             }
         };
 
@@ -1055,7 +1061,10 @@ app.post('/api/suite/ripristina-backup', requireAuth({ admin: true }), express.j
             await cloudSet("salute", dati.salute, path.join(__dirname, 'data', 'salute_db.json'));
         }
         if (dati.veicoli) {
-            await cloudSet("veicoli", dati.veicoli, path.join(__dirname, 'data', 'veicoli_db.json'));
+            await cloudSet("veicoli", dati.veicoli, path.join(__dirname, 'data', 'veicoli_cloud_db.json'));
+        }
+        if (dati.ricette) {
+            await cloudSet("ricette", dati.ricette, path.join(__dirname, 'data', 'ricette.json'));
         }
         res.json({ success: true, message: "Ripristino completato con successo su tutti i moduli!" });
     } catch(err) {
@@ -1687,10 +1696,11 @@ app.post(['/api/logistica/consegne', '/logistica/api/consegne'], async (req, res
         if (!req.body || typeof req.body !== 'object') {
             return res.status(400).json({ error: 'Body non valido' });
         }
-        let current = { consegne: [] };
-        if (fs.existsSync(consegneDbPath)) {
+        let current = await cloudGet('logistica_consegne', null);
+        if (!current && fs.existsSync(consegneDbPath)) {
             try { current = JSON.parse(fs.readFileSync(consegneDbPath, 'utf8')); } catch(e){}
         }
+        current = current || { consegne: [] };
         const updated = Object.assign({}, current, req.body);
         safeWriteAtomic(consegneDbPath, JSON.stringify(updated, null, 2));
         await cloudSet('logistica_consegne', updated, consegneDbPath);
@@ -1703,6 +1713,7 @@ app.post(['/api/logistica/consegne', '/logistica/api/consegne'], async (req, res
 
 app.get(['/api/veicoli/data', '/veicoli_mobile/api/data'], async (req, res) => {
     try {
+        res.setHeader('Cache-Control', 'no-store');
         let cloudData = await cloudGet('veicoli', null);
         if (cloudData) return res.json(cloudData);
         if (fs.existsSync(veicoliCloudDbPath)) {
@@ -1721,10 +1732,11 @@ app.post(['/api/veicoli/data', '/veicoli_mobile/api/data'], async (req, res) => 
         if (!req.body || typeof req.body !== 'object') {
             return res.status(400).json({ error: 'Body non valido' });
         }
-        let current = {};
-        if (fs.existsSync(veicoliCloudDbPath)) {
+        let current = await cloudGet('veicoli', null);
+        if (!current && fs.existsSync(veicoliCloudDbPath)) {
             try { current = JSON.parse(fs.readFileSync(veicoliCloudDbPath, 'utf8')); } catch(e){}
         }
+        current = current || {};
         const updated = Object.assign({}, current, req.body);
         safeWriteAtomic(veicoliCloudDbPath, JSON.stringify(updated, null, 2));
         await cloudSet('veicoli', updated, veicoliCloudDbPath);
