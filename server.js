@@ -998,7 +998,7 @@ app.post('/api/careassist/turnario', (req, res) => {
 });
 
 // API BACKUP & SINCRONIZZAZIONE USB / SUITE COMPLETA
-app.get('/api/suite/backup-completo', async (req, res) => {
+app.get('/api/suite/backup-completo', requireAuth({ admin: true, allowQuery: true }), async (req, res) => {
     try {
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
         const backupPayload = {
@@ -1027,7 +1027,7 @@ app.get('/api/suite/backup-completo', async (req, res) => {
     }
 });
 
-app.post('/api/suite/ripristina-backup', express.json({ limit: '50mb' }), async (req, res) => {
+app.post('/api/suite/ripristina-backup', requireAuth({ admin: true }), express.json({ limit: '50mb' }), async (req, res) => {
     try {
         const payload = req.body;
         if (!payload || !payload.dati) {
@@ -1343,8 +1343,26 @@ app.get('/manifest.json', (req, res) => {
     res.json(manifest);
 });
 
+// SICUREZZA GLOBALE FILE STATICI: blocca file dati, backup, script interni e cache browser prima di express.static(public)
+const PUBLIC_BLOCKED_EXT = /\.(bak|bak_[0-9]+|log|tmp|zip|exe|bat|vbs|ps1|cs|accdb|mdb|pma|env)$/i;
+const PUBLIC_BLOCKED_NAMES = /(^|\/)(server_smartphone|generate_qr|db_bridge|dump|server)\.js$/i;
+const PUBLIC_ALLOWED_JSON = /(^|\/)(manifest\.json|materiali_db\.json)$/i;
+app.use((req, res, next) => {
+    let p = '';
+    try { p = decodeURIComponent(req.path || ''); } catch (e) { p = req.path || ''; }
+    if (p.startsWith('/api/')) return next();
+    if (/\/Dati_Clinici_USB(\/|$)/i.test(p)) return res.status(403).send('Accesso negato');
+    if (PUBLIC_BLOCKED_EXT.test(p) || PUBLIC_BLOCKED_NAMES.test(p)) return res.status(403).send('Accesso negato');
+    if (/\.json$/i.test(p) && !PUBLIC_ALLOWED_JSON.test(p)) return res.status(403).send('Accesso negato');
+    if (/\.json\.tmp\./i.test(p)) return res.status(403).send('Accesso negato');
+    if (p.startsWith('/careassist') && (p.endsWith('.html') || p === '/careassist' || p === '/careassist/' || p.endsWith('.js') || p.endsWith('.css'))) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+    }
+    next();
+});
 app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'deny' }));
-app.use(express.static(__dirname, { dotfiles: 'deny' }));
 
 // MedNutri Pro
 const medNutriDir = fs.existsSync(path.join(__dirname, 'public', 'mednutri')) 
@@ -2862,7 +2880,7 @@ app.post('/api/open-exported-folder', (req, res) => {
 // ==============================================================================
 // ENDPOINT SINCRONIZZAZIONE INTELLIGENTE BIDIREZIONALE (FUSIONE SENZA PERDITA)
 // ==============================================================================
-app.post('/api/sync/smart-bidirectional', async (req, res) => {
+app.post('/api/sync/smart-bidirectional', requireAuth({ admin: true }), async (req, res) => {
     const logs = [];
     const log = (msg) => {
         const line = '[' + new Date().toLocaleTimeString('it-IT') + '] ' + msg;
@@ -2897,7 +2915,21 @@ app.post('/api/sync/smart-bidirectional', async (req, res) => {
     }
 });
 
-app.post('/api/sync/execute', async (req, res) => {
+async function ottieniTokenCloudAdmin(fetchMod, baseUrl) {
+    try {
+        const res = await fetchMod(`${baseUrl}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ codice: PIN_MASTER })
+        });
+        const d = await res.json();
+        return (d && d.token) ? d.token : '';
+    } catch (e) {
+        return '';
+    }
+}
+
+app.post('/api/sync/execute', requireAuth({ admin: true }), async (req, res) => {
     const { direction, driveLetter, desktopFolder, antiFreeze, incremental, multiThread } = req.body || {};
     const { exec } = require('child_process');
     const logs = [];
@@ -2979,7 +3011,10 @@ app.post('/api/sync/execute', async (req, res) => {
         if (direction === 'cloud_usb') {
             log(`Download bundle dati in tempo reale da Cloud: ${CLOUD_MASTER_URL}/api/suite/backup-completo`);
             const fetchMod = globalThis.fetch || (await import('node-fetch')).default;
-            const resp = await fetchMod(`${CLOUD_MASTER_URL}/api/suite/backup-completo`, { headers: { 'User-Agent': 'SuiteMilella-LocalSync' } });
+            const cloudToken = await ottieniTokenCloudAdmin(fetchMod, CLOUD_MASTER_URL);
+            const cloudHeaders = { 'User-Agent': 'SuiteMilella-LocalSync' };
+            if (cloudToken) cloudHeaders['Authorization'] = 'Bearer ' + cloudToken;
+            const resp = await fetchMod(`${CLOUD_MASTER_URL}/api/suite/backup-completo`, { headers: cloudHeaders });
 
             if (!resp.ok) {
                 throw new Error(`Risposta Cloud non valida: ${resp.status} ${resp.statusText}`);
@@ -3043,7 +3078,10 @@ const rootDataDir = path.resolve(__dirname, '..', 'data');
         if (direction === 'cloud_desktop') {
             log(`Download bundle dati dal Cloud per la cartella Desktop...`);
             const fetchMod = globalThis.fetch || (await import('node-fetch')).default;
-            const resp = await fetchMod(`${CLOUD_MASTER_URL}/api/suite/backup-completo`);
+            const cloudToken = await ottieniTokenCloudAdmin(fetchMod, CLOUD_MASTER_URL);
+            const cloudHeaders = {};
+            if (cloudToken) cloudHeaders['Authorization'] = 'Bearer ' + cloudToken;
+            const resp = await fetchMod(`${CLOUD_MASTER_URL}/api/suite/backup-completo`, { headers: cloudHeaders });
             if (!resp.ok) throw new Error(`Errore Cloud: ${resp.status} ${resp.statusText}`);
 
             const backupData = await resp.json();
@@ -3091,9 +3129,12 @@ const rootDataDir = path.resolve(__dirname, '..', 'data');
             };
 
             const fetchMod = globalThis.fetch || (await import('node-fetch')).default;
+            const cloudToken = await ottieniTokenCloudAdmin(fetchMod, CLOUD_MASTER_URL);
+            const postHeaders = { 'Content-Type': 'application/json' };
+            if (cloudToken) postHeaders['Authorization'] = 'Bearer ' + cloudToken;
             const resp = await fetchMod(`${CLOUD_MASTER_URL}/api/suite/ripristina-backup`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: postHeaders,
                 body: JSON.stringify(payload)
             });
 

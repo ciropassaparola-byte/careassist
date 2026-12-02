@@ -23,12 +23,12 @@
           "dosaggio": "40 mg (1 cpr gastroresistente)",
           "modo": "A DIGIUNO, 30 min prima di colazione (Protezione gastrica)",
           "cprPerScatola": 28,
-          "scorta": 30,
+          "scorta": 29,
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
           "ultimoRitiro": "2026-11-07T21:20:21.450Z",
-          "fattoOggiTimestamp": 1796108839380,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007970,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794085262569,
@@ -40,7 +40,7 @@
           "quantitaQuota": 1,
           "modo": "A colazione (Controllo frequenza cardiaca e pressione)",
           "cprPerScatola": 28,
-          "scorta": 74,
+          "scorta": 72,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -57,8 +57,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796110279170,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007970,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 103,
@@ -69,12 +69,12 @@
           "dosaggio": "100 mg (1 capsula)",
           "modo": "A colazione con acqua (Controllo neurologico)",
           "cprPerScatola": 56,
-          "scorta": 508,
+          "scorta": 511,
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
           "ultimoRitiro": "2026-11-07T19:46:40.008Z",
-          "fattoOggiTimestamp": 1796110287329,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007970,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1032,
@@ -140,6 +140,55 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796195566425",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-02T07:12:46.425Z",
+          "farmacoId": 103,
+          "farmaco": "VIMPAT 100 mg (1ª dose)",
+          "dosaggio": "100 mg (1 capsula)",
+          "orarioPrevisto": "08:30",
+          "orarioReale": "08:12",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 08:12 (Orario previsto: 08:30). Rimanenza scorta: 511 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796195561784",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-02T07:12:41.783Z",
+          "farmacoId": 1794085262569,
+          "farmaco": "Bisoprololo Teva/Sandoz 1,25 mg",
+          "dosaggio": "1,25 mg (1 cpr)",
+          "orarioPrevisto": "08:30",
+          "orarioReale": "08:12",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 08:12 (Orario previsto: 08:30). Rimanenza scorta: 72 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796195555201",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T07:12:35.201Z",
+          "farmacoId": 101,
+          "farmaco": "Pantoprazolo 40 mg",
+          "dosaggio": "40 mg (1 cpr gastroresistente)",
+          "orarioPrevisto": "07:30",
+          "orarioReale": "08:12",
+          "minutiRitardo": 42,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 42 minuti! Orario previsto: 07:30 - Orario effettivo assunzione: 08:12. Rimanenza scorta: 29 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "esc_1796195538431",
+          "timestamp": "2026-12-02T07:12:18.428Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 08:12 il farmaco \"Pantoprazolo 40 mg\" delle ore 07:30 risulta non ancora spuntato (+42 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (M.C. Stoppelli)."
+        },
         {
           "id": "log_1796151835850",
           "tipo": "farmaco",
@@ -2937,7 +2986,7 @@
           "quantitaQuota": 1,
           "modo": "Al mattino a colazione (Beta-bloccante: controllo frequenza e battito cardiaco)",
           "cprPerScatola": 28,
-          "scorta": 5,
+          "scorta": 4,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -2954,8 +3003,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796108860219,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007972,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 202,
@@ -2966,12 +3015,12 @@
           "dosaggio": "300 mg / 12,5 mg (1 cpr rivestita)",
           "modo": "Al mattino dopo colazione con acqua (Antipertensivo combinato per la pressione arteriosa)",
           "cprPerScatola": 28,
-          "scorta": 6,
+          "scorta": 4,
           "farmacia": "Farmacia MACARIO",
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796110322305,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007972,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 203,
@@ -3073,6 +3122,34 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "log_1796195661910",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-02T07:14:21.909Z",
+          "farmacoId": 202,
+          "farmaco": "Irbesartan/Idroclorotiazide Teva 300 mg/12,5 mg",
+          "dosaggio": "300 mg / 12,5 mg (1 cpr rivestita)",
+          "orarioPrevisto": "08:30",
+          "orarioReale": "08:14",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 08:14 (Orario previsto: 08:30). Rimanenza scorta: 4 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796195616360",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T07:13:36.359Z",
+          "farmacoId": 1794085864934,
+          "farmaco": "Bisoprololo Sandoz 1,25 mg",
+          "dosaggio": "1,25 mg (1 cpr)",
+          "orarioPrevisto": "08:00",
+          "orarioReale": "08:13",
+          "minutiRitardo": 13,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 13 minuti! Orario previsto: 08:00 - Orario effettivo assunzione: 08:13. Rimanenza scorta: 4 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
         {
           "id": "log_1796153425781",
           "tipo": "farmaco_ritardo",
@@ -5852,12 +5929,12 @@
           "dosaggio": "60 mg (1 cpr rilascio modificato)",
           "modo": "A colazione, non masticare (Diabete) - rischio ipoglicemia con insulina ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 30,
-          "scorta": 3,
+          "scorta": 2,
           "farmacia": "Farmacia Girasole Picconi",
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796108752261,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007972,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 312,
@@ -5872,8 +5949,8 @@
           "farmacia": "Farmacia Girasole Picconi",
           "fattoOggi": true,
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796108760273,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007972,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794119789330,
@@ -5885,7 +5962,7 @@
           "quantitaQuota": 0.5,
           "modo": "A colazione con acqua: ½ cpr un giorno e 1 cpr il giorno successivo (Pressione arteriosa)",
           "cprPerScatola": 14,
-          "scorta": 15,
+          "scorta": 14.5,
           "giorniAlert": 7,
           "cadenzaTipo": "",
           "fattoOggi": true,
@@ -5902,8 +5979,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 0.5,
-          "fattoOggiTimestamp": 1796108766198,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007972,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794119271026,
@@ -5915,7 +5992,7 @@
           "quantitaQuota": 1,
           "modo": "Al mattino (Diuretico: edemi / scompenso) ⚠️ Orario/dose da confermare col medico",
           "cprPerScatola": 30,
-          "scorta": 17,
+          "scorta": 16,
           "giorniAlert": 7,
           "cadenzaTipo": "giornaliera",
           "fattoOggi": true,
@@ -5932,8 +6009,8 @@
             "motivo": ""
           },
           "ultimaDoseSomministrata": 1,
-          "fattoOggiTimestamp": 1796108770269,
-          "fattoOggiGiorno": "2026-12-01"
+          "fattoOggiTimestamp": 1796196007972,
+          "fattoOggiGiorno": "2026-12-02"
         },
         {
           "id": 1794120216740,
@@ -6215,6 +6292,76 @@
         }
       ],
       "registrazioni": [
+        {
+          "id": "esc_1796196006722",
+          "timestamp": "2026-12-02T07:20:06.643Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 08:20 il farmaco \"FEDIVELLE 20.000 U.I.\" delle ore 08:00 risulta non ancora spuntato (+20 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (M.C. Stoppelli)."
+        },
+        {
+          "id": "esc_1796196006644",
+          "timestamp": "2026-12-02T07:20:06.643Z",
+          "tipo": "nota_turno",
+          "operatore": "🛡️ Sistema Anti-Sabotaggio (Audit Automatico)",
+          "testo": "[ESCALATION STADIO 3 - OLTRE 20 MIN] Alle 08:20 il farmaco \"DIAMICRON 60 mg RM\" delle ore 08:00 risulta non ancora spuntato (+20 min). Allarme emesso con Volume Hardware Forzato ≥ 90% (M.C. Stoppelli)."
+        },
+        {
+          "id": "log_1796195760070",
+          "tipo": "farmaco",
+          "timestamp": "2026-12-02T07:16:00.069Z",
+          "farmacoId": 1794119271026,
+          "farmaco": "LASIX 25 mg",
+          "dosaggio": "25 mg (1 cpr)",
+          "orarioPrevisto": "08:30",
+          "orarioReale": "08:16",
+          "minutiRitardo": 0,
+          "azione": "somministrazione",
+          "dettaglio": "Dose registrata alle ore 08:16 (Orario previsto: 08:30). Rimanenza scorta: 16 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796195755517",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T07:15:55.516Z",
+          "farmacoId": 1794119789330,
+          "farmaco": "TRIATEC 5 mg",
+          "dosaggio": "5 mg (½ cpr)",
+          "orarioPrevisto": "08:00",
+          "orarioReale": "08:15",
+          "minutiRitardo": 15,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 15 minuti! Orario previsto: 08:00 - Orario effettivo assunzione: 08:15. Rimanenza scorta: 14.5 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796195746806",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T07:15:46.805Z",
+          "farmacoId": 312,
+          "farmaco": "FEDIVELLE 20.000 U.I.",
+          "dosaggio": "20.000 U.I. (1 capsula molle)",
+          "orarioPrevisto": "08:00",
+          "orarioReale": "08:15",
+          "minutiRitardo": 15,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 15 minuti! Orario previsto: 08:00 - Orario effettivo assunzione: 08:15. Rimanenza scorta: 0 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
+        {
+          "id": "log_1796195681221",
+          "tipo": "farmaco_ritardo",
+          "timestamp": "2026-12-02T07:14:41.220Z",
+          "farmacoId": 303,
+          "farmaco": "DIAMICRON 60 mg RM",
+          "dosaggio": "60 mg (1 cpr rilascio modificato)",
+          "orarioPrevisto": "08:00",
+          "orarioReale": "08:14",
+          "minutiRitardo": 14,
+          "azione": "somministrazione",
+          "dettaglio": "⚠️ SOMMINISTRATO CON RITARDO DI 14 minuti! Orario previsto: 08:00 - Orario effettivo assunzione: 08:14. Rimanenza scorta: 2 cpr.",
+          "operatore": "M.C. Stoppelli"
+        },
         {
           "id": "log_1796145214981",
           "tipo": "farmaco_ritardo",
@@ -14429,7 +14576,7 @@
       "lastModified": 1796040087679
     }
   ],
-  "lastModified": "2026-12-02T07:10:21.927Z",
+  "lastModified": "2026-12-02T07:51:19.119Z",
   "lastModifiedDevice": "pc",
   "lastModifiedBy": "Merge Intelligente USB <-> Web",
   "ultimoGiornoOperativo": "2026-11-30",

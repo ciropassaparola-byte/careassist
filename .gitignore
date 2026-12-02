@@ -3,3 +3,5 @@
 *.zip
 *.log
 uploads/
+*.bak
+*.bak_*

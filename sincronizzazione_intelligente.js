@@ -23,9 +23,70 @@ console.log('   🔄 SINCRONIZZAZIONE INTELLIGENTE BIDIREZIONALE: USB <--> WEB C
 console.log('================================================================================');
 console.log('[*] 1. Connessione a Cloud Web Render in corso...');
 
-function getCloudData() {
+function getAdminPinLocale() {
+    if (process.env.PIN_MASTER) return process.env.PIN_MASTER.trim();
+    const candidates = [
+        path.join(rootData, 'operatori.json'),
+        path.join(renderData, 'operatori.json'),
+        path.join(suiteDir, 'operatori.json'),
+        path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'operatori.json')
+    ];
+    for (const p of candidates) {
+        try {
+            if (fs.existsSync(p)) {
+                const ops = JSON.parse(fs.readFileSync(p, 'utf8') || '[]');
+                const admin = Array.isArray(ops) && ops.find(o => o && o.ruolo === 'admin' && o.attivo !== false && o.codice);
+                if (admin && admin.codice) return String(admin.codice).trim();
+            }
+        } catch (e) {}
+    }
+    return 'SOS999';
+}
+
+function getCloudAdminToken() {
+    return new Promise((resolve) => {
+        const body = JSON.stringify({ codice: getAdminPinLocale() });
+        const urlObj = new URL('https://careassist-kxg6.onrender.com/api/auth/login');
+        const req = https.request({
+            hostname: urlObj.hostname,
+            port: 443,
+            path: urlObj.pathname,
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(body)
+            }
+        }, (res) => {
+            let resp = '';
+            res.setEncoding('utf8');
+            res.on('data', chunk => { resp += chunk; });
+            res.on('end', () => {
+                try {
+                    const d = JSON.parse(resp);
+                    resolve((d && d.token) ? d.token : '');
+                } catch (e) {
+                    resolve('');
+                }
+            });
+        });
+        req.on('error', () => resolve(''));
+        req.write(body);
+        req.end();
+    });
+}
+
+function getCloudData(token) {
     return new Promise((resolve, reject) => {
-        https.get(CLOUD_URL_GET, (res) => {
+        const urlObj = new URL(CLOUD_URL_GET);
+        const headers = {};
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const req = https.request({
+            hostname: urlObj.hostname,
+            port: 443,
+            path: urlObj.pathname,
+            method: 'GET',
+            headers
+        }, (res) => {
             if (res.statusCode !== 200) {
                 return reject(new Error('Cloud ha risposto con codice HTTP ' + res.statusCode));
             }
@@ -43,23 +104,27 @@ function getCloudData() {
                     reject(err);
                 }
             });
-        }).on('error', (e) => reject(e));
+        });
+        req.on('error', (e) => reject(e));
+        req.end();
     });
 }
 
-function postCloudData(mergedPayload) {
+function postCloudData(mergedPayload, token) {
     return new Promise((resolve, reject) => {
         const jsonStr = JSON.stringify(mergedPayload);
         const urlObj = new URL(CLOUD_URL_POST);
+        const headers = {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(jsonStr)
+        };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
         const options = {
             hostname: urlObj.hostname,
             port: 443,
             path: urlObj.pathname,
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Content-Length': Buffer.byteLength(jsonStr)
-            }
+            headers
         };
 
         const req = https.request(options, (res) => {
@@ -240,8 +305,6 @@ function mergeObjectByKey(localObj, cloudObj) {
 /**
  * FUSIONE PROGETTI/APP DEL LAUNCHER (ARRAY ORDINATO)
  * L'ordine locale (PC) vince; le app presenti solo sul cloud vengono aggiunte in fondo.
- * (Prima si usava mergeObjectByKey con { ...cloud, ...local }: su un array produceva
- * un oggetto {"0":..,"1":..} e l'ordine veniva perso/azzerato.)
  */
 function mergeProgetti(localArr, cloudArr) {
     const loc = Array.isArray(localArr) ? localArr : null;
@@ -267,7 +330,8 @@ function mergeProgetti(localArr, cloudArr) {
 
 async function main() {
     try {
-        const cloudDati = await getCloudData();
+        const authToken = await getCloudAdminToken();
+        const cloudDati = await getCloudData(authToken);
         console.log('  [+] Dati Cloud scaricati correttamente.');
 
         console.log('[*] 2. Lettura dati locali da USB...');
@@ -337,7 +401,7 @@ async function main() {
             }
         };
 
-        await postCloudData(payloadToCloud);
+        await postCloudData(payloadToCloud, authToken);
 
         console.log('\n================================================================================');
         console.log('  ✅ SINCRONIZZAZIONE INTELLIGENTE COMPLETATA CON SUCCESSO!');
