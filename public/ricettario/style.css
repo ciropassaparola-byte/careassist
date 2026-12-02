@@ -1269,19 +1269,22 @@ input[type="text"],.form-group input,
 ========================================= */
 .toast-notification {
     position: fixed;
-    bottom: 30px;
+    bottom: 98px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: var(--primary);
-    color: white;
-    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #07172c 0%, #1e3a8a 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    color: #f8fafc;
+    padding: 0.78rem 1.45rem;
+    max-width: calc(100vw - 28px);
+    text-align: center;
     border-radius: 30px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    font-size: 0.95rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
     opacity: 0;
     transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    z-index: 2000;
+    z-index: 1000000;
     pointer-events: none;
 }
 .toast-notification.show {
@@ -2043,8 +2046,8 @@ html.dark-mode .image-preview {
 }
 #floatingTimer {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 152px;
+    right: 16px;
     background: #fff;
     border-radius: 15px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
