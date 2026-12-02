@@ -28123,6 +28123,17 @@ function apriModalPassaporto118() {
   var caregiverTel = p.moglieCellulare || p.maritoCellulare || p.cellulare || p.telefonoFisso || '--';
   var medicoNome = p.medicoNome || p.medico || 'Medico Curante';
   var medicoTel = p.medicoTel || p.telMedico || p.medicoTelStudio || '--';
+  var codiceFiscale = p.codiceFiscale || p.cf || '--';
+  var gruppoSanguigno = p.gruppoSanguigno || 'Non indicato';
+  var cleanCareTel = String(caregiverTel || '').replace(/[^\d+]/g, '');
+  var cleanMedTel = String(medicoTel || '').replace(/[^\d+]/g, '');
+
+  var quickCallBar =
+    '<div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">' +
+    '<a href="tel:112" style="background:linear-gradient(135deg,#dc2626,#991b1b); color:#fff; text-decoration:none; font-weight:900; font-size:12.5px; padding:8px 14px; border-radius:10px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 3px 10px rgba(220,38,38,0.3);">🚨 Chiama 112</a>' +
+    (cleanCareTel ? '<a href="tel:' + cleanCareTel + '" style="background:#0284c7; color:#fff; text-decoration:none; font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; display:inline-flex; align-items:center; gap:6px;">📞 Chiama Familiare (' + cestinoEsc(caregiverTel) + ')</a>' : '') +
+    (cleanMedTel ? '<a href="tel:' + cleanMedTel + '" style="background:#0f766e; color:#fff; text-decoration:none; font-weight:800; font-size:12.5px; padding:8px 14px; border-radius:10px; display:inline-flex; align-items:center; gap:6px;">🩺 Chiama Medico (' + cestinoEsc(medicoTel) + ')</a>' : '') +
+    '</div>';
 
   var patHtml = (p.patologie && p.patologie.length)
     ? p.patologie.map(function (pt) { return '<li style="margin-bottom:4px;">' + cestinoEsc(pt) + '</li>'; }).join('')
@@ -28142,6 +28153,7 @@ function apriModalPassaporto118() {
   var svgQr = generaSvgQrClinico118(qrText);
 
   box.innerHTML =
+    quickCallBar +
     '<div id="passaporto-118-printable" style="background:#ffffff; border:2.5px solid #dc2626; border-radius:16px; padding:20px; color:#0f172a; font-family:sans-serif;">' +
     '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-bottom:2px solid #fecaca; padding-bottom:14px; margin-bottom:14px;">' +
     '<div>' +
@@ -28150,7 +28162,7 @@ function apriModalPassaporto118() {
       '<button type="button" class="no-print" onclick="mostraGuidaContestuale(\'scheda-112\')" style="background:#eff6ff; color:#0284c7; border:1px solid #93c5fd; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Guida vocale e spiegazione"><span style="font-size:12px;">💡</span> A cosa serve</button>' +
     '</div>' +
     '<h2 style="margin:6px 0 2px; font-size:24px; font-weight:900; color:#0f172a;">' + cestinoEsc(p.nome) + ' <span style="font-size:17px; color:#475569;">(' + eta + ' anni)</span></h2>' +
-    '<div style="font-size:13px; color:#334155; font-weight:600;">📅 Nato/a il: <b>' + dataNascStr + '</b> • 📍 Domicilio: <b>' + cestinoEsc(p.indirizzo || '--') + '</b>' + (p.esenzione ? ' • Esenzione: <b>' + cestinoEsc(p.esenzione) + '</b>' : '') + '</div>' +
+    '<div style="font-size:13px; color:#334155; font-weight:600;">📅 Nato/a il: <b>' + dataNascStr + '</b> • 🆔 CF: <b>' + cestinoEsc(codiceFiscale) + '</b> • 🩸 Gruppo: <b style="color:#b91c1c;">' + cestinoEsc(gruppoSanguigno) + '</b><br>📍 Domicilio: <b>' + cestinoEsc(p.indirizzo || '--') + '</b>' + (p.esenzione ? ' • Esenzione: <b>' + cestinoEsc(p.esenzione) + '</b>' : '') + '</div>' +
     '</div>' +
     '<div style="text-align:center;">' +
     svgQr +
@@ -28196,16 +28208,55 @@ function apriModalPassaporto118() {
   openModal('modal-passaporto-118');
 }
 
-function stampaPassaporto118() {
+function stampaPassaporto118(tascabile) {
   var el = document.getElementById('passaporto-118-printable');
   if (!el) return;
   var w = window.open('', '_blank', 'width=850,height=900');
   if (!w) { window.print(); return; }
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Passaporto Emergenza 112 (NUE)</title>' +
-    '<style>body{font-family:Arial,sans-serif;margin:16px;color:#0f172a;} @media print{body{margin:0;}}</style></head><body>' +
+  var pocketCss = tascabile
+    ? '#passaporto-118-printable{max-width:105mm !important;padding:10px !important;font-size:10px !important;} #passaporto-118-printable h2{font-size:15px !important;} #passaporto-118-printable table{font-size:9.5px !important;}'
+    : '';
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tessera Emergenza 112 (NUE)</title>' +
+    '<style>body{font-family:Arial,sans-serif;margin:16px;color:#0f172a;} .no-print{display:none !important;} ' + pocketCss + ' @media print{body{margin:0;}}</style></head><body>' +
     el.outerHTML +
     '<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>');
   w.document.close();
+}
+
+function inviaPassaporto118WhatsApp() {
+  var p = (typeof getActivePaziente === 'function') ? getActivePaziente() : null;
+  if (!p) return;
+  var eta = (typeof calcolaAnniDaData === 'function' && p.dataNascita) ? calcolaAnniDaData(p.dataNascita) : (p.eta || '--');
+  var dataNascStr = p.dataNascita ? new Date(p.dataNascita).toLocaleDateString('it-IT') : '--';
+  var cf = p.codiceFiscale || p.cf || '--';
+  var gs = p.gruppoSanguigno || 'Non indicato';
+  var allergie = p.allergie || 'Nessuna allergia nota';
+  var caregiverNome = p.moglieNome || p.maritoNome || 'Familiare / Caregiver';
+  var caregiverTel = p.moglieCellulare || p.maritoCellulare || p.cellulare || p.telefonoFisso || '--';
+  var medicoNome = p.medicoNome || p.medico || 'Medico Curante';
+  var medicoTel = p.medicoTel || p.telMedico || p.medicoTelStudio || '--';
+
+  var lines = [
+    '🚨 *TESSERA EMERGENZA 112 - CAREASSIST PRO*',
+    '👤 *Assistito:* ' + (p.nome || '--') + ' (' + eta + ' anni)',
+    '📅 *Nato/a il:* ' + dataNascStr + ' | 🆔 *CF:* ' + cf,
+    '🩸 *Gruppo Sanguigno:* ' + gs,
+    '📍 *Indirizzo:* ' + (p.indirizzo || '--'),
+    '⚠️ *ALLERGIE:* ' + allergie,
+    '',
+    '📋 *Patologie:* ' + ((p.patologie && p.patologie.length) ? p.patologie.join(', ') : 'In monitoraggio'),
+    '',
+    '💊 *Terapia Attiva (' + (p.terapie ? p.terapie.length : 0) + ' farmaci):*'
+  ];
+  if (p.terapie && p.terapie.length) {
+    p.terapie.forEach(function (t) {
+      lines.push('• ' + (t.ora || '--') + ' - ' + (t.farmaco || '') + (t.dosaggio ? ' (' + t.dosaggio + ')' : ''));
+    });
+  } else {
+    lines.push('• Nessun farmaco registrato');
+  }
+  lines.push('', '📞 *Familiare:* ' + caregiverNome + ' (' + caregiverTel + ')', '🩺 *Medico:* ' + medicoNome + ' (' + medicoTel + ')');
+  window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
 }
 
 function apriModalLetteraSpecialistica() {

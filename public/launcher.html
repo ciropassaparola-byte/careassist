@@ -1802,6 +1802,21 @@ body::-webkit-scrollbar,
             </div>
         </div>
 
+        <!-- 5B. VIGILE DELLE SCADENZE UNIFICATO (CAREASSIST + VEICOLI + SALUTE) -->
+        <div id="suiteVigileScadenzeBox" style="width:100%; max-width:960px; margin:0 auto 1.4rem auto; background:rgba(15,23,42,0.78); border:1.5px solid rgba(245,158,11,0.38); border-radius:18px; padding:12px 16px; backdrop-filter:blur(12px); box-sizing:border-box;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:18px;">🚨</span>
+                    <span style="font-size:13px; font-weight:800; color:#fde68a; letter-spacing:0.4px;">Vigile delle Scadenze</span>
+                    <span id="vigileScadenzeBadge" style="font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; background:rgba(245,158,11,0.18); color:#fcd34d; border:1px solid rgba(245,158,11,0.4);">Controllo...</span>
+                </div>
+                <button type="button" onclick="aggiornaVigileScadenzeSuite(true)" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#e2e8f0; border-radius:10px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer;" title="Ricontrolla scadenze su tutta la Suite">🔄 Aggiorna</button>
+            </div>
+            <div id="vigileScadenzeList" style="display:flex; flex-direction:column; gap:7px; margin-top:8px;">
+                <div style="font-size:12px; color:#94a3b8;">⏳ Controllo rapido scadenze CareAssist, Veicoli e Salute...</div>
+            </div>
+        </div>
+
         <!-- BARRA DI RICERCA RAPIDA UNIFICATA (APP + TUTTA LA SUITE) -->
         <div class="search-bar-wrapper" style="max-width:680px; margin:0 auto 1.8rem auto; position:relative; width:100%;">
             <div style="position:relative; width:100%;">
@@ -8601,7 +8616,9 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
             ].join(' • ');
 
             // 3. Flotta Veicoli
-            const scadenze = (veiData && Array.isArray(veiData.scadenze)) ? veiData.scadenze : [];
+            const scadenze = (veiData && veiData.scadenze)
+                ? (Array.isArray(veiData.scadenze) ? veiData.scadenze : Object.values(veiData.scadenze))
+                : [];
             const nowMs = Date.now();
             const soonCount = scadenze.filter(s => {
                 const rawDate = s && (s.data || s.scadenza || s.date);
@@ -8609,12 +8626,21 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
                 const d = new Date(rawDate).getTime();
                 if (isNaN(d)) return false;
                 const diffDays = (d - nowMs) / 86400000;
-                return diffDays <= 30;
+                return diffDays <= 45;
             }).length;
             const veiText = soonCount > 0
-                ? `Nel modulo Veicoli hai ${soonCount} scadenze imminenti entro 30 giorni da controllare.`
-                : 'Sulla flotta Veicoli non risultano scadenze urgenti nei prossimi 30 giorni.';
-            const veiCard = soonCount > 0 ? `⚠️ ${soonCount} scadenze entro 30 gg` : `✅ Nessuna urgenza (${scadenze.length} monitorate)`;
+                ? `Nel modulo Veicoli hai ${soonCount} scadenze imminenti entro 45 giorni da controllare.`
+                : 'Sulla flotta Veicoli non risultano scadenze urgenti nei prossimi 45 giorni.';
+            const veiCard = soonCount > 0 ? `⚠️ ${soonCount} scadenze entro 45 gg` : `✅ Nessuna urgenza (${scadenze.length} monitorate)`;
+
+            // Aggiorna anche il Vigile Scadenze con questi dati
+            let vigileCount = 0;
+            try {
+                if (typeof window.__buildVigileAlertsFromData === 'function') {
+                    const extraAlerts = window.__buildVigileAlertsFromData(caData, veiData, salData);
+                    vigileCount = extraAlerts.length;
+                }
+            } catch (e) {}
 
             // 4. Ricettario
             const recipes = Array.isArray(ricData) ? ricData : [];
@@ -8646,9 +8672,13 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
                 `;
             }
 
+            const extraAlertText = vigileCount > 0
+                ? ` Il Vigile delle Scadenze segnala ${vigileCount} avvisi da tenere d'occhio sul cruscotto.`
+                : '';
+
             const segments = [
                 `${pickGreeting()} Ecco il tuo riepilogo di oggi sulla Suite. ${careText}`,
-                `${salText} ${veiText}`,
+                `${salText} ${veiText}${extraAlertText}`,
                 `${ricText} Ti auguro una splendida giornata!`
             ];
 
@@ -8895,9 +8925,205 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
     }
 
     window.aggiornaStatoBackupReminder();
+
+    // =========================================================================
+    // VIGILE DELLE SCADENZE UNIFICATO (CAREASSIST + VEICOLI + SALUTE)
+    // =========================================================================
+    function parseVigileDate(raw) {
+        if (!raw) return null;
+        const s = String(raw).trim();
+        let d = null;
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+            const p = s.slice(0, 10).split('-');
+            d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+            const p = s.split('/');
+            d = new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0]));
+        } else {
+            const parsed = new Date(s);
+            if (!isNaN(parsed.getTime())) {
+                d = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+            }
+        }
+        return (d && !isNaN(d.getTime())) ? d : null;
+    }
+
+    function parseSaluteLogsVigile(raw) {
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === 'string') {
+            try { const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+        }
+        return [];
+    }
+
+    window.__buildVigileAlertsFromData = function(caData, veiData, salData) {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const alerts = [];
+
+        // 1. VEICOLI: assicurazione, revisione, bollo (entro 45 giorni o scadute)
+        const rawScad = veiData && veiData.scadenze
+            ? (Array.isArray(veiData.scadenze) ? veiData.scadenze : Object.values(veiData.scadenze))
+            : [];
+        rawScad.forEach(s => {
+            if (!s) return;
+            const d = parseVigileDate(s.data || s.scadenza || s.date);
+            if (!d) return;
+            const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+            if (diffDays <= 45) {
+                const titolo = s.titolo || 'Scadenza Veicolo';
+                const dataIt = d.toLocaleDateString('it-IT');
+                alerts.push({
+                    level: diffDays <= 14 ? 'red' : 'amber',
+                    icon: '🚗',
+                    module: 'Veicoli',
+                    title: titolo,
+                    detail: diffDays < 0
+                        ? `Scaduta da ${Math.abs(diffDays)} giorni (${dataIt})`
+                        : (diffDays === 0 ? `Scade OGGI (${dataIt})` : `Scade tra ${diffDays} giorni (${dataIt})`),
+                    href: '/veicoli_mobile/?tab=scadenze'
+                });
+            }
+        });
+
+        // 2. CAREASSIST PRO: visite entro 7 giorni e scorte farmaci <= 5
+        const pazienti = (caData && Array.isArray(caData.pazienti)) ? caData.pazienti : [];
+        pazienti.forEach(p => {
+            if (!p) return;
+            const nome = p.nome || 'Assistito';
+            const href = '/careassist/?paziente=' + encodeURIComponent(p.id || nome);
+
+            if (Array.isArray(p.visite)) {
+                p.visite.forEach(v => {
+                    if (!v) return;
+                    const d = parseVigileDate(v.data || v.date || v.giorno);
+                    if (!d) return;
+                    const diffDays = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+                    if (diffDays >= 0 && diffDays <= 7) {
+                        const dataIt = d.toLocaleDateString('it-IT');
+                        alerts.push({
+                            level: diffDays <= 2 ? 'red' : 'amber',
+                            icon: '🩺',
+                            module: 'CareAssist',
+                            title: `Visita ${nome}: ${v.tipo || v.descrizione || v.specialista || 'Controllo'}`,
+                            detail: diffDays === 0 ? `In programma OGGI (${dataIt})` : `Tra ${diffDays} giorni (${dataIt})`,
+                            href
+                        });
+                    }
+                });
+            }
+
+            const checkScorteList = [].concat(Array.isArray(p.scorte) ? p.scorte : [], Array.isArray(p.terapie) ? p.terapie : []);
+            checkScorteList.forEach(item => {
+                if (!item) return;
+                const valRaw = item.giorniAutonomia ?? item.scorta ?? item.quantitaRimasta;
+                if (valRaw === undefined || valRaw === null || valRaw === '') return;
+                const num = Number(valRaw);
+                if (!isNaN(num) && num <= 5) {
+                    const unit = item.giorniAutonomia !== undefined ? 'giorni di autonomia' : 'pezzi/dosi rimaste';
+                    alerts.push({
+                        level: num <= 2 ? 'red' : 'amber',
+                        icon: '💊',
+                        module: 'CareAssist',
+                        title: `Scorta bassa (${nome}): ${item.farmaco || item.nome || 'Farmaco'}`,
+                        detail: `Restano solo ${num} ${unit}`,
+                        href
+                    });
+                }
+            });
+        });
+
+        // 3. PROGETTO SALUTE: controllo ultima pesata (> 3 giorni)
+        if (salData) {
+            const logsCiro = parseSaluteLogsVigile(salData.weightLog_io);
+            if (logsCiro.length > 0) {
+                const last = logsCiro[logsCiro.length - 1];
+                const dLast = parseVigileDate(last && (last.date || last.data));
+                if (dLast) {
+                    const daysSince = Math.floor((today.getTime() - dLast.getTime()) / 86400000);
+                    if (daysSince > 3) {
+                        alerts.push({
+                            level: 'amber',
+                            icon: '⚖️',
+                            module: 'Salute',
+                            title: 'Promemoria Pesata (Ciro)',
+                            detail: `Ultima pesata ${daysSince} giorni fa (${dLast.toLocaleDateString('it-IT')}) — aggiorna il diario`,
+                            href: '/salute/'
+                        });
+                    }
+                }
+            }
+        }
+
+        alerts.sort((a, b) => (a.level === b.level ? 0 : (a.level === 'red' ? -1 : 1)));
+        window.__suiteVigileAlerts = alerts;
+        return alerts;
+    };
+
+    window.aggiornaVigileScadenzeSuite = async function() {
+        const listEl = document.getElementById('vigileScadenzeList');
+        const badgeEl = document.getElementById('vigileScadenzeBadge');
+        const boxEl = document.getElementById('suiteVigileScadenzeBox');
+        if (!listEl) return;
+
+        const safeJsonFetch = (url) => fetch(url, { cache: 'no-store' })
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null);
+
+        const [caData, veiData, salData] = await Promise.all([
+            safeJsonFetch('/api/get-db'),
+            safeJsonFetch('/api/veicoli/data'),
+            safeJsonFetch('/api/salute/data')
+        ]);
+
+        const alerts = window.__buildVigileAlertsFromData(caData, veiData, salData);
+
+        if (alerts.length === 0) {
+            if (badgeEl) {
+                badgeEl.textContent = '🟢 Tutto OK';
+                badgeEl.style.background = 'rgba(16,185,129,0.18)';
+                badgeEl.style.color = '#6ee7b7';
+                badgeEl.style.borderColor = 'rgba(16,185,129,0.45)';
+            }
+            if (boxEl) boxEl.style.borderColor = 'rgba(16,185,129,0.38)';
+            listEl.innerHTML = `<div style="font-size:12.5px; color:#a7f3d0; font-weight:600;">🟢 Tutto sotto controllo su CareAssist, Veicoli e Salute! Nessuna scadenza imminente.</div>`;
+            return;
+        }
+
+        const hasRed = alerts.some(a => a.level === 'red');
+        if (badgeEl) {
+            badgeEl.textContent = `${alerts.length} avvis${alerts.length === 1 ? 'o' : 'i'}`;
+            badgeEl.style.background = hasRed ? 'rgba(239,68,68,0.22)' : 'rgba(245,158,11,0.22)';
+            badgeEl.style.color = hasRed ? '#fca5a5' : '#fcd34d';
+            badgeEl.style.borderColor = hasRed ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.5)';
+        }
+        if (boxEl) boxEl.style.borderColor = hasRed ? 'rgba(239,68,68,0.5)' : 'rgba(245,158,11,0.45)';
+
+        listEl.innerHTML = alerts.slice(0, 6).map(a => {
+            const isRed = a.level === 'red';
+            const dotColor = isRed ? '#ef4444' : '#f59e0b';
+            const borderCol = isRed ? 'rgba(239,68,68,0.35)' : 'rgba(245,158,11,0.32)';
+            const bgCol = isRed ? 'rgba(239,68,68,0.10)' : 'rgba(245,158,11,0.09)';
+            return `
+                <div onclick="navigaVersoApp('${escapeHtmlSearch(a.href)}')" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:${bgCol}; border:1px solid ${borderCol}; border-radius:12px; padding:8px 12px; cursor:pointer;">
+                    <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                        <span style="width:9px; height:9px; border-radius:50%; background:${dotColor}; box-shadow:0 0 8px ${dotColor}; flex-shrink:0;"></span>
+                        <span style="font-size:15px; flex-shrink:0;">${a.icon}</span>
+                        <div style="min-width:0;">
+                            <div style="font-size:12.5px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtmlSearch(a.title)}</div>
+                            <div style="font-size:11px; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${escapeHtmlSearch(a.module)}:</strong> ${escapeHtmlSearch(a.detail)}</div>
+                        </div>
+                    </div>
+                    <span style="font-size:11.5px; font-weight:800; color:#7dd3fc; white-space:nowrap; flex-shrink:0;">Apri →</span>
+                </div>
+            `;
+        }).join('');
+    };
+
+    setTimeout(() => { window.aggiornaVigileScadenzeSuite(); }, 900);
 })();
 </script>
-<script src="/suite_shield.js?v=5"></script>
+<script src="/suite_shield.js?v=6"></script>
 </body>
 </html>
 

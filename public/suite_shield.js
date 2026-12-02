@@ -157,11 +157,16 @@
         const syncStyle = document.createElement('style');
         syncStyle.id = 'suite-sync-semaforo-style';
         syncStyle.textContent = `
-            #suite-sync-pill {
+            #suite-bottom-dock {
                 position: fixed;
                 bottom: 16px;
                 left: 16px;
                 z-index: 950;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+            #suite-sync-pill {
                 display: inline-flex;
                 align-items: center;
                 gap: 7px;
@@ -179,6 +184,49 @@
                 box-shadow: 0 6px 18px rgba(2, 6, 23, 0.42);
                 transition: transform 0.15s, border-color 0.25s;
                 user-select: none;
+            }
+            #suite-a-plus-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 6px 10px;
+                border-radius: 20px;
+                background: rgba(7, 23, 44, 0.92);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(148, 163, 184, 0.35);
+                color: #e2e8f0;
+                font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+                font-size: 11px;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: 0 6px 18px rgba(2, 6, 23, 0.42);
+                transition: transform 0.15s, border-color 0.2s, background 0.2s, color 0.2s;
+                user-select: none;
+            }
+            #suite-a-plus-pill:hover { transform: translateY(-1px); }
+            #suite-a-plus-pill.active {
+                background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                border-color: #fde68a;
+                color: #0b0f19;
+            }
+            html.suite-large-text {
+                font-size: 118% !important;
+            }
+            html.suite-large-text body {
+                line-height: 1.55;
+            }
+            html.suite-large-text .item-title,
+            html.suite-large-text .card-title,
+            html.suite-large-text .recipe-title,
+            html.suite-large-text .modal-title {
+                font-size: 1.15em !important;
+            }
+            html.suite-large-text input,
+            html.suite-large-text select,
+            html.suite-large-text textarea,
+            html.suite-large-text button {
+                font-size: max(14px, 1em);
             }
             #suite-sync-pill:hover {
                 transform: translateY(-1px);
@@ -217,19 +265,19 @@
             }
             #suite-sync-popover.open { display: block; }
             @media (max-width: 900px) {
-                #suite-sync-pill { bottom: 84px; left: 12px; }
+                #suite-bottom-dock { bottom: 84px; left: 12px; }
                 #suite-sync-popover { bottom: 122px; left: 12px; }
-                body:not(:has(.mobile-bottom-bar)) #suite-sync-pill { bottom: 10px; left: 10px; }
+                body:not(:has(.mobile-bottom-bar)) #suite-bottom-dock { bottom: 10px; left: 10px; }
                 body:not(:has(.mobile-bottom-bar)) #suite-sync-popover { bottom: 48px; left: 10px; }
             }
-            body:has(.modal-overlay.active) #suite-sync-pill,
+            body:has(.modal-overlay.active) #suite-bottom-dock,
             body:has(.modal-overlay.active) #suite-sync-popover,
-            body:has(.focus-overlay.active) #suite-sync-pill,
+            body:has(.focus-overlay.active) #suite-bottom-dock,
             body:has(.focus-overlay.active) #suite-sync-popover {
                 display: none !important;
             }
             @media print {
-                #suite-sync-pill, #suite-sync-popover { display: none !important; }
+                #suite-bottom-dock, #suite-sync-popover { display: none !important; }
             }
             .suite-mic-btn {
                 display: inline-flex;
@@ -286,8 +334,47 @@
             return found;
         }
 
+        function syncLargeTextUi() {
+            let active = false;
+            try { active = localStorage.getItem('milella_large_text') === '1'; } catch (e) {}
+            if (active) {
+                document.documentElement.classList.add('suite-large-text');
+            } else {
+                document.documentElement.classList.remove('suite-large-text');
+            }
+            const pillA = document.getElementById('suite-a-plus-pill');
+            if (pillA) {
+                pillA.classList.toggle('active', active);
+                pillA.innerHTML = active ? '👓 <span>A+ ON</span>' : '👓 <span>A+</span>';
+            }
+            const btnPop = document.getElementById('suite-large-text-btn');
+            if (btnPop) {
+                btnPop.textContent = active ? '👓 Occhiali / Testo Grande: ATTIVO' : '👓 Occhiali / Testo Grande: OFF';
+                btnPop.style.background = active ? 'linear-gradient(135deg,#f59e0b,#d97706)' : 'rgba(255,255,255,0.08)';
+                btnPop.style.color = active ? '#0b0f19' : '#f8fafc';
+                btnPop.style.borderColor = active ? '#fde68a' : 'rgba(255,255,255,0.22)';
+            }
+        }
+
+        window.toggleSuiteLargeText = function () {
+            try {
+                const next = localStorage.getItem('milella_large_text') === '1' ? '0' : '1';
+                localStorage.setItem('milella_large_text', next);
+            } catch (e) {}
+            syncLargeTextUi();
+        };
+
+        try {
+            if (localStorage.getItem('milella_large_text') === '1') {
+                document.documentElement.classList.add('suite-large-text');
+            }
+        } catch (e) {}
+
         function mountSemaforo() {
             if (!document.body || document.getElementById('suite-sync-pill')) return;
+
+            const dock = document.createElement('div');
+            dock.id = 'suite-bottom-dock';
 
             const pill = document.createElement('button');
             pill.type = 'button';
@@ -295,6 +382,19 @@
             pill.className = 'state-ok';
             pill.title = 'Stato sincronizzazione Cloud della Suite';
             pill.innerHTML = '<span class="sync-dot"></span><span id="suite-sync-pill-text">Cloud OK</span>';
+
+            const aPlus = document.createElement('button');
+            aPlus.type = 'button';
+            aPlus.id = 'suite-a-plus-pill';
+            aPlus.title = 'Occhiali da Lettura: ingrandisce scritte e pulsanti su tutta la Suite';
+            aPlus.innerHTML = '👓 <span>A+</span>';
+            aPlus.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                window.toggleSuiteLargeText();
+            });
+
+            dock.appendChild(pill);
+            dock.appendChild(aPlus);
 
             const pop = document.createElement('div');
             pop.id = 'suite-sync-popover';
@@ -304,11 +404,17 @@
                     <button type="button" id="suite-sync-close" style="background:none;border:none;color:#94a3b8;font-size:15px;cursor:pointer;">✕</button>
                 </div>
                 <div id="suite-sync-detail" style="color:#e2e8f0;line-height:1.45;margin-bottom:10px;">Verifica in corso...</div>
+                <button type="button" id="suite-large-text-btn" style="width:100%;background:rgba(255,255,255,0.08);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:7px 10px;font-weight:800;font-size:11.5px;cursor:pointer;margin-bottom:7px;">👓 Occhiali / Testo Grande: OFF</button>
                 <button type="button" id="suite-sync-now-btn" style="width:100%;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;font-size:11.5px;cursor:pointer;">🔄 Verifica & Sincronizza Ora</button>
             `;
 
-            document.body.appendChild(pill);
+            document.body.appendChild(dock);
             document.body.appendChild(pop);
+            syncLargeTextUi();
+            document.getElementById('suite-large-text-btn')?.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                window.toggleSuiteLargeText();
+            });
 
             pill.addEventListener('click', (ev) => {
                 ev.stopPropagation();

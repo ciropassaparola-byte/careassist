@@ -884,6 +884,12 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
             title="Pronto Soccorso Domiciliare & Chiamata Rapida NUE 112">
             <span>🚨</span> <span>SOS 112</span>
           </button>
+
+          <button type="button" class="btn" onclick="apriModalPassaporto118()"
+            style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-weight: 900; font-size: 11.5px; padding: 5px 11px; border-radius: 8px; border: 1px solid #fde68a; box-shadow: 0 2px 5px rgba(245,158,11,0.35); display: inline-flex; align-items: center; gap: 5px; cursor: pointer;"
+            title="Tessera Emergenza 112 tascabile: allergie, farmaci, chiamate dirette e WhatsApp">
+            <span>🪪</span> <span>Tessera 112</span>
+          </button>
         </div>
 
         <!-- CLUSTER 4: STAMPE UFFICIALI & REGISTRI (MENU ELEGANTE ACCORPATO) -->
@@ -6798,12 +6804,15 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
         <div id="passaporto-118-content"></div>
       </div>
       <div class="modal-footer" style="justify-content: space-between; gap: 10px; flex-wrap: wrap; flex-shrink: 0;">
-        <span style="font-size: 12px; color: #64748b;">📌 Stampalo e applicalo sul frigorifero per i soccorritori del
-          112 (NUE)</span>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-outline" onclick="closeModal('modal-passaporto-118')">Chiudi</button>
-          <button class="btn btn-primary" style="background:#dc2626; border-color:#b91c1c;"
-            onclick="stampaPassaporto118()">🖨️ Stampa Scheda 112</button>
+        <span style="font-size: 12px; color: #64748b;">📌 Stampalo e applicalo sul frigorifero o in formato tascabile per i soccorritori 112</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-passaporto-118')">Chiudi</button>
+          <button type="button" class="btn btn-primary" style="background:#16a34a; border-color:#15803d;"
+            onclick="inviaPassaporto118WhatsApp()">💬 Invia WhatsApp</button>
+          <button type="button" class="btn btn-primary" style="background:#0284c7; border-color:#0369a1;"
+            onclick="stampaPassaporto118(true)">🪪 Stampa Tascabile</button>
+          <button type="button" class="btn btn-primary" style="background:#dc2626; border-color:#b91c1c;"
+            onclick="stampaPassaporto118(false)">🖨️ Stampa Scheda A4</button>
         </div>
       </div>
     </div>
@@ -10039,7 +10048,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
 
   <script src="qrcode_data_uri.js?v=1796199500000"></script>
   <script src="auth_token.js"></script>
-  <script src="app.js?v=1796199500000"></script>
+  <script src="app.js?v=1796232000000"></script>
   <script src="turnario_admin.js?v=1795547181265"></script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -12667,7 +12676,7 @@ window.fermaVoceBollarioElsa = fermaVoceBollarioElsa;
 </script>
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=4"></script>
+    <script src="/suite_shield.js?v=6"></script>
 
   <!-- MODAL GUIDA VISIVA E VOCALE COLORE URINE (PER FAMILIARI E CAREGIVER) -->
   <div class="modal-overlay" id="modal-guida-colore-urine" style="z-index: 10006; display:none;">

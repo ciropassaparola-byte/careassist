@@ -301,6 +301,40 @@
         <img id="enlargedImage" src="" style="max-width:90vw; max-height:90vh; border-radius:12px; box-shadow:0 0 30px rgba(0,0,0,0.8); border: 2px solid var(--gold-primary); animation: zoomIn 0.3s ease-out;">
     </div>
 
+    <!-- Modal Ricevuta Rapida Cantiere -->
+    <div id="receiptModal" class="modal-overlay" style="z-index: 10002;">
+        <div class="modal-content glass-panel" style="width: 500px; max-width: 94vw; padding: 22px; background: #0f172a; border: 1.5px solid #4ade80; border-radius: 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:10px;">
+                <h3 style="margin:0; color:#4ade80; font-size:18px;">📋 Ricevuta Rapida Cantiere</h3>
+                <button type="button" onclick="document.getElementById('receiptModal').classList.remove('show')" style="background:none; border:none; color:#cbd5e1; cursor:pointer; font-size:20px; line-height:1;">✖</button>
+            </div>
+            <div id="receiptToolInfo" style="font-size:13px; color:#f8fafc; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+                <div>
+                    <label style="display:block; font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:4px;">Tipo Movimento</label>
+                    <select id="receiptType" onchange="aggiornaAnteprimaRicevutaAttrezzo()" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#fff; font-weight:700;">
+                        <option value="Consegna in Cantiere">🚚 Consegna in Cantiere</option>
+                        <option value="Rientro in Magazzino">🏠 Rientro in Magazzino</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:4px;">Operatore / Destinatario</label>
+                    <input type="text" id="receiptOperatore" oninput="aggiornaAnteprimaRicevutaAttrezzo()" placeholder="Es. Mario Rossi / Squadra A" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#fff; box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:11px; color:#94a3b8; font-weight:700; margin-bottom:4px;">Condizioni &amp; Accessori</label>
+                    <input type="text" id="receiptNote" oninput="aggiornaAnteprimaRicevutaAttrezzo()" placeholder="Es. Integro con valigetta e 2 batterie" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:#1e293b; color:#fff; box-sizing:border-box;">
+                </div>
+            </div>
+            <pre id="receiptPreviewText" style="white-space:pre-wrap; font-family:inherit; font-size:12px; color:#e2e8f0; background:rgba(2,6,23,0.75); border:1px solid rgba(56,189,248,0.3); border-radius:10px; padding:10px 12px; margin:0 0 14px 0; max-height:170px; overflow-y:auto;"></pre>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" onclick="inviaRicevutaAttrezzoWhatsApp()" style="flex:1; min-width:130px; background:linear-gradient(135deg,#25D366,#128C7E); color:#fff; border:none; border-radius:10px; padding:10px 12px; font-weight:800; font-size:12.5px; cursor:pointer;">💬 Invia WhatsApp</button>
+                <button type="button" onclick="stampaRicevutaAttrezzo()" style="flex:1; min-width:130px; background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; border:none; border-radius:10px; padding:10px 12px; font-weight:800; font-size:12.5px; cursor:pointer;">🖨️ Stampa Ricevuta</button>
+                <button type="button" onclick="copiaRicevutaAttrezzo()" style="background:rgba(255,255,255,0.1); color:#f8fafc; border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:10px 12px; font-weight:700; font-size:12.5px; cursor:pointer;">📋 Copia</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Stampa Etichette QR Code A4 -->
     <div id="modalPrintLabels" class="modal-overlay" style="z-index: 10001; align-items: flex-start; justify-content: center; padding: 30px 15px; overflow-y: auto;">
         <div class="modal-content glass-panel" style="max-width: 960px; width: 100%; border: 1px solid #d4af37; box-shadow: 0 20px 60px rgba(0,0,0,0.8); border-radius: 20px; overflow: hidden; background: #0f172a; padding: 0;">
@@ -336,7 +370,7 @@
     <!-- Notification Toast -->
     <div id="toast" class="toast">Notifica</div>
 
-    <script src="app.js?v=16"></script>
+    <script src="app.js?v=17"></script>
     <script>
         // Funzione globale per aprire l'immagine
         window.openImageModal = function(src) {
@@ -567,6 +601,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=4"></script>
+    <script src="/suite_shield.js?v=6"></script>
 </body>
 </html>

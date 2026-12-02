@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -46,7 +46,8 @@
                     <option value="isabella">👩‍🍳 Isabella (Calda HD)</option>
                     <option value="diego">👨‍🍳 Diego (Chef HD)</option>
                 </select>
-                <button type="button" class="btn-header-ghost" onclick="window.location.href='/launcher.html'" title="Torna al Portale Aziendale">🏠 Menu</button>
+                <button type="button" class="btn-header-ghost" onclick="document.getElementById('btnOpenPlanner').click()" title="Apri il Menu della Settimana">📅 Menu</button>
+                <button type="button" class="btn-header-ghost" onclick="window.location.href='/launcher.html'" title="Torna al Portale Aziendale">🏠 Menu Suite</button>
                 <button type="button" id="btnNewRecipe" class="btn-header-primary"><span>+</span> Nuova</button>
             </div>
         </div>
@@ -420,9 +421,16 @@
     <div id="plannerModal" class="modal-overlay">
         <div class="modal-content" style="max-width: 1200px; height: 90vh;">
             <button class="close-modal" id="btnClosePlanner">&times;</button>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                <h2 class="modal-title" style="margin: 0; text-align: left;">📅 Menu Settimanale</h2>
-                <button id="btnPlannerToShopping" class="btn-primary" style="background-color: #25D366; border-color: #25D366;">🛒 Genera Spesa Settimanale</button>
+            <div class="planner-header-wrap">
+                <div>
+                    <h2 class="modal-title" style="margin: 0; text-align: left;">📅 Menu Settimanale</h2>
+                    <span id="plannerStatsBadge" style="display:inline-block; margin-top:4px; font-size:0.85rem; font-weight:700; color:#059669; background:#ecfdf5; border:1px solid #a7f3d0; padding:3px 10px; border-radius:999px;">0 piatti pianificati</span>
+                </div>
+                <div class="planner-header-actions">
+                    <button id="btnPlannerToShopping" class="btn-primary" style="background-color: #25D366; border-color: #25D366;">🛒 Genera Spesa Settimanale</button>
+                    <button type="button" id="btnPlannerWhatsApp" class="btn-primary" style="background-color: #0284c7; border-color: #0284c7;">💬 Invia Menu WhatsApp</button>
+                    <button type="button" id="btnPlannerClear" class="btn-primary" style="background-color: #fee2e2; border-color: #fca5a5; color: #b91c1c;">🧹 Svuota</button>
+                </div>
             </div>
             <div id="plannerGrid" class="planner-grid">
                 <!-- Popolato da JS -->
@@ -563,7 +571,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -713,6 +721,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=4"></script>
+    <script src="/suite_shield.js?v=6"></script>
 </body>
 </html>

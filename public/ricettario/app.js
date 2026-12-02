@@ -1809,41 +1809,115 @@ window.removePlanRecipe = function(day, index) {
 }
 
 window.openPlannerRecipe = function(id) {
-    const r = allRecipes.find(rec => rec.id === id);
+    const r = allRecipes.find(rec => String(rec.id) === String(id));
     if (r) {
         document.getElementById('plannerModal').classList.remove('active');
         openViewModal(r);
     }
 }
 
+window.addPlanRecipeQuick = function(day, selectEl) {
+    if (!selectEl || !selectEl.value) return;
+    const id = selectEl.value;
+    if (!Array.isArray(mealPlan[day])) mealPlan[day] = [];
+    mealPlan[day].push(id);
+    localStorage.setItem('mealPlan', JSON.stringify(mealPlan));
+    renderPlanner();
+    showToast("Piatto aggiunto al Menu Settimanale! 📅");
+};
+
 function renderPlanner() {
     const grid = document.getElementById('plannerGrid');
+    const badgeEl = document.getElementById('plannerStatsBadge');
     grid.innerHTML = '';
     const days = ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'];
-    
+    const dayLabels = {
+        lunedi: 'Lunedì',
+        martedi: 'Martedì',
+        mercoledi: 'Mercoledì',
+        giovedi: 'Giovedì',
+        venerdi: 'Venerdì',
+        sabato: 'Sabato',
+        domenica: 'Domenica'
+    };
+
+    const sortedRecipes = [...allRecipes].sort((a, b) => (a.titolo || '').localeCompare(b.titolo || '', 'it'));
+    const optionsHtml = sortedRecipes.map(r => {
+        const badge = r.dietaOk ? '💚 ' : '';
+        const safeTit = String(r.titolo || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+        return `<option value="${String(r.id).replace(/"/g, '&quot;')}">${badge}${safeTit}</option>`;
+    }).join('');
+
+    let totalPlanned = 0;
+    let totalHealthy = 0;
+
     days.forEach(day => {
         const col = document.createElement('div');
         col.className = 'planner-day';
-        col.innerHTML = `<h4>${day}</h4>`;
-        
-        if(mealPlan[day].length === 0) {
-            col.innerHTML += `<p style="text-align:center; color:#999; font-size: 0.9rem; margin-top: 1rem;">Vuoto</p>`;
+        let inner = `<h4>${dayLabels[day] || day}</h4>`;
+        const dayList = Array.isArray(mealPlan[day]) ? mealPlan[day] : [];
+
+        if (dayList.length === 0) {
+            inner += `<p style="text-align:center; color:#999; font-size: 0.9rem; margin: 0.8rem 0;">Vuoto</p>`;
         } else {
-            mealPlan[day].forEach((id, index) => {
-                const recipe = allRecipes.find(r => r.id === id);
-                if(recipe) {
-                    col.innerHTML += `
-                        <div class="planner-recipe" onclick="openPlannerRecipe('${recipe.id}')" style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#fdfbf7'" onmouseout="this.style.background='white'">
-                            <span class="planner-recipe-title">${recipe.titolo}</span>
+            dayList.forEach((id, index) => {
+                const recipe = allRecipes.find(r => String(r.id) === String(id));
+                if (recipe) {
+                    totalPlanned++;
+                    if (recipe.dietaOk) totalHealthy++;
+                    const dietIcon = recipe.dietaOk ? '💚 ' : '';
+                    const safeTitle = String(recipe.titolo || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+                    inner += `
+                        <div class="planner-recipe" onclick="openPlannerRecipe('${String(recipe.id).replace(/'/g, "\\'")}')" style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#fdfbf7'" onmouseout="this.style.background='white'">
+                            <span class="planner-recipe-title">${dietIcon}${safeTitle}</span>
                             <button class="planner-recipe-del" onclick="event.stopPropagation(); removePlanRecipe('${day}', ${index})" title="Rimuovi">×</button>
                         </div>
                     `;
                 }
             });
         }
+
+        inner += `
+            <select class="planner-quick-add" onchange="addPlanRecipeQuick('${day}', this)" title="Aggiungi ricetta a ${dayLabels[day] || day}">
+                <option value="">+ Aggiungi piatto...</option>
+                ${optionsHtml}
+            </select>
+        `;
+        col.innerHTML = inner;
         grid.appendChild(col);
     });
+
+    if (badgeEl) {
+        badgeEl.textContent = `${totalPlanned} piatt${totalPlanned === 1 ? 'o' : 'i'} pianificat${totalPlanned === 1 ? 'o' : 'i'} • ${totalHealthy} 💚 Dieta OK`;
+    }
 }
+
+document.getElementById('btnPlannerWhatsApp')?.addEventListener('click', () => {
+    const days = ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'];
+    const labels = { lunedi: 'Lunedì', martedi: 'Martedì', mercoledi: 'Mercoledì', giovedi: 'Giovedì', venerdi: 'Venerdì', sabato: 'Sabato', domenica: 'Domenica' };
+    const lines = ['🍽️ *MENU DELLA SETTIMANA - FAMIGLIA MILELLA*', ''];
+    let count = 0;
+    days.forEach(d => {
+        const items = (mealPlan[d] || []).map(id => allRecipes.find(r => String(r.id) === String(id))).filter(Boolean);
+        if (items.length) {
+            count += items.length;
+            lines.push(`📅 *${labels[d]}:* ` + items.map(r => (r.dietaOk ? '💚 ' : '') + r.titolo).join(', '));
+        }
+    });
+    if (count === 0) {
+        alert('Aggiungi prima qualche ricetta al Menu Settimanale!');
+        return;
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+});
+
+document.getElementById('btnPlannerClear')?.addEventListener('click', () => {
+    if (!confirm('Vuoi svuotare tutto il Menu Settimanale?')) return;
+    Object.keys(mealPlan).forEach(d => { mealPlan[d] = []; });
+    localStorage.setItem('mealPlan', JSON.stringify(mealPlan));
+    renderPlanner();
+    showToast('Menu settimanale svuotato.', 'info');
+});
 
 btnPlannerToShopping.addEventListener('click', () => {
     let count = 0;

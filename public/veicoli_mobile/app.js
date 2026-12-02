@@ -598,6 +598,10 @@ function renderAll() {
       `;
     }).join('') + '</div>';
   }
+
+  if (typeof renderComputerDiBordo === 'function') {
+    renderComputerDiBordo();
+  }
 }
 
 function apriModalSpesa() {
@@ -1063,3 +1067,158 @@ function salvaScadenzeForm(e) {
   chiudiModali();
   showToast('✅ Scadenze documenti aggiornate con successo!');
 }
+
+// ============================================================================
+// COMPUTER DI BORDO LIVE (KM/L, CONFRONTO SPESE MESE, TAGLIANDO)
+// ============================================================================
+window.impostaProssimoTagliandoKm = function() {
+  const rifValid = (AppData.rifornimenti || []).filter(r => Number(r.km) > 0).map(r => Number(r.km));
+  const currentKm = rifValid.length ? Math.max.apply(null, rifValid) : 0;
+  const saved = parseInt(localStorage.getItem('veicoli_tagliando_next_km') || '0', 10);
+  const defaultTarget = saved > 0 ? saved : Math.ceil((currentKm + 5000) / 5000) * 5000;
+  const ans = prompt('A quanti Km dovrai fare il prossimo tagliando?\n(Km attuali rilevati: ' + currentKm.toLocaleString('it-IT') + ' km)', String(defaultTarget));
+  if (ans === null) return;
+  const val = parseInt(String(ans).replace(/[^\d]/g, ''), 10);
+  if (!val || val <= 0) {
+    alert('Inserisci un chilometraggio valido.');
+    return;
+  }
+  localStorage.setItem('veicoli_tagliando_next_km', String(val));
+  renderComputerDiBordo();
+  if (typeof showToast === 'function') showToast('Prossimo tagliando impostato a ' + val.toLocaleString('it-IT') + ' km');
+};
+
+function renderComputerDiBordo() {
+  const box = document.getElementById('veicoli-board-computer');
+  if (!box) return;
+
+  const rifs = Array.isArray(AppData.rifornimenti) ? AppData.rifornimenti : [];
+  const spese = Array.isArray(AppData.spese) ? AppData.spese : [];
+
+  // 1. Consumo reale km/L & costo ogni 100 km
+  const validKmRifs = rifs
+    .filter(r => Number(r.km) > 0)
+    .slice()
+    .sort((a, b) => Number(a.km) - Number(b.km));
+
+  let kmPercorsi = 0;
+  let kmPerL = 0;
+  let euroPer100 = 0;
+  let currentKm = 0;
+
+  if (validKmRifs.length >= 2) {
+    const first = validKmRifs[0];
+    const last = validKmRifs[validKmRifs.length - 1];
+    currentKm = Number(last.km);
+    kmPercorsi = Number(last.km) - Number(first.km);
+    const firstDate = String(first.data || '');
+    const included = rifs.filter(r => String(r.id) !== String(first.id) && (!firstDate || String(r.data || '') >= firstDate));
+    const totLitri = included.reduce((acc, r) => acc + (parseFloat(r.litri) || 0), 0);
+    const totCosto = included.reduce((acc, r) => acc + (parseFloat(r.costo) || 0), 0);
+    if (kmPercorsi > 0 && totLitri > 0) kmPerL = kmPercorsi / totLitri;
+    if (kmPercorsi > 0 && totCosto > 0) euroPer100 = (totCosto / kmPercorsi) * 100;
+  } else if (validKmRifs.length === 1) {
+    currentKm = Number(validKmRifs[0].km);
+  }
+
+  // 2. Confronto spesa mese (ultimo mese con dati vs precedente)
+  const monthlyMap = {};
+  rifs.forEach(r => {
+    if (!r.data || String(r.data).length < 7) return;
+    const ym = String(r.data).slice(0, 7);
+    monthlyMap[ym] = (monthlyMap[ym] || 0) + (parseFloat(r.costo) || 0);
+  });
+  spese.forEach(s => {
+    if (!s.data || String(s.data).length < 7) return;
+    const ym = String(s.data).slice(0, 7);
+    monthlyMap[ym] = (monthlyMap[ym] || 0) + (parseFloat(s.costo) || 0);
+  });
+  const months = Object.keys(monthlyMap).sort();
+  const latestYm = months.length ? months[months.length - 1] : '';
+  const prevYm = months.length >= 2 ? months[months.length - 2] : '';
+  const latestTotal = latestYm ? (monthlyMap[latestYm] || 0) : 0;
+  const prevTotal = prevYm ? (monthlyMap[prevYm] || 0) : 0;
+
+  const formatYmLabel = (ym) => {
+    if (!ym) return '--';
+    const nomiMesi = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+    const p = ym.split('-');
+    const idx = parseInt(p[1], 10) - 1;
+    return (nomiMesi[idx] || p[1]) + ' ' + p[0];
+  };
+
+  let monthDiffHtml = '<span style="color:#64748b;">Primo mese registrato</span>';
+  if (prevYm && prevTotal > 0) {
+    const deltaPct = Math.round(((latestTotal - prevTotal) / prevTotal) * 100);
+    const col = deltaPct <= 0 ? '#059669' : '#d97706';
+    const arrow = deltaPct <= 0 ? '📉' : '📈';
+    monthDiffHtml = `<span style="color:${col}; font-weight:800;">${arrow} ${deltaPct > 0 ? '+' : ''}${deltaPct}% rispetto a ${formatYmLabel(prevYm)} (€ ${prevTotal.toFixed(0)})</span>`;
+  }
+
+  // 3. Conto alla rovescia tagliando
+  const savedTarget = parseInt(localStorage.getItem('veicoli_tagliando_next_km') || '0', 10);
+  const autoTarget = Math.ceil((currentKm + 5000) / 5000) * 5000;
+  const nextServiceKm = savedTarget > 0 ? savedTarget : autoTarget;
+  const kmLeft = nextServiceKm - currentKm;
+  const intervalBase = 15000;
+  const pctUsed = Math.max(0, Math.min(100, Math.round(((intervalBase - kmLeft) / intervalBase) * 100)));
+  const serviceColor = kmLeft <= 0 ? '#dc2626' : (kmLeft <= 2500 ? '#d97706' : '#059669');
+  const serviceText = kmLeft <= 0
+    ? `Tagliando superato di ${Math.abs(kmLeft).toLocaleString('it-IT')} km!`
+    : `Mancano ${kmLeft.toLocaleString('it-IT')} km (soglia ${nextServiceKm.toLocaleString('it-IT')} km)`;
+
+  box.innerHTML = `
+    <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:18px; padding:14px 16px; box-shadow:0 6px 18px rgba(2,132,199,0.08);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <span style="font-size:17px;">🧭</span>
+          <span style="font-family:'Outfit',sans-serif; font-size:14px; font-weight:800; color:#0f3d6c; text-transform:uppercase; letter-spacing:0.3px;">Computer di Bordo</span>
+        </div>
+        <span style="font-size:11px; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; padding:2px 9px; border-radius:999px;">
+          Km attuali: ${currentKm > 0 ? currentKm.toLocaleString('it-IT') + ' km' : '--'}
+        </span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px 12px;">
+          <div style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase;">⛽ Consumo Reale</div>
+          <div style="font-family:'Outfit',sans-serif; font-size:19px; font-weight:900; color:#0284c7; margin-top:2px;">
+            ${kmPerL > 0 ? kmPerL.toFixed(1) + ' km/L' : 'N/D'}
+          </div>
+          <div style="font-size:11px; color:#475569; font-weight:600; margin-top:2px;">
+            ${euroPer100 > 0 ? '€ ' + euroPer100.toFixed(2) + ' ogni 100 km (' + kmPercorsi.toLocaleString('it-IT') + ' km misurati)' : 'Servono almeno 2 rifornimenti con km'}
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px 12px;">
+          <div style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase;">📊 Spese ${formatYmLabel(latestYm)}</div>
+          <div style="font-family:'Outfit',sans-serif; font-size:19px; font-weight:900; color:#0f3d6c; margin-top:2px;">
+            € ${latestTotal.toFixed(2)}
+          </div>
+          <div style="font-size:11px; margin-top:2px;">${monthDiffHtml}</div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:10.5px; font-weight:800; color:#64748b; text-transform:uppercase;">🔧 Prossimo Tagliando</span>
+            <button type="button" onclick="impostaProssimoTagliandoKm()" style="background:#e0f2fe; border:1px solid #bae6fd; color:#0369a1; border-radius:8px; padding:2px 7px; font-size:10.5px; font-weight:800; cursor:pointer;">✏️ Imposta km</button>
+          </div>
+          <div style="font-size:12.5px; font-weight:800; color:${serviceColor}; margin-top:4px;">${serviceText}</div>
+          <div style="width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:6px;">
+            <div style="width:${pctUsed}%; height:100%; background:${serviceColor}; border-radius:999px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab && ['spese', 'rifornimenti', 'rimborsi', 'scadenze'].includes(tab)) {
+      switchView(tab);
+    }
+  } catch (e) {}
+});

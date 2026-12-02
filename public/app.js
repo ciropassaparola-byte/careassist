@@ -640,6 +640,9 @@ function renderGrid(filter = '') {
                 <div style="font-size:0.8rem; color:var(--gold-light); margin-bottom:8px;">📁 ${cat} &nbsp;|&nbsp; 📦 Q.tà: ${qta}</div>
                 <div class="card-notes" title="${item.note || ''}">${item.note || '<i>Nessuna nota aggiuntiva</i>'}</div>
                 <div class="card-actions">
+                    <button class="btn-icon" onclick="apriRicevutaAttrezzo(${item.id})" title="Ricevuta Rapida Cantiere (WhatsApp / Stampa)" style="color:#4ade80;">
+                        📋
+                    </button>
                     <button class="btn-icon" onclick="editItem(${item.id})" title="Modifica">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                     </button>
@@ -1099,3 +1102,100 @@ if (btnScanQR) {
 
 // Start
 init();
+
+// ============================================================================
+// RICEVUTA RAPIDA CANTIERE (CONSEGNA / RIENTRO ATTREZZO)
+// ============================================================================
+let __currentReceiptItem = null;
+
+window.apriRicevutaAttrezzo = function(id) {
+    const item = (inventario || []).find(x => String(x.id) === String(id));
+    if (!item) return;
+    __currentReceiptItem = item;
+
+    const infoEl = document.getElementById('receiptToolInfo');
+    if (infoEl) {
+        infoEl.innerHTML = `<strong>🛠️ ${item.nome}</strong> <span style="color:#94a3b8;">(ID: INV-${item.id})</span><br><span style="font-size:11.5px; color:#cbd5e1;">📍 Posizione: ${item.posizione || 'Magazzino'} &bull; Q.tà: ${item.quantita || 1} &bull; Stato: ${item.stato || 'Disponibile'}</span>`;
+    }
+    const typeEl = document.getElementById('receiptType');
+    if (typeEl) {
+        typeEl.value = item.stato === 'In Prestito' ? 'Rientro in Magazzino' : 'Consegna in Cantiere';
+    }
+    const opEl = document.getElementById('receiptOperatore');
+    if (opEl) opEl.value = item.prestato_a || '';
+    const noteEl = document.getElementById('receiptNote');
+    if (noteEl) noteEl.value = item.note || 'Integro e funzionante';
+
+    window.aggiornaAnteprimaRicevutaAttrezzo();
+    const modal = document.getElementById('receiptModal');
+    if (modal) modal.classList.add('show');
+};
+
+window.aggiornaAnteprimaRicevutaAttrezzo = function() {
+    if (!__currentReceiptItem) return '';
+    const item = __currentReceiptItem;
+    const tipo = document.getElementById('receiptType')?.value || 'Consegna in Cantiere';
+    const op = document.getElementById('receiptOperatore')?.value.trim() || 'Non specificato';
+    const note = document.getElementById('receiptNote')?.value.trim() || 'Integro e funzionante';
+    const nowStr = new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    const txt = [
+        `📋 *RICEVUTA ATTREZZO - SUITE C. MILELLA*`,
+        `🔖 *Operazione:* ${tipo}`,
+        `📅 *Data / Ora:* ${nowStr}`,
+        `🛠️ *Attrezzo:* ${item.nome} (INV-${item.id})`,
+        `📦 *Quantità:* ${item.quantita || 1} | 📍 *Posizione:* ${item.posizione || 'Magazzino'}`,
+        `👤 *Operatore:* ${op}`,
+        `📝 *Condizioni / Note:* ${note}`
+    ].join('\n');
+
+    const prevEl = document.getElementById('receiptPreviewText');
+    if (prevEl) prevEl.textContent = txt;
+    return txt;
+};
+
+window.inviaRicevutaAttrezzoWhatsApp = function() {
+    const txt = window.aggiornaAnteprimaRicevutaAttrezzo();
+    if (!txt) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+};
+
+window.copiaRicevutaAttrezzo = function() {
+    const txt = window.aggiornaAnteprimaRicevutaAttrezzo();
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+            if (typeof showToast === 'function') showToast('Ricevuta copiata negli appunti! 📋');
+        }).catch(() => {});
+    }
+};
+
+window.stampaRicevutaAttrezzo = function() {
+    const item = __currentReceiptItem;
+    if (!item) return;
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const tipo = document.getElementById('receiptType')?.value || 'Consegna in Cantiere';
+    const op = document.getElementById('receiptOperatore')?.value.trim() || '________________________';
+    const note = document.getElementById('receiptNote')?.value.trim() || 'Integro e funzionante';
+    const nowStr = new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    const w = window.open('', '_blank', 'width=760,height=640');
+    if (!w) { window.print(); return; }
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ricevuta ${esc(item.nome)}</title>
+    <style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;max-width:680px;margin:0 auto;} .box{border:2px solid #0f172a;border-radius:12px;padding:20px;} h2{margin:0 0 6px;} .row{padding:7px 0;border-bottom:1px solid #e2e8f0;font-size:14px;} .signs{display:flex;justify-content:space-between;gap:30px;margin-top:42px;} .sign{flex:1;border-top:1px solid #334155;padding-top:6px;text-align:center;font-size:12px;}</style></head>
+    <body><div class="box">
+    <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;">Suite Gestionale C. Milella • Magazzino &amp; Cantiere</div>
+    <h2>📋 Ricevuta ${esc(tipo)}</h2>
+    <div class="row"><strong>Data e Ora:</strong> ${esc(nowStr)}</div>
+    <div class="row"><strong>Attrezzo / Codice:</strong> ${esc(item.nome)} (INV-${esc(item.id)})</div>
+    <div class="row"><strong>Categoria &amp; Quantità:</strong> ${esc(item.categoria || 'Altro')} — Q.tà ${esc(item.quantita || 1)}</div>
+    <div class="row"><strong>Posizione:</strong> ${esc(item.posizione || 'Magazzino')}</div>
+    <div class="row"><strong>Operatore / Destinatario:</strong> ${esc(op)}</div>
+    <div class="row"><strong>Condizioni &amp; Note:</strong> ${esc(note)}</div>
+    <div class="signs">
+      <div class="sign">Firma Consegnante (C. Milella)</div>
+      <div class="sign">Firma Operatore per Ricevuta</div>
+    </div></div>
+    <script>window.onload=function(){setTimeout(function(){window.print();},200);};<\/script></body></html>`);
+    w.document.close();
+};
