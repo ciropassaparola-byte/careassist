@@ -4346,8 +4346,8 @@ function customConfirm(titolo, testo, icona = '💊', okLabel) {
 // (terapie, visite, ausili, annotazioni del diario, registrazioni glicemiche, cartelle assistito)
 // Il Cestino è dentro AppData._cestino, quindi si sincronizza su Cloud, PC e smartphone.
 // ==========================================================================
-const CESTINO_GIORNI = 60;
-const CESTINO_MAX = 300;
+const CESTINO_GIORNI = 30;
+const CESTINO_MAX = 100;
 const CESTINO_TIPI = {
   terapia: { icona: '💊', nome: 'Terapia' },
   visita: { icona: '📅', nome: 'Visita' },
@@ -4433,6 +4433,8 @@ function renderCestino() {
   cestinoAggiornaBadge();
   const btnSvuota = document.getElementById('cestino-btn-svuota');
   if (btnSvuota) btnSvuota.style.display = lista.length ? 'inline-flex' : 'none';
+  const btnSfoltisci = document.getElementById('cestino-btn-sfoltisci');
+  if (btnSfoltisci) btnSfoltisci.style.display = lista.length > 30 ? 'inline-flex' : 'none';
 
   // Rimuovi eventuali id selezionati non più presenti
   const idsEsistenti = new Set(lista.map(x => x.id));
@@ -4715,6 +4717,43 @@ async function cestinoSvuota() {
     showToast('Errore svuotamento cestino.', 'danger');
   }
 }
+
+async function cestinoSfoltisci() {
+  try {
+    const lista = (AppData && Array.isArray(AppData._cestino)) ? AppData._cestino : [];
+    if (lista.length <= 30) {
+      showToast('Il Cestino contiene già ' + lista.length + ' elementi.', 'info');
+      return;
+    }
+    const rimossi = lista.length - 30;
+    let ok = false;
+    try {
+      if (typeof customConfirm === 'function') {
+        ok = await customConfirm(
+          'Sfoltisci il Cestino',
+          'Verranno mantenuti i 30 elementi più recenti e rimossi definitivamente i ' + rimossi + ' più vecchi per alleggerire CareAssist.',
+          '🧹',
+          'Mantieni ultimi 30'
+        );
+      } else {
+        ok = confirm('Mantenere solo i 30 elementi più recenti e rimuovere i ' + rimossi + ' più vecchi?');
+      }
+    } catch (confErr) {
+      ok = confirm('Mantenere solo i 30 elementi più recenti e rimuovere i ' + rimossi + ' più vecchi?');
+    }
+    if (!ok) return;
+    AppData._cestino = lista.slice(0, 30);
+    _cestinoSelezionati.clear();
+    saveDb();
+    renderCestino();
+    if (typeof cestinoAggiornaBadge === 'function') cestinoAggiornaBadge();
+    showToast('Cestino sfoltito: rimossi ' + rimossi + ' elementi vecchi.', 'success');
+  } catch (err) {
+    console.error('Errore sfoltimento cestino:', err);
+    showToast('Errore durante lo sfoltimento.', 'danger');
+  }
+}
+window.cestinoSfoltisci = cestinoSfoltisci;
 
 window.cestinoToggleItemSelezione = cestinoToggleItemSelezione;
 window.cestinoToggleSelezionaTutti = cestinoToggleSelezionaTutti;
@@ -23850,6 +23889,62 @@ function apriModalInserisciEsito(esameId) {
 }
 window.apriModalInserisciEsito = apriModalInserisciEsito;
 
+function getDateInfettiviCiro(paz) {
+  var p = paz || (typeof getActivePaziente === 'function' ? getActivePaziente() : null);
+  if ((!p || !((p.nome || '').toLowerCase().indexOf('ciro') >= 0)) && typeof AppData !== 'undefined' && Array.isArray(AppData.pazienti)) {
+    p = AppData.pazienti.find(function (x) { return x && (x.id === 'paz_1793216119572' || (x.nome || '').toLowerCase().indexOf('ciro') >= 0); }) || p;
+  }
+  var visite = (p && Array.isArray(p.visite)) ? p.visite : [];
+  var fmtIt = function (iso) {
+    if (!iso || iso.length < 10) return iso || '';
+    return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+  };
+  var subDaysIso = function (iso, days) {
+    var d = new Date(iso + 'T12:00:00');
+    d.setDate(d.getDate() - days);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+
+  var vVisita = visite.find(function (v) {
+    if (!v) return false;
+    var mot = (v.motivo || '').toLowerCase();
+    var med = (v.medico || '').toLowerCase();
+    return (mot.indexOf('visita') >= 0 && (mot.indexOf('infettiv') >= 0 || mot.indexOf('epatolog') >= 0)) ||
+      (med.indexOf('saracino') >= 0 && mot.indexOf('prelievo') < 0);
+  });
+  var visitaIso = (vVisita && vVisita.data && vVisita.data.length >= 10) ? vVisita.data.slice(0, 10) : '2027-03-22';
+  var visitaOra = (vVisita && vVisita.ora) ? vVisita.ora : '10:00';
+
+  var vPrelievo = visite.find(function (v) {
+    if (!v) return false;
+    var mot = (v.motivo || '').toLowerCase();
+    return String(v.id) === '1793218169994' || v.source === 'prelievo_hbv_dna' || mot.indexOf('hbv-dna') >= 0 || mot.indexOf('hbsag') >= 0;
+  });
+  var prelievoIso = (vPrelievo && vPrelievo.data && vPrelievo.data.length >= 10) ? vPrelievo.data.slice(0, 10) : subDaysIso(visitaIso, 15);
+  var prelievoOra = (vPrelievo && vPrelievo.ora) ? vPrelievo.ora : '08:00';
+
+  var vEco = visite.find(function (v) {
+    return v && (v.motivo || '').toLowerCase().indexOf('ecografia') >= 0;
+  });
+  var ecoIso = (vEco && vEco.data && vEco.data.length >= 10) ? vEco.data.slice(0, 10) : '2027-06-08';
+  var ecoOra = (vEco && vEco.ora) ? vEco.ora : '09:15';
+  var ecoDisdettaIso = subDaysIso(ecoIso, 4);
+
+  return {
+    visitaIso: visitaIso,
+    visitaOra: visitaOra,
+    visitaFmt: fmtIt(visitaIso),
+    prelievoIso: prelievoIso,
+    prelievoOra: prelievoOra,
+    prelievoFmt: fmtIt(prelievoIso),
+    ecoIso: ecoIso,
+    ecoOra: ecoOra,
+    ecoFmt: fmtIt(ecoIso),
+    ecoDisdettaFmt: fmtIt(ecoDisdettaIso)
+  };
+}
+window.getDateInfettiviCiro = getDateInfettiviCiro;
+
 function richiediTutteRicetteAlMedicoMMG() {
   var p = getActivePaziente();
   var scheda = (typeof getSchedaCronicaAttivaPaziente === 'function') ? getSchedaCronicaAttivaPaziente() : null;
@@ -23867,12 +23962,14 @@ function richiediTutteRicetteAlMedicoMMG() {
     return (i + 1) + '. ' + e.nome + (e.categoria === 'Strumentale' ? ' [STRUMENTALE]' : '');
   }).join('\n');
 
+  var dCiro = getDateInfettiviCiro(p);
+
   var msg = 'Gentile Dott. Roberto Scarcia (MMG),\n\n' +
-    'in vista del controllo specialistico programmato per il Sig. Ciro Milella presso la Clinica delle Malattie Infettive ed Epatologia del Policlinico di Bari (fissato per il 22/03/2027 ore 10:00), si richiede l\'emissione delle relative ricette dematerializzate (NRE) per le prestazioni di competenza del Medico Curante:\n\n' +
+    'in vista del controllo specialistico programmato per il Sig. Ciro Milella presso la Clinica delle Malattie Infettive ed Epatologia del Policlinico di Bari (fissato per il ' + dCiro.visitaFmt + ' ore ' + dCiro.visitaOra + '), si richiede l\'emissione delle relative ricette dematerializzate (NRE) per le prestazioni di competenza del Medico Curante:\n\n' +
     '📋 PRESTAZIONI DA RICETTARE (SPUNTATE A PENNA SUL MODULO):\n' +
     listaNomiMMG + '\n\n' +
     '📌 NOTA SULLA VISITA SPECIALISTICA & PRESTAZIONI DIRETTE AMBULATORIO INFITTI:\n' +
-    '• La "Visita Infettivologica di Controllo" è già stata programmata e prescritta direttamente dall\'Infettivologo di reparto (fissata per il 22/03/2027 ore 10:00), pertanto non è necessaria impegnativa per la visita.\n' +
+    '• La "Visita Infettivologica di Controllo" è già stata programmata e prescritta direttamente dall\'Infettivologo di reparto (fissata per il ' + dCiro.visitaFmt + ' ore ' + dCiro.visitaOra + '), pertanto non è necessaria impegnativa per la visita.\n' +
     '• Le prestazioni virologiche HBsAg (Cod. 88.60.6) e HBV-DNA Quantitativo Real Time PCR (Cod. 88.30.1), evidenziate con pennarello celeste sul modulo originale, unitamente al Prelievo (Cod. 96.10.1), vengono gestite ed emesse DIRETTAMENTE dall\'Ambulatorio Malattie Infettive del Policlinico di Bari (non necessitano di ricetta MMG).\n\n' +
     'In allegato e a disposizione la scheda prescrittiva originale dell\'U.O. Malattie Infettive.\n' +
     'Ringraziando cordialmente,\nCiro Milella (Cell: 366 460 7396)';
@@ -23887,10 +23984,11 @@ function richiediTutteRicetteAlMedicoMMG() {
 window.richiediTutteRicetteAlMedicoMMG = richiediTutteRicetteAlMedicoMMG;
 
 function sincronizzaTuttoCalendarioEpatologia() {
-  var scheda = (typeof getSchedaCronicaAttivaPaziente === 'function') ? getSchedaCronicaAttivaPaziente() : null;
-  var dVisitaStr = (scheda && scheda.dataProssimaVisita && scheda.dataProssimaVisita !== '2027-02-23') ? scheda.dataProssimaVisita : '2027-03-22';
-  var dVis = new Date(dVisitaStr + 'T00:00:00');
-  var dLim = new Date(dVis.getTime() - 15 * 24 * 60 * 60 * 1000);
+  var p = (typeof getActivePaziente === 'function') ? getActivePaziente() : null;
+  var dCiro = getDateInfettiviCiro(p);
+  var dVis = new Date(dCiro.visitaIso + 'T00:00:00');
+  var dLim = new Date(dCiro.prelievoIso + 'T00:00:00');
+  var dEco = new Date(dCiro.ecoIso + 'T00:00:00');
   var nowStr = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
   var fmtIcsDate = function (d, h, m) {
@@ -23899,11 +23997,22 @@ function sincronizzaTuttoCalendarioEpatologia() {
     var yyyy = d.getFullYear();
     return yyyy + mm + dd + 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00';
   };
+  var parseHm = function (oraStr, defH, defM) {
+    var parts = String(oraStr || '').split(':');
+    var h = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10);
+    return [isNaN(h) ? defH : h, isNaN(m) ? defM : m];
+  };
+  var hmPrel = parseHm(dCiro.prelievoOra, 8, 0);
+  var hmVis = parseHm(dCiro.visitaOra, 10, 0);
+  var hmEco = parseHm(dCiro.ecoOra, 9, 15);
 
-  var startPrelievo = fmtIcsDate(dLim, 8, 0);
-  var endPrelievo = fmtIcsDate(dLim, 10, 0);
-  var startVisita = fmtIcsDate(dVis, 10, 0);
-  var endVisita = fmtIcsDate(dVis, 12, 0);
+  var startPrelievo = fmtIcsDate(dLim, hmPrel[0], hmPrel[1]);
+  var endPrelievo = fmtIcsDate(dLim, hmPrel[0] + 2, hmPrel[1]);
+  var startVisita = fmtIcsDate(dVis, hmVis[0], hmVis[1]);
+  var endVisita = fmtIcsDate(dVis, hmVis[0] + 2, hmVis[1]);
+  var startEco = fmtIcsDate(dEco, hmEco[0], hmEco[1]);
+  var endEco = fmtIcsDate(dEco, hmEco[0] + 1, hmEco[1]);
 
   var ics = [
     'BEGIN:VCALENDAR',
@@ -23963,18 +24072,18 @@ function sincronizzaTuttoCalendarioEpatologia() {
     'BEGIN:VALARM',
     'TRIGGER:-PT2H',
     'ACTION:DISPLAY',
-    'DESCRIPTION:Oggi ore 10:00 visita controllo con la Prof.ssa Saracino',
+    'DESCRIPTION:Oggi ore ' + dCiro.visitaOra + ' visita controllo con la Prof.ssa Saracino',
     'END:VALARM',
     'END:VEVENT',
 
     // EVENTO 3: ECOGRAFIA ADDOME SUPERIORE (PRENOTAZIONE CUP 1588303)
     'BEGIN:VEVENT',
-    'UID:eco-addome-20270608-1588303@careassist.pro',
+    'UID:eco-addome-' + dCiro.ecoIso.replace(/-/g, '') + '-1588303@careassist.pro',
     'DTSTAMP:' + nowStr,
-    'DTSTART:20270608T091500',
-    'DTEND:20270608T103000',
+    'DTSTART:' + startEco,
+    'DTEND:' + endEco,
     'SUMMARY:📸 ECOGRAFIA ADDOME SUPERIORE - Ospedale San Paolo Bari (Ciro Milella)',
-    'DESCRIPTION:Prenotazione CUP N. 1588303. Ricetta NRE: 160A24681691013 (Esenzione 016). Sede: Ospedale San Paolo Bari - Via Caposcardicchio, Gastroenterologia Piano 5° Lato Est. Presentarsi a digiuno da almeno 8 ore. Portare ecografie precedenti. Disdetta eventuale entro le 9:15 del 04/06/2027.',
+    'DESCRIPTION:Prenotazione CUP N. 1588303. Ricetta NRE: 160A24681691013 (Esenzione 016). Sede: Ospedale San Paolo Bari - Via Caposcardicchio, Gastroenterologia Piano 5° Lato Est. Presentarsi a digiuno da almeno 8 ore. Portare ecografie precedenti. Disdetta eventuale entro le ' + dCiro.ecoOra + ' del ' + dCiro.ecoDisdettaFmt + '.',
     'LOCATION:Ospedale San Paolo Bari - Via Caposcardicchio (Piano 5° Lato Est)',
     'STATUS:CONFIRMED',
     'BEGIN:VALARM',
@@ -24506,6 +24615,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
   var scheda = getSchedaCronicaAttivaPaziente();
   if (!scheda) return;
   var proto = PROTOCOLLI_SPECIALISTICI_CRONICI[_specialitaAttivaCronica] || croniche[0];
+  var dCiro = getDateInfettiviCiro(p);
 
   // 1. BARRA SELEZIONE SPECIALITÀ CRONICHE (SE IL PAZIENTE HA PIÙ CRONICITÀ)
   var pillsSpecialita = croniche.map(function (c) {
@@ -24867,7 +24977,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
         <div style="background:rgba(15,23,42,0.65); border:1.5px solid ${scheda.prelievoEseguito ? '#4ade80' : '#38bdf8'}; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:11px; font-weight:900; color:#38bdf8; text-transform:uppercase;">2. ENTRO 07/03/2027</span>
+              <span style="font-size:11px; font-weight:900; color:#38bdf8; text-transform:uppercase;">2. ENTRO ${dCiro.prelievoFmt}</span>
               <span style="background:rgba(56,189,248,0.2); color:#7dd3fc; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px;">T - 15 GIORNI</span>
             </div>
             <div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:4px;">
@@ -24886,11 +24996,11 @@ function renderEpatologiaInfettiviCiro(container, p) {
           </div>
         </div>
 
-        <!-- TAPPA 3: VISITA INFETTIVOLOGICA POLICLINICO (22/03/2027) -->
+        <!-- TAPPA 3: VISITA INFETTIVOLOGICA POLICLINICO -->
         <div style="background:rgba(15,23,42,0.65); border:1.5px solid #a855f7; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:11px; font-weight:900; color:#c084fc; text-transform:uppercase;">3. 22/03/2027 ORE 10:00</span>
+              <span style="font-size:11px; font-weight:900; color:#c084fc; text-transform:uppercase;">3. ${dCiro.visitaFmt} ORE ${dCiro.visitaOra}</span>
               <span style="background:rgba(168,85,247,0.2); color:#e9d5ff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px;">CONTROLLO SPECIALISTICO</span>
             </div>
             <div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:4px;">
@@ -24909,11 +25019,11 @@ function renderEpatologiaInfettiviCiro(container, p) {
           </div>
         </div>
 
-        <!-- TAPPA 4: ECOGRAFIA ADDOME SAN PAOLO (08/06/2027) -->
+        <!-- TAPPA 4: ECOGRAFIA ADDOME SAN PAOLO -->
         <div style="background:rgba(15,23,42,0.65); border:1.5px solid #0284c7; border-radius:14px; padding:16px; position:relative; backdrop-filter:blur(6px); display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span style="font-size:11px; font-weight:900; color:#38bdf8; text-transform:uppercase;">4. 08/06/2027 ORE 09:15</span>
+              <span style="font-size:11px; font-weight:900; color:#38bdf8; text-transform:uppercase;">4. ${dCiro.ecoFmt} ORE ${dCiro.ecoOra}</span>
               <span style="background:#0284c7; color:#fff; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px;">CUP: 1588303</span>
             </div>
             <div style="font-size:15px; font-weight:900; color:#ffffff; margin-bottom:4px;">
@@ -24922,7 +25032,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
             <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45; margin-bottom:12px;">
               <b>Sede:</b> Gastroenterologia &bull; Piano 5° Lato Est.<br>
               <b>Ricetta NRE:</b> <span style="font-family:monospace; color:#38bdf8;">160A24681691013</span> (Es. 016).<br>
-              <b>Avvertenze:</b> Digiuno da 8 ore &bull; Portare ecografie precedenti &bull; Disdetta entro 04/06.
+              <b>Avvertenze:</b> Digiuno da 8 ore &bull; Portare ecografie precedenti &bull; Disdetta entro ${dCiro.ecoDisdettaFmt.slice(0, 5)}.
             </div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.15); padding-top:10px;">
@@ -24963,7 +25073,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
               <div style="font-size:11.5px; color:#334155; line-height:1.45; margin-bottom:12px; background:rgba(255,255,255,0.85); padding:9px 11px; border-radius:10px; border:1px solid #a7f3d0;">
                 👨‍⚕️ <b>Prescrittore:</b> Dr. Michele Milella &bull; <b>Emissione:</b> 21/09/2026<br>
                 ⏳ <b>Validità Ricette (180 gg):</b> Fino al <b>20/03/2027</b><br>
-                <span style="color:#0369a1; font-weight:800;">📅 Visita specialistica programmata per il 22/03/2027 ore 10:00</span>
+                <span style="color:#0369a1; font-weight:800;">📅 Visita specialistica programmata per il ${dCiro.visitaFmt} ore ${dCiro.visitaOra}</span>
               </div>
 
               <!-- RICETTA 1: ESAMI VIROLOGICI ED EMATICI -->
@@ -24974,7 +25084,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
                 </div>
                 <div style="font-size:11px; color:#334155; line-height:1.4; margin-bottom:8px;">
                   • HBV-DNA Ibridazione (88301) + HBsAg Reflex (85752) + Prelievo (96101)<br>
-                  • Da eseguire entro il <b>07/03/2027</b> (T-15 giorni prima della visita)
+                  • Da eseguire entro il <b>${dCiro.prelievoFmt}</b> (T-15 giorni prima della visita)
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn btn-sm" onclick="apriDocumentiPianoVisitaOriginali('ricetta_esami')" style="flex:1; background:#059669; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-weight:800; font-size:11px; cursor:pointer;">
@@ -24994,7 +25104,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
                 </div>
                 <div style="font-size:11px; color:#334155; line-height:1.4; margin-bottom:8px;">
                   • Visita Infettivologica di Controllo (Cod. 89.01)<br>
-                  • Fissata per: <b>22/03/2027 ore 10:00</b> con Prof.ssa Annalisa Saracino
+                  • Fissata per: <b>${dCiro.visitaFmt} ore ${dCiro.visitaOra}</b> con Prof.ssa Annalisa Saracino
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn btn-sm" onclick="apriDocumentiPianoVisitaOriginali('ricetta_visita')" style="flex:1; background:#059669; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-weight:800; font-size:11px; cursor:pointer;">
@@ -25066,7 +25176,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
                       CONTROLLO CLINICO & RINNOVO
                     </div>
                     <div style="font-size:15px; font-weight:900; color:#0f172a;">
-                      22/03/2027 &bull; Ore 10:00
+                      ${dCiro.visitaFmt} &bull; Ore ${dCiro.visitaOra}
                     </div>
                   </div>
                 </div>
@@ -25174,7 +25284,7 @@ function renderEpatologiaInfettiviCiro(container, p) {
               </div>
               <div style="text-align:right;">
                 <div style="font-size:14px; font-weight:900; color:#0284c7;">Sig. <u>${p.nome.toUpperCase()}</u></div>
-                <div style="font-size:11.5px; color:#15803d; font-weight:800;">Tornare a controllo il: <b>22/03/2027</b></div>
+                <div style="font-size:11.5px; color:#15803d; font-weight:800;">Tornare a controllo il: <b>${dCiro.visitaFmt}</b></div>
               </div>
             </div>
 
@@ -25283,8 +25393,8 @@ function getPianoTerapeuticoAttivo(paziente) {
       }
       try { localStorage.setItem(DB_KEY, JSON.stringify(AppData)); } catch (e) { }
     }
-    if (p.pianoTerapeuticoDpc && p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale === '2027-02-23') {
-      p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale = '2027-03-22';
+    if (p.pianoTerapeuticoDpc && typeof getDateInfettiviCiro === 'function') {
+      p.pianoTerapeuticoDpc.prossimaVisitaAmbulatoriale = getDateInfettiviCiro(p).visitaIso;
     }
     return p.pianoTerapeuticoDpc;
   }
@@ -25536,9 +25646,10 @@ window.apriDocumentiPianoVisitaOriginali = apriDocumentiPianoVisitaOriginali;
 
 // 1. MONITORAGGIO SCADENZA RICETTE ELETTRONICHE NRE (180 GIORNI)
 function getDettagliScadenzaRicetteNRE() {
+  var dCiro = (typeof getDateInfettiviCiro === 'function') ? getDateInfettiviCiro() : { visitaIso: '2027-03-22', visitaOra: '10:00', visitaFmt: '22/03/2027' };
   var dEmissione = new Date('2026-09-21T00:00:00');
   var dScadenza = new Date('2027-03-20T23:59:59'); // 180 giorni esatti da emissione
-  var dVisita = new Date('2027-03-22T10:00:00');
+  var dVisita = new Date(dCiro.visitaIso + 'T' + (dCiro.visitaOra || '10:00') + ':00');
   var now = new Date();
   var diffGiorni = Math.max(0, Math.ceil((dScadenza - now) / (1000 * 60 * 60 * 24)));
   var diffVisita = Math.max(0, Math.ceil((dVisita - now) / (1000 * 60 * 60 * 24)));
@@ -25563,7 +25674,7 @@ function getDettagliScadenzaRicetteNRE() {
   return {
     dataEmissioneStr: '21/09/2026',
     dataScadenzaStr: '20/03/2027',
-    dataVisitaStr: '22/03/2027',
+    dataVisitaStr: dCiro.visitaFmt,
     giorniRimanenti: diffGiorni,
     giorniAllaVisita: diffVisita,
     colore: colStato,
@@ -25628,7 +25739,7 @@ function apriModalPromemoriaMMG() {
     <!-- MOTIVAZIONE CLINICA -->
     <div style="background:#f8fafc; border-left:4px solid #0284c7; padding:10px 14px; margin-bottom:16px; border-radius:0 8px 8px 0; font-size:12px; color:#334155; line-height:1.45;">
       <b>Quesito Diagnostico:</b> <i>07032N Epatite virale B cronica senza menzione di coma epatico</i><br>
-      <b>Motivo:</b> Follow-up specialistico programmato presso la Clinica delle Malattie Infettive Universitaria - Policlinico di Bari (Prof.ssa A. Saracino / Dott. M. Milella). Controllo fissato per il <b>22/03/2027</b>.
+      <b>Motivo:</b> Follow-up specialistico programmato presso la Clinica delle Malattie Infettive Universitaria - Policlinico di Bari (Prof.ssa A. Saracino / Dott. M. Milella). Controllo fissato per il <b>${(typeof getDateInfettiviCiro === 'function') ? getDateInfettiviCiro(p).visitaFmt : '22/03/2027'}</b>.
     </div>
 
     <!-- TABELLA ESAMI RICHIESTI AL MEDICO CURANTE -->
@@ -26760,6 +26871,7 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
       pIcona = '🩺';
       // 0. Laboratorio Analisi Scotti (Sincronizzato con Gestione Autonoma)
       var scottiAgenda = (typeof getDatiLaboratorioScotti === 'function') ? getDatiLaboratorioScotti(p) : {};
+      var dCiroAgenda = (typeof getDateInfettiviCiro === 'function') ? getDateInfettiviCiro(p) : { ecoIso: '2027-06-08', ecoOra: '09:15', ecoDisdettaFmt: '04/06/2027', prelievoIso: '2027-03-07', prelievoOra: '08:00', visitaIso: '2027-03-22', visitaOra: '10:00' };
       var hasDataScotti = !!(scottiAgenda && scottiAgenda.dataPrelievoConcordata);
       eventi.push({
         id: 'ev_ciro_scotti',
@@ -26793,9 +26905,9 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
         categoria: 'Strumentali',
         categoriaLabel: 'Ecografia di Sorveglianza Epatica',
         titolo: 'Ecografia Addome Superiore - Controllo (PO San Paolo)',
-        descrizione: 'Prenotazione CUP N. 1588303. Ricetta NRE: 160A24681691013 (Esenzione 016). Digiuno da 8 ore. Portare ecografie precedenti. Disdetta entro le ore 9:15 del 04/06/2027.',
-        data: '2027-06-08',
-        ora: '09:15',
+        descrizione: 'Prenotazione CUP N. 1588303. Ricetta NRE: 160A24681691013 (Esenzione 016). Digiuno da 8 ore. Portare ecografie precedenti. Disdetta entro le ore ' + dCiroAgenda.ecoOra + ' del ' + dCiroAgenda.ecoDisdettaFmt + '.',
+        data: dCiroAgenda.ecoIso,
+        ora: dCiroAgenda.ecoOra,
         luogo: 'Ospedale San Paolo Bari - Via Caposcardicchio (Gastroenterologia, Piano 5° Lato Est)',
         medico: 'Equipe Gastroenterologia PO San Paolo',
         nre: '160A24681691013',
@@ -26813,8 +26925,8 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
         categoriaLabel: 'Laboratorio Virologia & HBV DNA',
         titolo: 'Prelievo: HBV-DNA Quantitativo + HBsAg Reflex + Ematochimici',
         descrizione: 'Ricetta NRE 160A24681622426 (Esenzione 016). Validità 180 giorni con scadenza 20/03/2027.',
-        data: '2027-03-07',
-        ora: '08:00',
+        data: dCiroAgenda.prelievoIso,
+        ora: dCiroAgenda.prelievoOra,
         luogo: 'Centro Prelievi Policlinico Universitario di Bari',
         medico: 'Dott. Michele Milella / Prof.ssa Saracino',
         nre: '160A24681622426',
@@ -26832,8 +26944,8 @@ function calcolaRoadmapScadenzeTuttiPazienti() {
         categoriaLabel: 'Visita Specialistica Ospedaliera',
         titolo: 'Visita Infettivologica ed Epatologica di Controllo',
         descrizione: 'Ricetta NRE 160A24681622429. Visita semestrale Prof.ssa Saracino per piano Entecavir 0.5 mg.',
-        data: '2027-03-22',
-        ora: '10:00',
+        data: dCiroAgenda.visitaIso,
+        ora: dCiroAgenda.visitaOra,
         luogo: 'Policlinico di Bari - Clinica Malattie Infettive Universitaria',
         medico: 'Prof.ssa Annalisa Saracino',
         nre: '160A24681622429',
@@ -27539,10 +27651,9 @@ window.toggleStatoPrelievoInfettiviCiro = toggleStatoPrelievoInfettiviCiro;
 
 function inviaPromemoriaWhatsAppPrelievoCiro() {
   var p = (typeof getActivePaziente === 'function') ? getActivePaziente() : null;
-  var scheda = (typeof getSchedaCronicaAttivaPaziente === 'function') ? getSchedaCronicaAttivaPaziente() : null;
-  var dVisitaStr = (scheda && scheda.dataProssimaVisita && scheda.dataProssimaVisita !== '2027-02-23') ? scheda.dataProssimaVisita : '2027-03-22';
-  var dVis = new Date(dVisitaStr + 'T00:00:00');
-  var dLim = new Date(dVis.getTime() - 15 * 24 * 60 * 60 * 1000);
+  var dCiro = (typeof getDateInfettiviCiro === 'function') ? getDateInfettiviCiro(p) : { visitaIso: '2027-03-22', visitaOra: '10:00', prelievoIso: '2027-03-07' };
+  var dVis = new Date(dCiro.visitaIso + 'T00:00:00');
+  var dLim = new Date(dCiro.prelievoIso + 'T00:00:00');
   var dIni = new Date(dVis.getTime() - 22 * 24 * 60 * 60 * 1000);
 
   var fmt = function (d) {
@@ -27554,7 +27665,7 @@ function inviaPromemoriaWhatsAppPrelievoCiro() {
 
   var testo = '⚠️ *PROMEMORIA CLINICO POLICLINICO BARI - CIRO MILELLA*\n\n' +
     '🏥 *Follow-up Malattie Infettive & Epatologia (Prof.ssa Saracino)*\n' +
-    '📅 *Data Visita di Controllo:* ' + fmt(dVis) + ' ore 10:00\n\n' +
+    '📅 *Data Visita di Controllo:* ' + fmt(dVis) + ' ore ' + dCiro.visitaOra + '\n\n' +
     '🩸 *FASE 1: PRELIEVO SANGUE OBBLIGATORIO (T-15 GIORNI)*\n' +
     '• *Finestra consigliata:* dal ' + fmt(dIni) + ' al ' + fmt(dLim) + '\n' +
     '• *Ricetta NRE:* 160A24681622426 (Esenzione 016)\n' +

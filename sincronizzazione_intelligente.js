@@ -167,11 +167,39 @@ function mergeCareAssist(localCA, cloudCA) {
                 }
             });
             fusedP.terapie = Array.from(terMap.values());
+
+            // 3. Fondi Visite senza perdere modifiche mobile o PC
+            const cVis = Array.isArray(cP.visite) ? cP.visite : [];
+            const lVis = Array.isArray(locP.visite) ? locP.visite : [];
+            const visMap = new Map();
+            cVis.forEach(v => { if (v && v.id != null) visMap.set(String(v.id), v); });
+            lVis.forEach(v => {
+                if (!v || v.id == null) return;
+                const vId = String(v.id);
+                visMap.set(vId, visMap.has(vId) ? { ...visMap.get(vId), ...v } : v);
+            });
+            fusedP.visite = Array.from(visMap.values());
+
             allPazMap.set(pId, fusedP);
         }
     });
 
     merged.pazienti = Array.from(allPazMap.values());
+
+    // 4. Fondi _cestino mantenendo solo gli ultimi 30 giorni e massimo 100 elementi
+    const cCest = Array.isArray(cloudCA._cestino) ? cloudCA._cestino : [];
+    const lCest = Array.isArray(localCA._cestino) ? localCA._cestino : [];
+    const cestMap = new Map();
+    const limiteCestino = Date.now() - 30 * 86400000;
+    [...cCest, ...lCest].forEach(item => {
+        if (!item || !item.id) return;
+        if (item.ts && item.ts <= limiteCestino) return;
+        cestMap.set(String(item.id), item);
+    });
+    merged._cestino = Array.from(cestMap.values())
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+        .slice(0, 100);
+
     return merged;
 }
 
@@ -320,6 +348,7 @@ async function main() {
 
     } catch (err) {
         console.error('\n[ERRORE DURANTE LA SINCRONIZZAZIONE]:', err.message);
+        process.exit(1);
     }
 }
 
