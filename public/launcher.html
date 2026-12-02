@@ -4269,6 +4269,10 @@ body::-webkit-scrollbar,
         if (typeof caricaKpiStats === 'function') {
             caricaKpiStats();
         }
+        window.__suiteSearchCache = null;
+        if (typeof window.aggiornaVigileScadenzeSuite === 'function') {
+            window.aggiornaVigileScadenzeSuite();
+        }
     }
 
     function apriAdminLoginModal() { apriLoginModal(); }
@@ -8587,7 +8591,11 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
             const ricData = results[3].status === 'fulfilled' ? results[3].value : null;
 
             // 1. CareAssist Pro
-            const pazienti = (caData && Array.isArray(caData.pazienti)) ? caData.pazienti : [];
+            const pazientiRaw = (caData && Array.isArray(caData.pazienti)) ? caData.pazienti : [];
+            const permsBr = (typeof window.__getSuiteLauncherPerms === 'function') ? window.__getSuiteLauncherPerms() : null;
+            const pazienti = permsBr
+                ? (permsBr.canSeeApp('careassist') ? pazientiRaw.filter(p => permsBr.canSeePaziente(p)) : [])
+                : pazientiRaw;
             const numPaz = pazienti.length;
             let numTerapie = 0;
             pazienti.forEach(p => {
@@ -8831,6 +8839,62 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         return searchLoadingPromise;
     }
 
+    window.__getSuiteLauncherPerms = function() {
+        const role = localStorage.getItem('milella_role') || localStorage.getItem('milella_last_authenticated_role') || 'operatore';
+        if (role === 'admin') {
+            return {
+                isAdmin: true,
+                canSeeApp: () => true,
+                canSeePaziente: () => true
+            };
+        }
+        let pazAbilitati = [];
+        try {
+            const rawP = localStorage.getItem('milella_paz_abilitati') || localStorage.getItem('milella_last_authenticated_paz');
+            if (rawP) pazAbilitati = JSON.parse(rawP);
+            if (!Array.isArray(pazAbilitati)) pazAbilitati = [];
+        } catch (e) { pazAbilitati = []; }
+
+        let appAbilitate = [];
+        try {
+            const rawA = localStorage.getItem('milella_app_abilitate') || localStorage.getItem('milella_last_authenticated_apps');
+            if (rawA) appAbilitate = JSON.parse(rawA);
+            if (!Array.isArray(appAbilitate)) appAbilitate = [];
+        } catch (e) { appAbilitate = []; }
+
+        return {
+            isAdmin: false,
+            canSeeApp(key) {
+                if (!key) return true;
+                if (appAbilitate.includes('all')) return true;
+                if (!appAbilitate.length) return false;
+                const k = String(key).toLowerCase();
+                return appAbilitate.some(a => {
+                    const s = String(a || '').toLowerCase();
+                    return s === k || s === ('app_' + k) || s.includes(k);
+                });
+            },
+            canSeePaziente(p) {
+                if (!p) return false;
+                if (pazAbilitati.includes('all')) return true;
+                if (!pazAbilitati.length) return false;
+                if (pazAbilitati.includes(p.id)) return true;
+                const pNome = String(p.nome || '').trim().toLowerCase();
+                return pazAbilitati.some(pid => {
+                    if (!pid) return false;
+                    if (pid === p.id) return true;
+                    if (pid === 'paz_aldo' && pNome.includes('aldo')) return true;
+                    if (pid === 'paz_angela' && pNome.includes('angela')) return true;
+                    if (pid === 'paz_rosa' && pNome.includes('rosa')) return true;
+                    if (pid === 'paz_1793216119572' && pNome.includes('ciro')) return true;
+                    if (pid === 'paz_mariacarmela' && (pNome.includes('maria') || pNome.includes('carmela'))) return true;
+                    if (pid === 'paz_1794120705837' && (pNome.includes('gabriele') || pNome.includes('francesco'))) return true;
+                    return false;
+                });
+            }
+        };
+    };
+
     function renderUniversalSearchResults(query, cache) {
         const resEl = document.getElementById('suiteUniversalSearchResults');
         if (!resEl) return;
@@ -8842,28 +8906,40 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         }
         resEl.style.display = 'block';
 
-        const caMatches = (cache.careassist || []).filter(p =>
-            `${p.nome || ''} ${p.cognome || ''} ${p.patologie || ''} ${p.note || ''}`.toLowerCase().includes(q)
-        ).slice(0, 5);
+        const perms = window.__getSuiteLauncherPerms();
 
-        const ricMatches = (cache.ricette || []).filter(r =>
-            `${r.titolo || ''} ${r.categoria || ''} ${r.ingredienti || ''}`.toLowerCase().includes(q)
-        ).slice(0, 5);
+        const caMatches = perms.canSeeApp('careassist')
+            ? (cache.careassist || []).filter(p =>
+                perms.canSeePaziente(p) &&
+                `${p.nome || ''} ${p.cognome || ''} ${p.patologie || ''} ${p.note || ''}`.toLowerCase().includes(q)
+            ).slice(0, 5)
+            : [];
 
-        const invMatches = (cache.inventario || []).filter(a =>
-            `${a.nome || ''} ${a.posizione || ''} ${a.categoria || ''} ${a.note || ''}`.toLowerCase().includes(q)
-        ).slice(0, 5);
+        const ricMatches = perms.canSeeApp('ricettario')
+            ? (cache.ricette || []).filter(r =>
+                `${r.titolo || ''} ${r.categoria || ''} ${r.ingredienti || ''}`.toLowerCase().includes(q)
+            ).slice(0, 5)
+            : [];
+
+        const invMatches = perms.canSeeApp('inventario')
+            ? (cache.inventario || []).filter(a =>
+                `${a.nome || ''} ${a.posizione || ''} ${a.categoria || ''} ${a.note || ''}`.toLowerCase().includes(q)
+            ).slice(0, 5)
+            : [];
 
         const veiItems = [];
-        if (Array.isArray(cache.veicoli.spese)) {
-            cache.veicoli.spese.forEach(s => {
-                if (`${s.descrizione || ''} ${s.note || ''} ${s.data || ''}`.toLowerCase().includes(q)) {
-                    veiItems.push({ title: s.descrizione || 'Spesa officina', sub: `${s.data || ''} • €${s.costo || 0}` });
-                }
-            });
-        }
-        if (Array.isArray(cache.veicoli.scadenze)) {
-            cache.veicoli.scadenze.forEach(s => {
+        if (perms.canSeeApp('veicoli')) {
+            if (Array.isArray(cache.veicoli.spese)) {
+                cache.veicoli.spese.forEach(s => {
+                    if (`${s.descrizione || ''} ${s.note || ''} ${s.data || ''}`.toLowerCase().includes(q)) {
+                        veiItems.push({ title: s.descrizione || 'Spesa officina', sub: `${s.data || ''} • €${s.costo || 0}` });
+                    }
+                });
+            }
+            const rawVeiScad = Array.isArray(cache.veicoli.scadenze)
+                ? cache.veicoli.scadenze
+                : (cache.veicoli.scadenze ? Object.values(cache.veicoli.scadenze) : []);
+            rawVeiScad.forEach(s => {
                 if (`${s.titolo || s.tipo || s.descrizione || ''} ${s.data || s.scadenza || ''}`.toLowerCase().includes(q)) {
                     veiItems.push({ title: s.titolo || s.tipo || s.descrizione || 'Scadenza', sub: s.data || s.scadenza || '' });
                 }
@@ -8960,9 +9036,10 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const alerts = [];
+        const perms = window.__getSuiteLauncherPerms();
 
         // 1. VEICOLI: assicurazione, revisione, bollo (entro 45 giorni o scadute)
-        const rawScad = veiData && veiData.scadenze
+        const rawScad = (perms.canSeeApp('veicoli') && veiData && veiData.scadenze)
             ? (Array.isArray(veiData.scadenze) ? veiData.scadenze : Object.values(veiData.scadenze))
             : [];
         rawScad.forEach(s => {
@@ -8986,10 +9063,10 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
             }
         });
 
-        // 2. CAREASSIST PRO: visite entro 7 giorni e scorte farmaci <= 5
-        const pazienti = (caData && Array.isArray(caData.pazienti)) ? caData.pazienti : [];
+        // 2. CAREASSIST PRO: visite entro 7 giorni e scorte farmaci <= 5 (solo pazienti autorizzati)
+        const pazienti = (perms.canSeeApp('careassist') && caData && Array.isArray(caData.pazienti)) ? caData.pazienti : [];
         pazienti.forEach(p => {
-            if (!p) return;
+            if (!p || !perms.canSeePaziente(p)) return;
             const nome = p.nome || 'Assistito';
             const href = '/careassist/index.html?paziente=' + encodeURIComponent(p.id || nome);
 
@@ -9034,7 +9111,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         });
 
         // 3. PROGETTO SALUTE: controllo ultima pesata (> 3 giorni)
-        if (salData) {
+        if (perms.canSeeApp('salute') && salData) {
             const logsCiro = parseSaluteLogsVigile(salData.weightLog_io);
             if (logsCiro.length > 0) {
                 const last = logsCiro[logsCiro.length - 1];
@@ -9086,7 +9163,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
                 badgeEl.style.borderColor = 'rgba(16,185,129,0.45)';
             }
             if (boxEl) boxEl.style.borderColor = 'rgba(16,185,129,0.38)';
-            listEl.innerHTML = `<div style="font-size:12.5px; color:#a7f3d0; font-weight:600;">🟢 Tutto sotto controllo su CareAssist, Veicoli e Salute! Nessuna scadenza imminente.</div>`;
+            listEl.innerHTML = `<div style="font-size:12.5px; color:#a7f3d0; font-weight:600;">🟢 Tutto sotto controllo! Nessuna scadenza imminente per il tuo profilo.</div>`;
             return;
         }
 
