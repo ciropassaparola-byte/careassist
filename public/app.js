@@ -225,7 +225,7 @@ async function init() {
 
 async function fetchInventory() {
     try {
-        const res = await fetch(`${API_BASE}/inventory`);
+        const res = await fetch(`${API_BASE}/inventory`, { cache: 'no-store' });
         const rawText = await res.text();
         lastInventoryHash = rawText;
         inventario = JSON.parse(rawText);
@@ -361,11 +361,14 @@ btnAddLocation.addEventListener('click', async () => {
 async function saveInventory() {
     localStorage.setItem('inventario_cache', JSON.stringify(inventario));
     try {
-        await fetch(`${API_BASE}/inventory`, {
+        const res = await fetch(`${API_BASE}/inventory`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(inventario)
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        localStorage.removeItem('inventario_sync_pending');
+        localStorage.removeItem('inventario_deleted_ids');
     } catch (e) {
         showToast('Sei offline. Modifiche salvate localmente.');
         localStorage.setItem('inventario_sync_pending', 'true');
@@ -521,6 +524,12 @@ async function deleteItem(id, photoPath) {
     
     const itemToDelete = inventario.find(i => i.id === id);
     if(itemToDelete) logHistory('Eliminato', itemToDelete.nome);
+
+    try {
+        const delIds = JSON.parse(localStorage.getItem('inventario_deleted_ids') || '[]');
+        if (!delIds.includes(id)) delIds.push(id);
+        localStorage.setItem('inventario_deleted_ids', JSON.stringify(delIds));
+    } catch (e) {}
 
     inventario = inventario.filter(item => item.id !== id);
     await saveInventory();
@@ -920,13 +929,14 @@ async function syncPendingData() {
     if (localStorage.getItem('inventario_sync_pending') === 'true') {
         try {
             // Unisci i dati locali con quelli sul server per evitare perdite di dati
-            const serverRes = await fetch(`${API_BASE}/inventory`);
+            const serverRes = await fetch(`${API_BASE}/inventory`, { cache: 'no-store' });
             const serverData = await serverRes.json();
             const localData = JSON.parse(localStorage.getItem('inventario_cache') || '[]');
+            const delIds = new Set(JSON.parse(localStorage.getItem('inventario_deleted_ids') || '[]').map(String));
             
             const mergedMap = new Map();
-            serverData.forEach(item => mergedMap.set(item.id, item));
-            localData.forEach(item => mergedMap.set(item.id, item));
+            serverData.forEach(item => { if (item && !delIds.has(String(item.id))) mergedMap.set(item.id, item); });
+            localData.forEach(item => { if (item && !delIds.has(String(item.id))) mergedMap.set(item.id, item); });
             
             const mergedArray = Array.from(mergedMap.values());
             mergedArray.sort((a, b) => b.id - a.id);
@@ -938,6 +948,7 @@ async function syncPendingData() {
             });
             if (res.ok) {
                 localStorage.removeItem('inventario_sync_pending');
+                localStorage.removeItem('inventario_deleted_ids');
                 inventario = mergedArray;
                 localStorage.setItem('inventario_cache', JSON.stringify(mergedArray));
                 renderGrid(document.getElementById('ricerca').value);

@@ -350,14 +350,21 @@ let AppData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultVeicoliDat
 function saveAppData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(AppData));
   renderAll();
-  // Sincronizza su server in background
+  // Sincronizza su server in background con coda offline
   try {
     fetch('/api/veicoli/data', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(AppData)
-    }).catch(() => {});
-  } catch(e) {}
+    }).then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      localStorage.removeItem('veicoli_pending_sync');
+    }).catch(() => {
+      localStorage.setItem('veicoli_pending_sync', 'true');
+    });
+  } catch(e) {
+    localStorage.setItem('veicoli_pending_sync', 'true');
+  }
 }
 
 async function caricaDatiDaServer() {
@@ -365,10 +372,10 @@ async function caricaDatiDaServer() {
     const res = await fetch('/api/veicoli/data', { cache: 'no-store' });
     if (res.ok) {
       const serverData = await res.json();
-      if (serverData && (serverData.rifornimenti?.length > 0 || serverData.spese?.length > 0)) {
+      if (serverData && (serverData.rifornimenti?.length > 0 || serverData.spese?.length > 0 || serverData.rimborsiMesi?.length > 0)) {
         // Unisci mantenendo eventuali record salvati di recente in locale
         const localData = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (localData && localData.rifornimenti) {
+        if (localData) {
           const mapRif = new Map();
           (serverData.rifornimenti || []).forEach(r => mapRif.set(String(r.id), r));
           (localData.rifornimenti || []).forEach(r => mapRif.set(String(r.id), r));
@@ -378,16 +385,34 @@ async function caricaDatiDaServer() {
           (serverData.spese || []).forEach(s => mapSpese.set(String(s.id), s));
           (localData.spese || []).forEach(s => mapSpese.set(String(s.id), s));
           serverData.spese = Array.from(mapSpese.values()).sort((a,b) => (b.data || '').localeCompare(a.data || ''));
+
+          const mapRim = new Map();
+          (serverData.rimborsiMesi || []).forEach(m => mapRim.set(String(m.id || m.mese || m.label), m));
+          (localData.rimborsiMesi || []).forEach(m => mapRim.set(String(m.id || m.mese || m.label), m));
+          if (mapRim.size > 0) serverData.rimborsiMesi = Array.from(mapRim.values());
         }
         AppData = serverData;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(AppData));
         renderAll();
+
+        if (localStorage.getItem('veicoli_pending_sync') === 'true') {
+          try {
+            const pRes = await fetch('/api/veicoli/data', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(AppData)
+            });
+            if (pRes.ok) localStorage.removeItem('veicoli_pending_sync');
+          } catch (ePush) {}
+        }
       }
     }
   } catch(e) {
     console.warn('Offline mode: uso dati cache locali');
   }
 }
+
+window.addEventListener('online', () => { caricaDatiDaServer(); });
 
 function switchView(tabName, btnElem) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));

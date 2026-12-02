@@ -4668,12 +4668,15 @@
                         body: JSON.stringify(payload)
                     });
                     if (resp.ok) {
+                        localStorage.removeItem('salute_pending_sync');
                         showSyncIndicator('ok');
                         console.log('[Salute Cloud] ✅ Sincronizzazione completata:', Object.keys(payload).length, 'chiavi');
                     } else {
+                        _origSetItem('salute_pending_sync', 'true');
                         showSyncIndicator('error');
                     }
                 } catch (e) {
+                    _origSetItem('salute_pending_sync', 'true');
                     showSyncIndicator('error');
                     console.warn('[Salute Cloud] Offline, dati salvati localmente:', e.message);
                 }
@@ -4699,6 +4702,13 @@
             // ── Salva prima di chiudere/navigare ─────────────────────────────
             window.addEventListener('beforeunload', function () {
                 syncToCloud();
+            });
+
+            // ── Auto-riallineamento al ritorno della connessione ────────────
+            window.addEventListener('online', async function () {
+                console.log('[Salute Cloud] Connessione tornata: fusione e sincronizzazione automatica...');
+                await loadFromCloud();
+                await syncToCloud();
             });
 
             // ── Esponi funzione globale per uso manuale ───────────────────────

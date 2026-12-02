@@ -333,6 +333,66 @@
       "rimborsi": 380,
       "benzina": 191.97,
       "netto": 188.03
+    },
+    {
+      "mese": "Gennaio 2026",
+      "rimborsi": 131.31,
+      "benzina": 32.7,
+      "netto": 98.61
+    },
+    {
+      "mese": "Febbraio 2026",
+      "rimborsi": 398.3,
+      "benzina": 99.18,
+      "netto": 299.12
+    },
+    {
+      "mese": "Marzo 2026",
+      "rimborsi": 319.38,
+      "benzina": 79.53,
+      "netto": 239.85
+    },
+    {
+      "mese": "Aprile 2026",
+      "rimborsi": 239.28,
+      "benzina": 59.58,
+      "netto": 119.7
+    },
+    {
+      "mese": "Maggio 2026",
+      "rimborsi": 280,
+      "benzina": 212.88,
+      "netto": 67.12
+    },
+    {
+      "mese": "Giugno 2026",
+      "rimborsi": 496.04,
+      "benzina": 226.42,
+      "netto": 269.62
+    },
+    {
+      "mese": "Luglio 2026",
+      "rimborsi": 305.6,
+      "benzina": 224.81,
+      "netto": 80.79
+    },
+    {
+      "mese": "Agosto 2026",
+      "rimborsi": 128.1,
+      "benzina": 33.08,
+      "netto": 95.02
+    },
+    {
+      "mese": "Settembre 2026",
+      "rimborsi": 310,
+      "benzina": 165.88,
+      "netto": 144.12
+    },
+    {
+      "mese": "Ottobre 2026",
+      "rimborsi": 380,
+      "benzina": 191.97,
+      "netto": 188.03
     }
   ],
   "scadenze": {
