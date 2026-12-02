@@ -220,6 +220,12 @@
                 #suite-sync-pill { bottom: 84px; left: 12px; }
                 #suite-sync-popover { bottom: 122px; left: 12px; }
             }
+            body:has(.modal-overlay.active) #suite-sync-pill,
+            body:has(.modal-overlay.active) #suite-sync-popover,
+            body:has(.focus-overlay.active) #suite-sync-pill,
+            body:has(.focus-overlay.active) #suite-sync-popover {
+                display: none !important;
+            }
             @media print {
                 #suite-sync-pill, #suite-sync-popover { display: none !important; }
             }

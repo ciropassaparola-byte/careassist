@@ -77,6 +77,7 @@ function checkSyntax() {
             const html = fs.readFileSync(full, 'utf8');
             let m;
             let count = 0;
+            re.lastIndex = 0;
             while ((m = re.exec(html)) !== null) {
                 count++;
                 new vm.Script(m[1], { filename: rel + '#script_' + count });

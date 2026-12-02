@@ -1413,7 +1413,7 @@ input[type="text"],.form-group input,
     font-style: italic;
 }
 .view-actions {
-    padding: 1.5rem 3rem;
+    padding: 1.5rem 2.5rem 2.5rem 2.5rem;
     background: #FFFFFF;
     border-top: 1px solid var(--border);
 }
@@ -2101,6 +2101,10 @@ html.dark-mode .image-preview {
 }
 #shoppingCartFab:hover {
     transform: scale(1.1);
+}
+body:has(.modal-overlay.active) #shoppingCartFab,
+body:has(.focus-overlay.active) #shoppingCartFab {
+    display: none !important;
 }
 #shoppingCartBadge {
     position: absolute;
