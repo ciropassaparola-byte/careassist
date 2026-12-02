@@ -44,6 +44,7 @@ function checkSyntax() {
         'public/app.js',
         'public/suite_nav.js',
         'public/suite_security_gate.js',
+        'public/suite_shield.js',
         'public/careassist/app.js',
         'public/careassist/sw.js',
         'public/veicoli_mobile/app.js',
@@ -65,7 +66,9 @@ function checkSyntax() {
         'public/launcher.html',
         'public/salute/index.html',
         'public/careassist/turni.html',
-        'public/ricettario/index.html'
+        'public/ricettario/index.html',
+        'public/veicoli_mobile/index.html',
+        'public/inventario.html'
     ];
     const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
     for (const rel of htmlFiles) {
@@ -101,8 +104,12 @@ function checkParity() {
         'public/app.js',
         'public/suite_nav.js',
         'public/suite_security_gate.js',
+        'public/suite_shield.js',
+        'public/inventario.html',
+        'public/style.css',
         'public/salute/index.html',
         'public/veicoli_mobile/app.js',
+        'public/veicoli_mobile/index.html',
         'public/ricettario/app.js',
         'public/ricettario/index.html',
         'public/ricettario/style.css',
@@ -206,7 +213,7 @@ async function checkHttpServer() {
         }
 
         // App raggiungibili
-        const appPaths = ['/launcher.html', '/careassist/index.html', '/salute/', '/veicoli_mobile/', '/ricettario/', '/ricettario/style.css', '/ricettario/app.js'];
+        const appPaths = ['/launcher.html', '/careassist/index.html', '/salute/', '/veicoli_mobile/', '/ricettario/', '/ricettario/style.css', '/ricettario/app.js', '/suite_shield.js', '/inventario.html', '/style.css'];
         for (const p of appPaths) {
             const r = await httpReq(PORT, 'GET', p);
             if (r.status === 200) pass('App GET ' + p, 'HTTP 200');

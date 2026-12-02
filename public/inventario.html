@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventario Attrezzi - C. Milella</title>
+    <meta name="theme-color" content="#07172c">
+    <title>Inventario Attrezzi - Suite Executive C. Milella</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="html5-qrcode.min.js" type="text/javascript"></script>
     <script src="qrcode.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=3">
     <link rel="manifest" href="manifest.json">
     <script src="/suite_security_gate.js?v=1"></script>
 </head>
@@ -19,8 +20,10 @@
         <header class="top-nav">
             <div class="logo">
                 <span class="logo-icon">🛠️</span>
-                <h1>INVENTARIO <span>ATTREZZI</span></h1>
-        <div style="font-size: 0.8rem; font-weight: 800; color: #f59e0b; margin-top: 2px;">👑 CIRO MILELLA</div>
+                <div>
+                    <h1>INVENTARIO <span>ATTREZZI</span></h1>
+                    <div style="font-size: 0.72rem; font-weight: 800; color: #fde68a; letter-spacing: 0.5px;">👑 CIRO MILELLA • SUITE EXECUTIVE</div>
+                </div>
             </div>
             <div style="display: flex; gap: 15px; align-items: center;">
                 <button id="btnOpenBackupFolder" style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'" title="Apri cartella dei salvataggi">
@@ -327,7 +330,7 @@
     <!-- Notification Toast -->
     <div id="toast" class="toast">Notifica</div>
 
-    <script src="app.js?v=15"></script>
+    <script src="app.js?v=16"></script>
     <script>
         // Funzione globale per aprire l'immagine
         window.openImageModal = function(src) {
@@ -558,6 +561,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js"></script>
+    <script src="/suite_shield.js?v=2"></script>
 </body>
 </html>

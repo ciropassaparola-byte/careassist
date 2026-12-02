@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Flotta Veicoli & Spese - Mobile Edition</title>
+  <meta name="theme-color" content="#07172c">
+  <title>Flotta Veicoli & Spese - Suite Executive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -23,56 +24,67 @@
     }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans',sans-serif; -webkit-tap-highlight-color:transparent; }
     body {
-      background: #f0f4f8;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px 14px 90px;
+      padding: 0 0 90px;
       overflow-x: hidden;
     }
     
-    /* TOP HEADER */
+    /* TOP HEADER EXECUTIVE SUITE */
     .top-header {
+      background: linear-gradient(180deg, #07172c 0%, #0c213d 60%, #0d284a 100%);
+      color: #ffffff;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 4px 20px rgba(2, 6, 23, 0.35);
+      position: sticky;
+      top: 0;
+      z-index: 600;
+      gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      background: #e8f4fc;
-      border: 1.5px solid #d0e8f8;
-      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25) 0%, rgba(14, 165, 233, 0.1) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
     }
     .brand-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
-      color: var(--segugio-blue);
-      line-height: 1.1;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
     }
-    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .brand-sub { font-size: 10px; color: #94a3b8; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
     .btn-suite {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
       font-weight: 800;
       font-size: 11.5px;
-      padding: 8px 14px;
-      border-radius: 20px;
+      padding: 8px 13px;
+      border-radius: 12px;
       text-decoration: none;
       display: flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
-      border: 1px solid #38bdf8;
+      box-shadow: 0 3px 10px rgba(2, 6, 23, 0.25);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* SUMMARY TILES (SEGUGIO COCKPIT) */
@@ -271,17 +283,19 @@
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- HEADER EXECUTIVE SUITE -->
   <header class="top-header">
     <div class="brand">
       <div class="brand-icon">🚗</div>
       <div>
         <div class="brand-title">Flotta & Veicoli</div>
-        <div class="brand-sub">Controllo Spese &bull; <span style="color:#f59e0b; font-weight:800;">👑 CIRO MILELLA</span></div>
+        <div class="brand-sub"><span style="color:#fde68a;">👑 CIRO MILELLA</span> • SUITE EXECUTIVE</div>
       </div>
     </div>
-    <a href="/launcher.html" class="btn-suite">👑 Ciro Milella</a>
+    <a href="/launcher.html" class="btn-suite">🏠 Menu</a>
   </header>
+
+  <div class="veicoli-main-wrap" style="padding: 14px 14px 0; max-width: 960px; margin: 0 auto;">
 
   <!-- STATS TILES LIVE -->
   <div class="summary-grid">
@@ -363,10 +377,11 @@
 
   <!-- VISTA 4: SCADENZE DOCUMENTI -->
   <div id="view-scadenze" class="section-view">
-    <button class="btn-quick-add" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); margin-bottom: 14px;" onclick="apriModalModificaScadenze()">Ô£Å´©Å Modifica Date & Stato Scadenze</button>
+    <button class="btn-quick-add" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); margin-bottom: 14px;" onclick="apriModalModificaScadenze()">✏️ Modifica Date & Stato Scadenze</button>
     <div id="list-scadenze">
-      <!-- Generato dinamicamente da app.js?v=1793633916766 -->
+      <!-- Generato dinamicamente da app.js?v=1796226000000 -->
     </div>
+  </div>
   </div>
 
   
@@ -636,7 +651,7 @@
     </button>
   </nav>
 
-  <script src="app.js?v=1793633916766"></script>
+  <script src="app.js?v=1796226000000"></script>
 
   <!-- MODALE PROGRESSO OCR VEICOLI -->
   <div id="veicoli-ocr-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(5,10,22,0.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); z-index:999999; align-items:center; justify-content:center; padding:16px;">
@@ -652,6 +667,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js"></script>
+    <script src="/suite_shield.js?v=2"></script>
 </body>
 </html>

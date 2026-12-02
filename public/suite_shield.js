@@ -146,4 +146,225 @@
             return false;
         }
     }, true);
+
+    // ==============================================================================
+    // 3. SEMAFORO SYNC GLOBALE SU TUTTE LE APP (🟢 Cloud OK / 🟡 In attesa / 🔴 Offline)
+    // ==============================================================================
+    function initSuiteSyncSemaforo() {
+        if (window.__suiteSyncBadgeInit) return;
+        window.__suiteSyncBadgeInit = true;
+
+        const syncStyle = document.createElement('style');
+        syncStyle.id = 'suite-sync-semaforo-style';
+        syncStyle.textContent = `
+            #suite-sync-pill {
+                position: fixed;
+                bottom: 16px;
+                left: 16px;
+                z-index: 950;
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 6px 12px;
+                border-radius: 20px;
+                background: rgba(7, 23, 44, 0.92);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(56, 189, 248, 0.35);
+                color: #f8fafc;
+                font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+                font-size: 11px;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: 0 6px 18px rgba(2, 6, 23, 0.42);
+                transition: transform 0.15s, border-color 0.25s;
+                user-select: none;
+            }
+            #suite-sync-pill:hover {
+                transform: translateY(-1px);
+            }
+            #suite-sync-pill .sync-dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+            #suite-sync-pill.state-ok { border-color: rgba(16, 185, 129, 0.55); }
+            #suite-sync-pill.state-ok .sync-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+            #suite-sync-pill.state-pending { border-color: rgba(245, 158, 11, 0.7); }
+            #suite-sync-pill.state-pending .sync-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+            #suite-sync-pill.state-offline { border-color: rgba(239, 68, 68, 0.7); }
+            #suite-sync-pill.state-offline .sync-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+            #suite-sync-pill.state-local { border-color: rgba(56, 189, 248, 0.6); }
+            #suite-sync-pill.state-local .sync-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+
+            #suite-sync-popover {
+                position: fixed;
+                bottom: 54px;
+                left: 16px;
+                z-index: 951;
+                width: 280px;
+                max-width: calc(100vw - 32px);
+                background: linear-gradient(145deg, #07172c 0%, #0f2544 100%);
+                border: 1.5px solid rgba(56, 189, 248, 0.4);
+                border-radius: 16px;
+                padding: 13px 14px;
+                color: #f8fafc;
+                font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+                font-size: 12px;
+                box-shadow: 0 16px 40px rgba(2, 6, 23, 0.7);
+                display: none;
+            }
+            #suite-sync-popover.open { display: block; }
+            @media (max-width: 900px) {
+                #suite-sync-pill { bottom: 84px; left: 12px; }
+                #suite-sync-popover { bottom: 122px; left: 12px; }
+            }
+            @media print {
+                #suite-sync-pill, #suite-sync-popover { display: none !important; }
+            }
+        `;
+        document.head.appendChild(syncStyle);
+
+        const PENDING_KEYS = [
+            { key: 'salute_pending_sync', label: 'Progetto Salute' },
+            { key: 'veicoli_pending_sync', label: 'Flotta & Veicoli' },
+            { key: 'ricette_sync_pending', label: 'Il Ricettario' },
+            { key: 'inventario_sync_pending', label: 'Inventario Attrezzi' },
+            { key: 'posizioni_sync_pending', label: 'Posizioni Inventario' },
+            { key: 'careassist_pending_sync', label: 'CareAssist Pro' },
+            { key: 'careassist_sync_pending', label: 'CareAssist Pro' }
+        ];
+
+        function getPendingModules() {
+            const found = [];
+            try {
+                PENDING_KEYS.forEach(item => {
+                    const val = localStorage.getItem(item.key);
+                    if (val === 'true' || val === '1') {
+                        if (!found.includes(item.label)) found.push(item.label);
+                    }
+                });
+            } catch (e) {}
+            return found;
+        }
+
+        function mountSemaforo() {
+            if (!document.body || document.getElementById('suite-sync-pill')) return;
+
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.id = 'suite-sync-pill';
+            pill.className = 'state-ok';
+            pill.title = 'Stato sincronizzazione Cloud della Suite';
+            pill.innerHTML = '<span class="sync-dot"></span><span id="suite-sync-pill-text">Cloud OK</span>';
+
+            const pop = document.createElement('div');
+            pop.id = 'suite-sync-popover';
+            pop.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:6px;">
+                    <strong style="color:#bae6fd;font-size:12.5px;">📡 Stato Dati & Cloud</strong>
+                    <button type="button" id="suite-sync-close" style="background:none;border:none;color:#94a3b8;font-size:15px;cursor:pointer;">✕</button>
+                </div>
+                <div id="suite-sync-detail" style="color:#e2e8f0;line-height:1.45;margin-bottom:10px;">Verifica in corso...</div>
+                <button type="button" id="suite-sync-now-btn" style="width:100%;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;font-size:11.5px;cursor:pointer;">🔄 Verifica & Sincronizza Ora</button>
+            `;
+
+            document.body.appendChild(pill);
+            document.body.appendChild(pop);
+
+            pill.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                pop.classList.toggle('open');
+                checkSyncState();
+            });
+            document.getElementById('suite-sync-close')?.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                pop.classList.remove('open');
+            });
+            document.addEventListener('click', (ev) => {
+                if (pop.classList.contains('open') && !pop.contains(ev.target) && ev.target !== pill) {
+                    pop.classList.remove('open');
+                }
+            });
+            document.getElementById('suite-sync-now-btn')?.addEventListener('click', async () => {
+                try { window.dispatchEvent(new Event('online')); } catch (e) {}
+                await checkSyncState();
+            });
+
+            let checking = false;
+            async function checkSyncState() {
+                if (checking) return;
+                checking = true;
+                const textEl = document.getElementById('suite-sync-pill-text');
+                const detailEl = document.getElementById('suite-sync-detail');
+                const pending = getPendingModules();
+
+                if (window.location.protocol === 'file:') {
+                    pill.className = 'state-local';
+                    if (textEl) textEl.textContent = 'USB Locale';
+                    if (detailEl) detailEl.textContent = 'Modalità offline da file locale USB.';
+                    checking = false;
+                    return;
+                }
+
+                let serverReachable = false;
+                if (navigator.onLine !== false) {
+                    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+                    try {
+                        const res = await fetch('/ping', {
+                            cache: 'no-store',
+                            signal: controller ? controller.signal : undefined
+                        });
+                        if (res && res.ok) serverReachable = true;
+                    } catch (e) {
+                        serverReachable = false;
+                    } finally {
+                        if (timer) clearTimeout(timer);
+                    }
+                }
+
+                const nowStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if (!serverReachable) {
+                    pill.className = 'state-offline';
+                    if (textEl) textEl.textContent = pending.length ? `Offline (${pending.length})` : 'Offline';
+                    if (detailEl) {
+                        detailEl.innerHTML = pending.length
+                            ? `🔴 <strong>Connessione assente.</strong><br>Modifiche salvate sul dispositivo in attesa di invio: <span style="color:#fde68a;">${pending.join(', ')}</span>.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`
+                            : `🔴 <strong>Server non raggiungibile.</strong> Puoi continuare a lavorare offline in sicurezza.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`;
+                    }
+                } else if (pending.length > 0) {
+                    pill.className = 'state-pending';
+                    if (textEl) textEl.textContent = `In attesa (${pending.length})`;
+                    if (detailEl) {
+                        detailEl.innerHTML = `🟡 <strong>Rete attiva:</strong> ci sono modifiche locali in coda per <span style="color:#fde68a;">${pending.join(', ')}</span>.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`;
+                    }
+                } else {
+                    pill.className = 'state-ok';
+                    if (textEl) textEl.textContent = 'Cloud OK';
+                    if (detailEl) {
+                        detailEl.innerHTML = `🟢 <strong>Tutto al sicuro!</strong> Server Cloud connesso e nessuna modifica in sospeso.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`;
+                    }
+                }
+                checking = false;
+            }
+
+            setTimeout(checkSyncState, 600);
+            window.addEventListener('online', checkSyncState);
+            window.addEventListener('offline', checkSyncState);
+            window.addEventListener('storage', checkSyncState);
+            window.addEventListener('focus', checkSyncState);
+            setInterval(() => {
+                if (document.visibilityState === 'visible') checkSyncState();
+            }, 20000);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', mountSemaforo);
+        } else {
+            mountSemaforo();
+        }
+    }
+    initSuiteSyncSemaforo();
 })();

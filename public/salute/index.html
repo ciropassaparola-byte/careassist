@@ -1637,23 +1637,28 @@
 
                     <!-- 🍽️ VISTA RAPIDA "COSA C'È NEL PIATTO OGGI" -->
                     <div id="today-meal-box-{PROF}" style="margin-top:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:14px 16px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
                             <div style="display:flex; align-items:center; gap:6px;">
                                 <span style="font-size:1.2rem;">🥗</span>
                                 <span style="font-size:0.95rem; font-weight:800; color:#f8fafc;" id="today-meal-dayname-{PROF}">Menù di Oggi</span>
                             </div>
-                            <button type="button" onclick="document.getElementById('weekly-menu-{PROF}')?.scrollIntoView({behavior:'smooth'})" style="background:transparent; color:#38bdf8; border:1px solid #38bdf8; padding:3px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">
-                                📅 Tutta la Settimana ➔
-                            </button>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <button type="button" onclick="window.location.href='/ricettario/?filter=healthy&from=salute'" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:4px 10px; border-radius:8px; font-size:0.74rem; font-weight:800; cursor:pointer;">💚 Ricette Dieta (Elsa)</button>
+                                <button type="button" onclick="document.getElementById('weekly-menu-{PROF}')?.scrollIntoView({behavior:'smooth'})" style="background:transparent; color:#38bdf8; border:1px solid #38bdf8; padding:3px 10px; border-radius:8px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                                    📅 Tutta la Settimana ➔
+                                </button>
+                            </div>
                         </div>
                         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
                             <div style="background:rgba(15,23,42,0.6); padding:10px 12px; border-radius:10px; border-left:4px solid #10b981;">
                                 <div style="font-size:0.78rem; font-weight:800; color:#34d399; text-transform:uppercase; margin-bottom:4px;">☀️ Pranzo (13:30)</div>
                                 <div id="today-lunch-{PROF}" style="font-size:0.9rem; color:#e2e8f0; line-height:1.4;">Caricamento pasto...</div>
+                                <button type="button" onclick="apriRicettarioDaPasto('{PROF}', 'lunch')" style="margin-top:6px; background:rgba(245,158,11,0.16); color:#fde68a; border:1px solid rgba(251,191,36,0.45); padding:3px 9px; border-radius:8px; font-size:0.72rem; font-weight:700; cursor:pointer;">🍳 Cerca nel Ricettario con Elsa</button>
                             </div>
                             <div style="background:rgba(15,23,42,0.6); padding:10px 12px; border-radius:10px; border-left:4px solid #38bdf8;">
                                 <div style="font-size:0.78rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; margin-bottom:4px;">🌙 Cena (20:00)</div>
                                 <div id="today-dinner-{PROF}" style="font-size:0.9rem; color:#e2e8f0; line-height:1.4;">Caricamento pasto...</div>
+                                <button type="button" onclick="apriRicettarioDaPasto('{PROF}', 'dinner')" style="margin-top:6px; background:rgba(245,158,11,0.16); color:#fde68a; border:1px solid rgba(251,191,36,0.45); padding:3px 9px; border-radius:8px; font-size:0.72rem; font-weight:700; cursor:pointer;">🍳 Cerca nel Ricettario con Elsa</button>
                             </div>
                         </div>
                     </div>
@@ -4884,8 +4889,32 @@
     </nav>
 
 
+    <script>
+        window.apriRicettarioDaPasto = function(prof, mealType) {
+            try {
+                const elId = mealType === 'dinner' ? ('today-dinner-' + prof) : ('today-lunch-' + prof);
+                const el = document.getElementById(elId);
+                const rawText = (el ? el.textContent : '') || '';
+                const stopWords = new Set(['con', 'del', 'della', 'dello', 'dei', 'degli', 'delle', 'alla', 'alle', 'allo', 'olio', 'evo', 'pane', 'cucch', 'cucchiai', 'cucchiaio', 'grammi', 'pasto', 'caricamento', 'nessun', 'oggi', 'pranzo', 'cena', 'circa', 'meta']);
+                const cleaned = rawText
+                    .toLowerCase()
+                    .replace(/\b\d+(?:[.,]\d+)?\s*(?:g|gr|kg|ml|l|cucch\.?|pz)?\b/gi, ' ')
+                    .replace(/[^a-zàèéìòù\s]/gi, ' ');
+                const words = cleaned.split(/\s+/).filter(w => w.length > 3 && !stopWords.has(w));
+                const keyword = words[0] || '';
+                if (keyword) {
+                    window.location.href = '/ricettario/?from=salute&q=' + encodeURIComponent(keyword);
+                } else {
+                    window.location.href = '/ricettario/?from=salute&filter=healthy';
+                }
+            } catch (e) {
+                window.location.href = '/ricettario/?from=salute&filter=healthy';
+            }
+        };
+    </script>
+
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js"></script>
+    <script src="/suite_shield.js?v=2"></script>
 </body>
 
 </html>

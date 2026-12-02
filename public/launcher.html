@@ -1631,6 +1631,10 @@ body::-webkit-scrollbar,
                     <span id="icoVoceGuidaGlobale" class="chip-icon">🔊</span>
                     <span id="txtVoceGuidaGlobale" class="chip-label">💡 A cosa serve (Elsa)</span>
                 </button>
+                <button id="btnBriefingMattinoElsa" type="button" onclick="toggleBriefingMattinoElsa()" class="top-action-chip" style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:#0f172a; font-weight:800; border:1px solid #fde68a; box-shadow:0 3px 12px rgba(245,158,11,0.35); cursor:pointer;" title="Ascolta con Elsa il riepilogo live della giornata da tutte le app">
+                    <span id="icoBriefingElsa" class="chip-icon">☀️</span>
+                    <span id="txtBriefingElsa" class="chip-label">Briefing Mattino (Elsa)</span>
+                </button>
                 <button id="btnAnagraficaPazientiSuite" onclick="apriAnagraficaCentraleModal()" class="top-action-chip chip-pazienti admin-only-btn" style="display:none;">
                     <span class="chip-icon">👥</span>
                     <span class="chip-label">Anagrafica Pazienti</span>
@@ -1666,6 +1670,21 @@ body::-webkit-scrollbar,
                     <span id="installBtnText" class="chip-label">Installa App</span>
                 </button>
             </div>
+        </div>
+
+        <!-- PANNELLO BRIEFING MATTUTINO CON ELSA -->
+        <div id="briefingElsaPanel" style="display:none; width:100%; max-width:1360px; margin:0 auto 1.4rem auto; background:linear-gradient(135deg, #07172c 0%, #0f2544 70%, #1e3a5f 100%); border:1.5px solid rgba(251,191,36,0.48); border-radius:20px; padding:16px 20px; box-shadow:0 14px 36px rgba(2,6,23,0.55); box-sizing:border-box;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:1.5rem;">☀️</span>
+                    <div>
+                        <div style="font-size:0.98rem; font-weight:800; color:#fde68a;">Briefing della Giornata con Elsa HD</div>
+                        <div id="briefingElsaStatus" style="font-size:0.82rem; color:#bae6fd; font-weight:600;">⏳ Raccolta dati in corso...</div>
+                    </div>
+                </div>
+                <button type="button" onclick="chiudiBriefingElsaPanel()" style="background:rgba(255,255,255,0.12); color:#f8fafc; border:1px solid rgba(255,255,255,0.22); border-radius:10px; padding:6px 12px; font-weight:800; font-size:0.82rem; cursor:pointer;">✕ Chiudi</button>
+            </div>
+            <div id="briefingElsaSummary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;"></div>
         </div>
 
         <div class="header">
@@ -8441,6 +8460,237 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
     </div>
 </div>
 
+<script>
+(function() {
+    window.__briefingElsaState = {
+        active: false,
+        sessionId: 0,
+        audio: null,
+        urls: []
+    };
+
+    function resetBtnBriefing() {
+        const ico = document.getElementById('icoBriefingElsa');
+        const txt = document.getElementById('txtBriefingElsa');
+        if (ico) ico.textContent = '☀️';
+        if (txt) txt.textContent = 'Briefing Mattino (Elsa)';
+    }
+
+    window.stopBriefingMattinoElsa = function(hideStatus) {
+        const st = window.__briefingElsaState;
+        st.sessionId++;
+        st.active = false;
+        if (st.audio) {
+            try { st.audio.pause(); st.audio.src = ''; } catch (e) {}
+            st.audio = null;
+        }
+        if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        st.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        st.urls = [];
+        resetBtnBriefing();
+        if (!hideStatus) {
+            const statusEl = document.getElementById('briefingElsaStatus');
+            if (statusEl) statusEl.textContent = '✨ Briefing pronto: clicca il pulsante in alto per riascoltare.';
+        }
+    };
+
+    window.chiudiBriefingElsaPanel = function() {
+        window.stopBriefingMattinoElsa(true);
+        const p = document.getElementById('briefingElsaPanel');
+        if (p) p.style.display = 'none';
+    };
+
+    function safeJson(res) {
+        return (res && res.ok) ? res.json().catch(() => null) : Promise.resolve(null);
+    }
+
+    function parseLogs(val) {
+        if (Array.isArray(val)) return val;
+        if (typeof val === 'string') {
+            try { const arr = JSON.parse(val); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+        }
+        return [];
+    }
+
+    function pickGreeting() {
+        const h = new Date().getHours();
+        if (h < 13) return 'Buongiorno Ciro!';
+        if (h < 18) return 'Buon pomeriggio Ciro!';
+        return 'Buonasera Ciro!';
+    }
+
+    window.toggleBriefingMattinoElsa = async function() {
+        const st = window.__briefingElsaState;
+        if (st.active) {
+            window.stopBriefingMattinoElsa(false);
+            return;
+        }
+
+        const panel = document.getElementById('briefingElsaPanel');
+        const statusEl = document.getElementById('briefingElsaStatus');
+        const summaryEl = document.getElementById('briefingElsaSummary');
+        const ico = document.getElementById('icoBriefingElsa');
+        const txt = document.getElementById('txtBriefingElsa');
+
+        if (panel) panel.style.display = 'block';
+        if (statusEl) statusEl.textContent = '⏳ Elsa sta raccogliendo i dati aggiornati della giornata...';
+        if (summaryEl) summaryEl.innerHTML = '';
+        if (ico) ico.textContent = '⏹️';
+        if (txt) txt.textContent = 'Ferma Briefing';
+
+        st.sessionId++;
+        const mySession = st.sessionId;
+        st.active = true;
+
+        try {
+            const results = await Promise.allSettled([
+                fetch('/api/get-db', { cache: 'no-store' }).then(safeJson),
+                fetch('/api/salute/data', { cache: 'no-store' }).then(safeJson),
+                fetch('/api/veicoli/data', { cache: 'no-store' }).then(safeJson),
+                fetch('/api/recipes', { cache: 'no-store' }).then(safeJson)
+            ]);
+            if (st.sessionId !== mySession) return;
+
+            const caData = results[0].status === 'fulfilled' ? results[0].value : null;
+            const salData = results[1].status === 'fulfilled' ? results[1].value : null;
+            const veiData = results[2].status === 'fulfilled' ? results[2].value : null;
+            const ricData = results[3].status === 'fulfilled' ? results[3].value : null;
+
+            // 1. CareAssist Pro
+            const pazienti = (caData && Array.isArray(caData.pazienti)) ? caData.pazienti : [];
+            const numPaz = pazienti.length;
+            let numTerapie = 0;
+            pazienti.forEach(p => {
+                if (Array.isArray(p.terapie)) numTerapie += p.terapie.length;
+                if (Array.isArray(p.farmaci)) numTerapie += p.farmaci.length;
+            });
+            const careText = numPaz > 0
+                ? `In CareAssist Pro segui ${numPaz} pazienti con ${numTerapie} terapie registrate.`
+                : 'In CareAssist Pro i dati verranno caricati appena connesso al Cloud.';
+            const careCard = numPaz > 0 ? `${numPaz} pazienti • ${numTerapie} terapie` : 'In attesa dati Cloud';
+
+            // 2. Progetto Salute
+            const logsCiro = salData ? parseLogs(salData.weightLog_io) : [];
+            const logsMc = salData ? parseLogs(salData.weightLog_moglie) : [];
+            const lastCiro = logsCiro.length ? logsCiro[logsCiro.length - 1] : null;
+            const lastMc = logsMc.length ? logsMc[logsMc.length - 1] : null;
+            let salParts = [];
+            if (lastCiro && lastCiro.weight) salParts.push(`il tuo ultimo peso è ${String(lastCiro.weight).replace('.', ',')} chili`);
+            if (lastMc && lastMc.weight) salParts.push(`quello di Maria Carmela è ${String(lastMc.weight).replace('.', ',')} chili`);
+            const salText = salParts.length
+                ? `Su Progetto Salute, ${salParts.join(' e ')}.`
+                : 'Su Progetto Salute tutto è pronto per registrare i progressi di oggi.';
+            const salCard = [
+                lastCiro ? `Ciro: ${lastCiro.weight} kg` : 'Ciro: --',
+                lastMc ? `M. Carmela: ${lastMc.weight} kg` : 'M. Carmela: --'
+            ].join(' • ');
+
+            // 3. Flotta Veicoli
+            const scadenze = (veiData && Array.isArray(veiData.scadenze)) ? veiData.scadenze : [];
+            const nowMs = Date.now();
+            const soonCount = scadenze.filter(s => {
+                const rawDate = s && (s.data || s.scadenza || s.date);
+                if (!rawDate) return false;
+                const d = new Date(rawDate).getTime();
+                if (isNaN(d)) return false;
+                const diffDays = (d - nowMs) / 86400000;
+                return diffDays <= 30;
+            }).length;
+            const veiText = soonCount > 0
+                ? `Nel modulo Veicoli hai ${soonCount} scadenze imminenti entro 30 giorni da controllare.`
+                : 'Sulla flotta Veicoli non risultano scadenze urgenti nei prossimi 30 giorni.';
+            const veiCard = soonCount > 0 ? `⚠️ ${soonCount} scadenze entro 30 gg` : `✅ Nessuna urgenza (${scadenze.length} monitorate)`;
+
+            // 4. Ricettario
+            const recipes = Array.isArray(ricData) ? ricData : [];
+            const dayIdx = new Date().getDate();
+            const suggested = recipes.length ? recipes[dayIdx % recipes.length] : null;
+            const ricText = suggested
+                ? `Infine in cucina, dal Ricettario oggi ti consiglio di preparare: ${suggested.titolo}.`
+                : 'Il Ricettario di Famiglia è pronto con i tuoi piatti preferiti.';
+            const ricCard = suggested ? `Idea di oggi: ${suggested.titolo}` : `${recipes.length} ricette`;
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:11px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🩺 CareAssist Pro</div>
+                        <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:3px;">${careCard}</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(16,185,129,0.28);border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:11px;font-weight:800;color:#6ee7b7;text-transform:uppercase;">❤️ Progetto Salute</div>
+                        <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:3px;">${salCard}</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(245,158,11,0.28);border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:11px;font-weight:800;color:#fcd34d;text-transform:uppercase;">🚗 Flotta Veicoli</div>
+                        <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:3px;">${veiCard}</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(251,191,36,0.35);border-radius:12px;padding:10px 12px;">
+                        <div style="font-size:11px;font-weight:800;color:#fde68a;text-transform:uppercase;">🍳 Il Ricettario</div>
+                        <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-top:3px;">${ricCard}</div>
+                    </div>
+                `;
+            }
+
+            const segments = [
+                `${pickGreeting()} Ecco il tuo riepilogo di oggi sulla Suite. ${careText}`,
+                `${salText} ${veiText}`,
+                `${ricText} Ti auguro una splendida giornata!`
+            ];
+
+            try {
+                for (let i = 0; i < segments.length; i++) {
+                    if (st.sessionId !== mySession) return;
+                    if (statusEl) statusEl.textContent = `🎙️ Elsa HD sta parlando (${i + 1}/${segments.length})...`;
+                    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                    const base = isLocal ? '' : 'https://careassist-kxg6.onrender.com';
+                    const url = `${base}/api/tts-umano?voice=elsa&text=${encodeURIComponent(segments[i])}`;
+                    const audioRes = await fetch(url);
+                    if (!audioRes.ok) throw new Error('HTTP ' + audioRes.status);
+                    const blob = await audioRes.blob();
+                    const objUrl = URL.createObjectURL(blob);
+                    st.urls.push(objUrl);
+                    if (st.sessionId !== mySession) return;
+
+                    await new Promise((resolve, reject) => {
+                        const aud = new Audio(objUrl);
+                        aud.playbackRate = 0.96;
+                        st.audio = aud;
+                        aud.onended = () => resolve();
+                        aud.onerror = () => reject(new Error('Audio fail'));
+                        aud.play().catch(reject);
+                    });
+                }
+            } catch (audioErr) {
+                if (st.sessionId !== mySession) return;
+                if ('speechSynthesis' in window) {
+                    if (statusEl) statusEl.textContent = '📡 Modalità offline: lettura con voce del dispositivo...';
+                    await new Promise((resolve) => {
+                        const utt = new SpeechSynthesisUtterance(segments.join(' '));
+                        utt.lang = 'it-IT';
+                        utt.rate = 0.94;
+                        utt.onend = () => resolve();
+                        utt.onerror = () => resolve();
+                        window.speechSynthesis.speak(utt);
+                    });
+                }
+            }
+
+            if (st.sessionId === mySession) {
+                window.stopBriefingMattinoElsa(false);
+                if (statusEl) statusEl.textContent = '✅ Briefing completato! Buona giornata Ciro.';
+            }
+        } catch (err) {
+            if (st.sessionId === mySession) {
+                window.stopBriefingMattinoElsa(true);
+                if (statusEl) statusEl.textContent = '⚠️ Impossibile completare il briefing ora.';
+            }
+        }
+    };
+})();
+</script>
+<script src="/suite_shield.js?v=2"></script>
 </body>
 </html>
 

@@ -41,6 +41,7 @@ const fotoInput = document.getElementById('fotoInput');
 const fotoPath = document.getElementById('fotoPath');
 
 // Fetch Recipes on load con fallback offline e auto-sync
+let incomingSaluteApplied = false;
 async function loadRecipes() {
     try {
         const res = await fetch('/api/recipes', { cache: 'no-store' });
@@ -56,6 +57,10 @@ async function loadRecipes() {
             throw new Error('Server non raggiungibile');
         }
         renderRecipes();
+        if (!incomingSaluteApplied) {
+            incomingSaluteApplied = true;
+            applyIncomingSaluteParams();
+        }
     } catch (e) {
         console.warn("Offline: carico ricette dalla memoria locale", e);
         const cached = localStorage.getItem('allRecipes_cache');
@@ -63,6 +68,64 @@ async function loadRecipes() {
             allRecipes = JSON.parse(cached);
         }
         renderRecipes();
+        if (!incomingSaluteApplied) {
+            incomingSaluteApplied = true;
+            applyIncomingSaluteParams();
+        }
+    }
+}
+
+function isRecipeHealthy(r) {
+    if (!r) return false;
+    if (r.isHealthy === true) return true;
+    if (r.isHealthy === false) return false;
+    const text = `${r.titolo || ''} ${r.ingredienti || ''} ${r.note || ''}`.toLowerCase();
+    const keywords = ['lenticchie', 'insalata', 'pollo', 'tacchino', 'verdure', 'orzo', 'farro', 'salmone', 'merluzzo', 'carciofi', 'zucchine', 'light', 'diet', 'legger', 'salute', 'zuppa', 'vellutata', 'pesce'];
+    return keywords.some(kw => text.includes(kw));
+}
+
+function applyIncomingSaluteParams() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const fromSalute = params.get('from') === 'salute';
+        const filterParam = params.get('filter');
+        const qParam = (params.get('q') || '').trim();
+
+        const banner = document.getElementById('saluteBridgeBanner');
+        if (banner && fromSalute) {
+            banner.style.display = 'flex';
+        }
+
+        if (filterParam === 'healthy') {
+            currentCategory = 'healthy';
+            document.querySelectorAll('#categoryFilter li').forEach(el => {
+                el.classList.toggle('active', el.getAttribute('data-cat') === 'healthy');
+            });
+            renderRecipes();
+        }
+
+        if (qParam) {
+            searchInput.value = qParam;
+            const qLow = qParam.toLowerCase();
+            const hasMatch = allRecipes.some(r =>
+                ((r.titolo || '').toLowerCase().includes(qLow)) ||
+                ((r.ingredienti || '').toLowerCase().includes(qLow))
+            );
+            if (!hasMatch) {
+                searchInput.value = '';
+                currentCategory = 'healthy';
+                document.querySelectorAll('#categoryFilter li').forEach(el => {
+                    el.classList.toggle('active', el.getAttribute('data-cat') === 'healthy');
+                });
+                renderRecipes();
+                showToast(`Nessuna ricetta esatta per "${qParam}": ecco le ricette Amiche della Dieta!`);
+            } else {
+                renderRecipes();
+                showToast(`Ricette trovate per "${qParam}" 🍳`);
+            }
+        }
+    } catch (err) {
+        console.warn('Errore lettura parametri Salute:', err);
     }
 }
 
@@ -107,6 +170,8 @@ function renderRecipes() {
             matchCat = true;
         } else if (currentCategory === 'favorites') {
             matchCat = r.isFavorite === true;
+        } else if (currentCategory === 'healthy') {
+            matchCat = isRecipeHealthy(r);
         } else {
             matchCat = r.categoria === currentCategory;
         }
@@ -251,6 +316,7 @@ function createRecipeCard(r) {
             <div class="card-meta">
                 <span>⏱️ ${displayTime}</span>
                 <span>🍽️ ${r.porzioni || '-'} px</span>
+                ${isRecipeHealthy(r) ? '<span class="card-healthy-pill">💚 Dieta OK</span>' : ''}
             </div>
         </div>
     `;
@@ -538,6 +604,8 @@ btnNewRecipe.addEventListener('click', () => {
     document.getElementById('modalTitle').textContent = "Aggiungi Ricetta";
     recipeForm.reset();
     fotoPath.value = '';
+    const healthyCb = document.getElementById('recipeHealthy');
+    if (healthyCb) healthyCb.checked = false;
     imagePreview.innerHTML = '<span class="preview-text">Clicca per caricare una foto</span>';
     previousEditPortions = parseInt(document.getElementById('recipePortions').value) || 1;
     recipeModal.classList.add('active');
@@ -577,30 +645,49 @@ if(btnRandomRecipe) {
     });
 }
 
-// Image Upload
+// Foto Eterne (Compressione leggera su Canvas salvata dentro il database MongoDB/USB)
+function compressImageToDataUrl(file, maxWidth = 900, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Lettura file fallita'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Immagine non valida'));
+            img.onload = () => {
+                let w = img.width || maxWidth;
+                let h = img.height || maxWidth;
+                if (w > maxWidth) {
+                    h = Math.round(h * (maxWidth / w));
+                    w = maxWidth;
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
 imagePreview.addEventListener('click', () => fotoInput.click());
 
 fotoInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    imagePreview.innerHTML = '<span class="preview-text">Caricamento...</span>';
-    
-    const formData = new FormData();
-    formData.append('foto', file);
-    
+    imagePreview.innerHTML = '<span class="preview-text">Ottimizzazione foto eterna in corso...</span>';
     try {
-        const res = await fetch('/api/upload', {
-            method: 'POST',
-            body: formData
-        });
-        const data = await res.json();
-        if (data.path) {
-            fotoPath.value = '/' + data.path; // Absolute path for rendering
-            imagePreview.innerHTML = `<img src="${fotoPath.value}" alt="Preview">`;
-        }
-    } catch(err) {
-        alert('Errore caricamento foto');
+        const dataUrl = await compressImageToDataUrl(file, 900, 0.78);
+        const kb = Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024));
+        fotoPath.value = dataUrl;
+        imagePreview.innerHTML = `<img src="${dataUrl}" alt="Preview"><span style="position:absolute;bottom:6px;left:6px;background:rgba(7,23,44,0.85);color:#fde68a;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;">📸 Eterna • ${kb} KB</span>`;
+        showToast(`Foto ottimizzata (${kb} KB): salvata per sempre con la ricetta!`);
+    } catch (err) {
+        alert('Errore preparazione foto: ' + err.message);
         imagePreview.innerHTML = '<span class="preview-text">Riprova</span>';
     }
 });
@@ -608,6 +695,7 @@ fotoInput.addEventListener('change', async (e) => {
 // Save Recipe
 recipeForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const existingRecipe = currentEditId ? allRecipes.find(r => r.id === currentEditId) : null;
     
     const newRecipe = {
         id: currentEditId || Date.now().toString(),
@@ -625,7 +713,9 @@ recipeForm.addEventListener('submit', async (e) => {
         ingredienti: document.getElementById('ingredienti').value,
         procedimento: document.getElementById('procedimento').value,
         note: document.getElementById('note').value,
-        foto: fotoPath.value
+        foto: fotoPath.value,
+        isHealthy: Boolean(document.getElementById('recipeHealthy') && document.getElementById('recipeHealthy').checked),
+        isFavorite: existingRecipe ? Boolean(existingRecipe.isFavorite) : false
     };
 
     if (currentEditId) {
@@ -636,15 +726,17 @@ recipeForm.addEventListener('submit', async (e) => {
     }
 
     try {
-        await fetch('/api/recipes', {
+        const res = await fetch('/api/recipes', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(allRecipes)
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         localStorage.removeItem('ricette_sync_pending');
         localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
         recipeModal.classList.remove('active');
         renderRecipes();
+        showToast('Ricetta salvata su Cloud e pronta per la USB! ✅');
     } catch (e) {
         // Fallback Offline: memorizza localmente e marca come in sospeso
         localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
@@ -673,10 +765,11 @@ function openViewModal(recipe) {
         viewImg.src = recipe.foto || '/ricettario/hero_banner.jpg';
     }
     
-    // Mostriamo sia l'origine che la categoria nella badge
+    // Mostriamo sia l'origine che la categoria nella badge (+ bollino Dieta OK se idonea)
     const originText = recipe.origine || 'Non specificata';
+    const healthySuffix = isRecipeHealthy(recipe) ? ' | 💚 Amica della Dieta' : '';
     
-    document.getElementById('viewCategory').textContent = `🏷️ ${originText} | ${recipe.categoria}`;
+    document.getElementById('viewCategory').textContent = `🏷️ ${originText} | ${recipe.categoria}${healthySuffix}`;
     document.getElementById('viewTitle').textContent = recipe.titolo;
     
     // Costruisci Info Bar
@@ -827,6 +920,8 @@ btnEditRecipe.addEventListener('click', () => {
     document.getElementById('ingredienti').value = recipeToEdit.ingredienti;
     document.getElementById('procedimento').value = recipeToEdit.procedimento;
     document.getElementById('note').value = recipeToEdit.note || '';
+    const healthyCb = document.getElementById('recipeHealthy');
+    if (healthyCb) healthyCb.checked = isRecipeHealthy(recipeToEdit);
     fotoPath.value = recipeToEdit.foto || '';
     
     previousEditPortions = parseInt(recipeToEdit.porzioni) || 1;
@@ -1933,10 +2028,12 @@ if (btnShareInstagram) {
         document.getElementById('postcardTitle').textContent = recipe.titolo;
         document.getElementById('postcardCategory').textContent = recipe.categoria || 'Speciale';
         
-        // Handle Image
+        // Handle Image (supporta sia foto eterne in Data URI sia foto locali/uploads)
         const imgEl = document.getElementById('postcardImage');
-        if (recipe.immagine && recipe.immagine.startsWith('data:image')) {
-            imgEl.src = recipe.immagine;
+        const photoSrc = recipe.foto || recipe.immagine || '';
+        if (photoSrc) {
+            imgEl.onerror = function() { ricettaImgFallback(this); };
+            imgEl.src = photoSrc;
             imgEl.style.display = 'block';
         } else {
             imgEl.style.display = 'none';

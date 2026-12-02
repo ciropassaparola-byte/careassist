@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -96,6 +96,7 @@
                 <ul class="category-list" id="categoryFilter">
                     <li class="active" data-cat="all">🍽️ Tutte le Ricette</li>
                     <li data-cat="favorites">❤️ I Miei Preferiti</li>
+                    <li data-cat="healthy">💚 Amiche della Dieta</li>
                     <li data-cat="Antipasti">🥗 Antipasti</li>
                     <li data-cat="Primi">🍝 Primi Piatti</li>
                     <li data-cat="Secondi">🥩 Secondi Piatti</li>
@@ -115,6 +116,10 @@
 
         <!-- Griglia Ricette -->
         <div class="content-area">
+            <div id="saluteBridgeBanner" class="salute-bridge-banner" style="display: none;">
+                <span>💚 <strong>Ponte Progetto Salute attivo:</strong> stai esplorando le ricette consigliate per il tuo menù.</span>
+                <button type="button" onclick="window.location.href='/salute/'">⬅ Torna a Progetto Salute</button>
+            </div>
             <div class="welcome-quote">
                 "Non c'è amore più sincero di quello per il cibo." <br>
                 <span style="font-size: 1rem; color: #999;">- George Bernard Shaw</span>
@@ -278,6 +283,13 @@
                 <div class="form-group">
                     <label for="note">Note Speciali & Segreti</label>
                     <textarea id="note" rows="3" placeholder="Aggiungi una nota personale per rendere perfetto il piatto..."></textarea>
+                </div>
+
+                <div class="form-group healthy-toggle-box">
+                    <label class="healthy-checkbox-label">
+                        <input type="checkbox" id="recipeHealthy">
+                        <span>💚 Ricetta Leggera / Amica della Dieta (collegata a Progetto Salute)</span>
+                    </label>
                 </div>
 
                 <div class="form-actions">
@@ -541,8 +553,8 @@
     </div>
 
     <script src="html2canvas.min.js"></script>
-    <script src="data.js?v=5"></script>
-    <script src="app.js?v=5"></script>
+    <script src="data.js?v=6"></script>
+    <script src="app.js?v=6"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -688,6 +700,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js"></script>
+    <script src="/suite_shield.js?v=2"></script>
 </body>
 </html>
