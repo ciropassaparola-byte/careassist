@@ -77,9 +77,10 @@ body {
 
 .header-main-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -177,9 +178,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1 1 auto;
-  max-width: 560px;
-  min-width: 260px;
+  flex: 1 1 310px;
+  max-width: 520px;
+  min-width: 280px;
 }
 
 .patient-picker-box {
@@ -223,8 +224,8 @@ body {
 }
 
 .patient-select-input {
-  flex: 1 1 230px;
-  min-width: 140px;
+  flex: 1 1 120px;
+  min-width: 95px;
   max-width: 100%;
   width: 100%;
   font-size: 14px;
@@ -282,9 +283,12 @@ body {
 /* UTILITIES TOP RIGHT */
 .header-top-utilities {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
 }
 
 .btn-header-utility {
