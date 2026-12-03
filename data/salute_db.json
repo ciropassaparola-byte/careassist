@@ -183,5 +183,13 @@
   },
   "syncTarget_aldozamparino": "none",
   "syncTarget_angelamazzicone": "none",
-  "syncTarget_rosaannunziatacavalcante": "none"
+  "syncTarget_rosaannunziatacavalcante": "none",
+  "waterCount_angelamazzicone": 0,
+  "coffeeCount_angelamazzicone": 0,
+  "waterCount_gabrielefrancescostoppelli": 0,
+  "coffeeCount_rosaannunziatacavalcante": 0,
+  "waterCount_rosaannunziatacavalcante": 0,
+  "coffeeCount_gabrielefrancescostoppelli": 0,
+  "waterCount_aldozamparino": 0,
+  "coffeeCount_aldozamparino": 0
 }
