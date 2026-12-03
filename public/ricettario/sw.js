@@ -1,5 +1,5 @@
 // Service Worker per Il Ricettario di Famiglia - 100% Funzionamento Offline
-const CACHE_NAME = 'ricettario-web-v12';
+const CACHE_NAME = 'ricettario-web-v13';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -36,8 +36,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.url.includes('/api/')) return;
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
+    fetch(event.request)
+      .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -45,9 +45,7 @@ self.addEventListener('fetch', (event) => {
           });
         }
         return networkResponse;
-      }).catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });

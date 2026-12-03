@@ -244,7 +244,7 @@ async function startServer() {
         try {
             res.setHeader('Cache-Control', 'no-store');
             let data = await cloudGet('ricette', null);
-            if (data === null) {
+            if (!Array.isArray(data)) {
                 data = fs.existsSync(ricettarioJsonPath) ? JSON.parse(fs.readFileSync(ricettarioJsonPath, 'utf8') || '[]') : [];
             }
             res.json(Array.isArray(data) ? data : []);
@@ -253,10 +253,13 @@ async function startServer() {
         }
     });
 
-    app.post(['/api/recipes', '/ricettario/api/recipes'], async (req, res) => {
+    app.post(['/api/recipes', '/ricettario/api/recipes'], express.json({ limit: '50mb' }), async (req, res) => {
         try {
+            if (!Array.isArray(req.body)) {
+                return res.status(400).json({ success: false, error: 'Payload ricette non valido' });
+            }
             await cloudSet('ricette', req.body, ricettarioJsonPath);
-            res.json({ success: true });
+            res.json({ success: true, count: req.body.length });
         } catch (e) {
             res.status(500).json({ error: e.message });
         }
