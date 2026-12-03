@@ -307,8 +307,10 @@ function renderRecipes() {
 
     recipesGrid.innerHTML = '';
     
-    // Aggiorna anche la lista delle origini nella sidebar
+    // Aggiorna anche la lista delle origini e i chip Svuota Frigo nella sidebar
     renderOrigins();
+    if (typeof updateFridgeStatusBar === 'function') updateFridgeStatusBar(filtered.length);
+    if (typeof renderFridgeQuickChips === 'function') renderFridgeQuickChips();
     
     if (filtered.length === 0 && seasonalShowcase.style.display === 'none') {
         recipesGrid.innerHTML = '<p style="color:#888; grid-column: 1/-1; text-align: center; padding: 3rem;">Nessuna ricetta trovata.</p>';
@@ -423,47 +425,123 @@ function renderOrigins() {
 }
 
 // ==========================================
-// SVUOTA FRIGO LOGIC
+// SVUOTA FRIGO LOGIC (Multi-ingrediente + Chip Rapidi)
 // ==========================================
-fridgeInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter' && fridgeInput.value.trim() !== '') {
-        const tag = fridgeInput.value.trim().toLowerCase();
+function addFridgeTagsFromText(rawText) {
+    const parts = String(rawText || '').split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (parts.length === 0) return;
+
+    let changed = false;
+    parts.forEach(tag => {
         if (!fridgeIngredients.includes(tag)) {
             fridgeIngredients.push(tag);
-            renderFridgeTags();
-            
-            // Reset dei filtri per cercare in tutto il ricettario
-            currentCategory = 'all';
-            document.querySelectorAll('#categoryFilter li').forEach(el => el.classList.remove('active'));
-            const allCatLi = document.querySelector('#categoryFilter li[data-cat="all"]');
-            if (allCatLi) allCatLi.classList.add('active');
-            
-            currentOrigin = 'all';
-            document.querySelectorAll('#originFilter li').forEach(el => el.classList.remove('active'));
-            const allOrigLi = document.querySelector('#originFilter li[data-orig="all"]');
-            if (allOrigLi) allOrigLi.classList.add('active');
-
-            renderRecipes();
+            changed = true;
         }
-        fridgeInput.value = '';
+    });
+
+    if (changed) {
+        currentCategory = 'all';
+        document.querySelectorAll('#categoryFilter li').forEach(el => el.classList.remove('active'));
+        const allCatLi = document.querySelector('#categoryFilter li[data-cat="all"]');
+        if (allCatLi) allCatLi.classList.add('active');
+
+        currentOrigin = 'all';
+        document.querySelectorAll('#originFilter li').forEach(el => el.classList.remove('active'));
+        const allOrigLi = document.querySelector('#originFilter li[data-orig="all"]');
+        if (allOrigLi) allOrigLi.classList.add('active');
+
+        renderFridgeTags();
+        renderRecipes();
     }
-});
+}
+
+if (fridgeInput) {
+    fridgeInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && fridgeInput.value.trim() !== '') {
+            e.preventDefault();
+            addFridgeTagsFromText(fridgeInput.value);
+            fridgeInput.value = '';
+        }
+    });
+}
+
+const btnAddFridgeIngredient = document.getElementById('btnAddFridgeIngredient');
+if (btnAddFridgeIngredient) {
+    btnAddFridgeIngredient.addEventListener('click', () => {
+        if (fridgeInput && fridgeInput.value.trim() !== '') {
+            addFridgeTagsFromText(fridgeInput.value);
+            fridgeInput.value = '';
+            fridgeInput.focus();
+        }
+    });
+}
 
 function renderFridgeTags() {
+    if (!fridgeTags) return;
     fridgeTags.innerHTML = '';
     fridgeIngredients.forEach(tag => {
         const div = document.createElement('div');
         div.className = 'fridge-tag';
-        div.innerHTML = `${tag} <span onclick="removeFridgeTag('${tag}')">✕</span>`;
+        div.textContent = tag + ' ';
+        const rm = document.createElement('span');
+        rm.textContent = '✕';
+        rm.onclick = () => removeFridgeTag(tag);
+        div.appendChild(rm);
         fridgeTags.appendChild(div);
     });
 }
+
+function updateFridgeStatusBar(matchCount) {
+    const statusBar = document.getElementById('fridgeStatusBar');
+    if (!statusBar) return;
+    if (fridgeIngredients.length === 0) {
+        statusBar.style.display = 'none';
+        statusBar.innerHTML = '';
+        return;
+    }
+    statusBar.style.display = 'flex';
+    const label = matchCount === 1 ? '1 ricetta trovata' : `${matchCount} ricette trovate`;
+    statusBar.innerHTML = `<span>✅ ${label}</span><button type="button" class="btn-fridge-clear" onclick="clearFridgeTags()">✖ Azzera</button>`;
+}
+
+function renderFridgeQuickChips() {
+    const container = document.getElementById('fridgeQuickChips');
+    if (!container) return;
+    const candidates = ['patate', 'pomodori', 'riso', 'cozze', 'uova', 'farina', 'latte', 'aglio', 'cipolla', 'zucchine', 'pasta', 'olio'];
+    const allIngText = allRecipes.map(r => (r.ingredienti || '').toLowerCase()).join(' ');
+    const present = candidates.filter(kw => allIngText.includes(kw));
+    const chipsToShow = (present.length > 0 ? present : candidates).slice(0, 6);
+
+    container.innerHTML = '';
+    chipsToShow.forEach(kw => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fridge-quick-chip' + (fridgeIngredients.includes(kw) ? ' active' : '');
+        btn.textContent = (fridgeIngredients.includes(kw) ? '✓ ' : '+ ') + kw;
+        btn.onclick = () => toggleQuickFridgeChip(kw);
+        container.appendChild(btn);
+    });
+}
+
+window.toggleQuickFridgeChip = function(tag) {
+    if (fridgeIngredients.includes(tag)) {
+        removeFridgeTag(tag);
+    } else {
+        addFridgeTagsFromText(tag);
+    }
+};
+
+window.clearFridgeTags = function() {
+    fridgeIngredients = [];
+    renderFridgeTags();
+    renderRecipes();
+};
 
 window.removeFridgeTag = function(tag) {
     fridgeIngredients = fridgeIngredients.filter(t => t !== tag);
     renderFridgeTags();
     renderRecipes();
-}
+};
 
 // ==========================================
 // LISTA SPESA LOGIC
@@ -1003,12 +1081,14 @@ recipeForm.addEventListener('submit', async (e) => {
 let currentRecipeId = null;
 let currentBasePortions = 1;
 let currentDisplayedPortions = 1;
+let checkedIngredientIndexes = new Set();
 
 function openViewModal(recipe) {
     if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
     currentRecipeId = recipe.id;
     currentBasePortions = parseInt(recipe.porzioni) || 1;
     currentDisplayedPortions = currentBasePortions;
+    checkedIngredientIndexes.clear();
 
     const viewImg = document.getElementById('viewImage');
     if (viewImg) {
@@ -1024,6 +1104,11 @@ function openViewModal(recipe) {
     document.getElementById('viewCategory').textContent = `🏷️ ${originText} | ${recipe.categoria}${healthySuffix}`;
     document.getElementById('viewTitle').textContent = recipe.titolo;
     
+    const cookMins = parseInt(recipe.tempo_cottura) || 0;
+    const cookTimerBtn = cookMins > 0
+        ? `<br><button type="button" class="magic-timer-btn" data-html2canvas-ignore="true" style="margin-top: 4px;" onclick="startMagicTimer(${cookMins}, 'minuti')">⏱️ Avvia</button>`
+        : '';
+
     // Costruisci Info Bar
     const infoBarHTML = `
         <div class="info-item">
@@ -1036,7 +1121,7 @@ function openViewModal(recipe) {
         </div>
         <div class="info-item">
             <span class="info-icon">🥘</span>
-            <div class="info-text"><strong>Tempo cottura</strong><br>${recipe.tempo_cottura || '-'}m</div>
+            <div class="info-text"><strong>Tempo cottura</strong><br>${recipe.tempo_cottura || '-'}m${cookTimerBtn}</div>
         </div>
         <div class="info-item">
             <span class="info-icon">👥</span>
@@ -1068,22 +1153,22 @@ function openViewModal(recipe) {
     `;
     document.getElementById('viewInfoDetails').innerHTML = infoBarHTML;
     
-    // Render Ingredienti con base 1 (nessun moltiplicatore ancora)
+    // Render Ingredienti con spunta interattiva
     renderIngredientsForView();
 
-    // Procedimento (lista con frecce rosse)
+    // Procedimento (lista con frecce rosse + timer cliccabili anche su intervalli es. 30-45 minuti)
     const procDiv = document.getElementById('viewInstructionsText');
     procDiv.innerHTML = '';
-    const procArray = recipe.procedimento.split('\n').filter(p => p.trim() !== '');
+    const procArray = (recipe.procedimento || '').split('\n').filter(p => p.trim() !== '');
     if (procArray.length > 0) {
         const ul = document.createElement('ul');
         ul.className = 'proc-list';
         procArray.forEach(p => {
             const li = document.createElement('li');
             
-            // Regex per trovare i tempi (es. 45 minuti, 1 ora)
-            let formattedText = p.replace(/(\d+(?:[.,]\d+)?)\s*(minuti|minuto|min|ore|ora|secondi|secondo)\b/gi, (match, num, unit) => {
-                return `<button class="magic-timer-btn" onclick="startMagicTimer(${num.replace(',', '.')}, '${unit.toLowerCase()}')" title="Avvia Timer">⏱️ ${match}</button>`;
+            let formattedText = p.replace(/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*(minuti|minuto|min|ore|ora|secondi|secondo)\b/gi, (match, num1, num2, unit) => {
+                const targetNum = (num2 || num1).replace(',', '.');
+                return `<button type="button" class="magic-timer-btn" data-html2canvas-ignore="true" onclick="startMagicTimer(${targetNum}, '${unit.toLowerCase()}')" title="Avvia Timer">⏱️ ${match}</button>`;
             });
 
             li.innerHTML = `<span class="proc-arrow">➔</span> ${formattedText}`;
@@ -1103,7 +1188,24 @@ function openViewModal(recipe) {
     viewModal.classList.add('active');
 }
 
-// Ricalcolo Porzioni e Render Ingredienti
+function getScaledIngredientsList(recipe, basePortions, displayedPortions) {
+    const safeBase = parseInt(basePortions, 10) || 1;
+    const safeDisplayed = parseInt(displayedPortions, 10) || safeBase;
+    const multiplier = safeDisplayed / safeBase;
+    const ingredientsArray = (recipe.ingredienti || '').split('\n').filter(i => i.trim() !== '');
+
+    return ingredientsArray.map(ing => {
+        if (multiplier === 1) return ing;
+        const match = ing.trim().match(/^([^0-9]*)(\d+(?:[.,]\d+)?)(.*)$/);
+        if (!match) return ing;
+        const num = parseFloat(match[2].replace(',', '.'));
+        const newNum = num * multiplier;
+        const newNumStr = newNum % 1 === 0 ? newNum.toString() : newNum.toFixed(1).replace('.', ',');
+        return match[1] + newNumStr + match[3];
+    });
+}
+
+// Ricalcolo Porzioni e Render Ingredienti con Spunta
 window.changePortions = function(delta, event) {
     if(event) event.stopPropagation();
     if (currentDisplayedPortions + delta < 1) return; // Minimo 1 porzione
@@ -1115,34 +1217,48 @@ window.changePortions = function(delta, event) {
 };
 
 function renderIngredientsForView() {
-    const recipe = allRecipes.find(r => r.id === currentRecipeId);
+    const recipe = allRecipes.find(r => String(r.id) === String(currentRecipeId));
     if (!recipe) return;
 
     const ingList = document.getElementById('viewIngredientsList');
+    const resetBtn = document.getElementById('btnResetIngChecks');
     ingList.innerHTML = '';
-    
-    const multiplier = currentDisplayedPortions / currentBasePortions;
-    const ingredientsArray = recipe.ingredienti.split('\n').filter(i => i.trim() !== '');
-    
-    ingredientsArray.forEach(ing => {
-        let textToDisplay = ing;
-        
-        if (multiplier !== 1) {
-            const match = ing.trim().match(/^([^0-9]*)(\d+(?:[.,]\d+)?)(.*)$/);
-            if (match) {
-                let numStr = match[2].replace(',', '.'); 
-                let num = parseFloat(numStr);
-                let newNum = num * multiplier;
-                
-                let newNumStr = newNum % 1 === 0 ? newNum.toString() : newNum.toFixed(1).replace('.', ',');
-                
-                textToDisplay = match[1] + newNumStr + match[3];
-            }
-        }
-        
+
+    const scaledList = getScaledIngredientsList(recipe, currentBasePortions, currentDisplayedPortions);
+    scaledList.forEach((textToDisplay, idx) => {
+        const isChecked = checkedIngredientIndexes.has(idx);
         const li = document.createElement('li');
-        li.textContent = textToDisplay;
+        li.className = 'ingredient-check-item' + (isChecked ? ' checked' : '');
+        li.title = 'Clicca per spuntare';
+
+        const box = document.createElement('span');
+        box.className = 'ing-check-box';
+        box.textContent = isChecked ? '✅' : '⬜';
+
+        const label = document.createElement('span');
+        label.className = 'ing-check-text';
+        label.textContent = textToDisplay;
+
+        li.appendChild(box);
+        li.appendChild(label);
+        li.addEventListener('click', () => {
+            if (checkedIngredientIndexes.has(idx)) checkedIngredientIndexes.delete(idx);
+            else checkedIngredientIndexes.add(idx);
+            renderIngredientsForView();
+        });
         ingList.appendChild(li);
+    });
+
+    if (resetBtn) {
+        resetBtn.style.display = checkedIngredientIndexes.size > 0 ? 'inline-flex' : 'none';
+    }
+}
+
+const btnResetIngChecks = document.getElementById('btnResetIngChecks');
+if (btnResetIngChecks) {
+    btnResetIngChecks.addEventListener('click', () => {
+        checkedIngredientIndexes.clear();
+        renderIngredientsForView();
     });
 }
 
@@ -2296,31 +2412,69 @@ document.addEventListener('keydown', (e) => {
 
 // ===== MAGIC TIMERS =====
 let activeTimer = null;
+let timerChimeInterval = null;
 const floatingTimer = document.getElementById('floatingTimer');
 const timerDisplay = document.getElementById('timerDisplay');
 const timerClose = document.getElementById('timerClose');
 const btnStopTimer = document.getElementById('btnStopTimer');
-let timerAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3'); // Suono di allarme
+let timerAudio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+
+function stopTimerAlerts() {
+    if (timerChimeInterval) {
+        clearInterval(timerChimeInterval);
+        timerChimeInterval = null;
+    }
+    try {
+        timerAudio.pause();
+        timerAudio.currentTime = 0;
+    } catch (e) {}
+}
+
+function playKitchenChime() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.25, 0.5].forEach(delay => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + delay);
+            osc.stop(ctx.currentTime + delay + 0.2);
+        });
+    } catch (e) {}
+}
 
 window.startMagicTimer = function(value, unit) {
     if (activeTimer) clearInterval(activeTimer);
+    stopTimerAlerts();
     
     let totalSeconds = 0;
     if (unit.startsWith('min')) totalSeconds = value * 60;
     else if (unit.startsWith('or')) totalSeconds = value * 3600;
     else if (unit.startsWith('sec')) totalSeconds = value;
+    totalSeconds = Math.max(1, Math.round(totalSeconds));
     
     if (floatingTimer) floatingTimer.classList.add('active');
     if (btnStopTimer) btnStopTimer.style.display = 'none';
+    showToast(`⏱️ Timer avviato (${value} ${unit})!`);
     
     function updateDisplay() {
         if (totalSeconds <= 0) {
             clearInterval(activeTimer);
+            activeTimer = null;
             if(timerDisplay) timerDisplay.innerText = "PRONTO!";
             if(timerDisplay) timerDisplay.style.color = "#e74c3c";
             if(btnStopTimer) btnStopTimer.style.display = 'block';
             timerAudio.loop = true;
-            timerAudio.play().catch(e=>console.log("Audio play failed",e));
+            timerAudio.play().catch(() => {});
+            playKitchenChime();
+            timerChimeInterval = setInterval(playKitchenChime, 2200);
             return;
         }
         if(timerDisplay) timerDisplay.style.color = "var(--primary)";
@@ -2342,14 +2496,13 @@ window.startMagicTimer = function(value, unit) {
 
 if(timerClose) timerClose.addEventListener('click', () => {
     if (activeTimer) clearInterval(activeTimer);
+    activeTimer = null;
+    stopTimerAlerts();
     floatingTimer.classList.remove('active');
-    timerAudio.pause();
-    timerAudio.currentTime = 0;
 });
 
 if(btnStopTimer) btnStopTimer.addEventListener('click', () => {
-    timerAudio.pause();
-    timerAudio.currentTime = 0;
+    stopTimerAlerts();
     btnStopTimer.style.display = 'none';
     timerDisplay.innerText = "00:00";
     setTimeout(() => floatingTimer.classList.remove('active'), 1000);
@@ -2426,3 +2579,138 @@ if (btnShareInstagram) {
         }
     });
 }
+
+// ==========================================
+// CONDIVIDI RICETTA SU WHATSAPP
+// ==========================================
+const btnShareWhatsApp = document.getElementById('btnShareWhatsApp');
+if (btnShareWhatsApp) {
+    btnShareWhatsApp.addEventListener('click', () => {
+        const recipe = allRecipes.find(r => String(r.id) === String(currentRecipeId));
+        if (!recipe) return;
+
+        const scaledIng = getScaledIngredientsList(recipe, currentBasePortions, currentDisplayedPortions);
+        const procLines = (recipe.procedimento || '').split('\n').filter(p => p.trim() !== '');
+
+        let msg = `🍽️ *${recipe.titolo}*\n`;
+        msg += `📂 ${recipe.categoria || ''}${recipe.origine ? ' • ' + recipe.origine : ''}\n`;
+        msg += `👥 Dosi per *${currentDisplayedPortions} porzioni*`;
+        if (recipe.tempo || recipe.tempo_cottura) {
+            msg += ` | ⏱️ Prep ${recipe.tempo || '-'}m / Cottura ${recipe.tempo_cottura || '-'}m`;
+        }
+        msg += `\n\n🛒 *INGREDIENTI:*\n`;
+        scaledIng.forEach(item => { msg += `• ${item}\n`; });
+
+        if (procLines.length > 0) {
+            msg += `\n👨‍🍳 *PROCEDIMENTO:*\n`;
+            procLines.forEach((step, idx) => { msg += `${idx + 1}. ${step}\n`; });
+        }
+
+        if (recipe.note && recipe.note.trim() !== '') {
+            msg += `\n💡 *I MIEI SEGRETI:*\n${recipe.note.trim()}\n`;
+        }
+
+        msg += `\n_Da: Il Ricettario di Famiglia — C. Milella_`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).catch(() => {});
+        }
+        showToast("Ricetta pronta per WhatsApp! 💬");
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+}
+
+// ==========================================
+// STAMPA / PDF LIBRO DI CUCINA COMPLETO
+// ==========================================
+function escapeHtmlRicettario(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+window.printFullCookbook = function() {
+    const area = document.getElementById('cookbookPrintArea');
+    if (!area) return;
+    if (!allRecipes || allRecipes.length === 0) {
+        alert('Non ci sono ancora ricette da stampare.');
+        return;
+    }
+
+    const sorted = [...allRecipes].sort((a, b) => {
+        const cCmp = String(a.categoria || '').localeCompare(String(b.categoria || ''), 'it');
+        if (cCmp !== 0) return cCmp;
+        return String(a.titolo || '').localeCompare(String(b.titolo || ''), 'it');
+    });
+
+    const todayStr = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+    let html = `
+        <div class="cookbook-cover">
+            <div class="cookbook-cover-badge">C. MILELLA • RACCOLTA DI FAMIGLIA</div>
+            <h1>📖 Il Ricettario di Famiglia</h1>
+            <p class="cookbook-cover-sub">Profumi, ricordi e segreti della nostra cucina</p>
+            <p class="cookbook-cover-meta">${sorted.length} ricette complete • Stampato il ${escapeHtmlRicettario(todayStr)}</p>
+            <div class="cookbook-toc">
+                <h2>Indice delle Ricette</h2>
+                <ol>
+                    ${sorted.map(r => `<li><strong>${escapeHtmlRicettario(r.titolo)}</strong> <span>(${escapeHtmlRicettario(r.categoria)}${r.origine ? ' — ' + escapeHtmlRicettario(r.origine) : ''})</span></li>`).join('')}
+                </ol>
+            </div>
+        </div>
+    `;
+
+    sorted.forEach((r, idx) => {
+        const ings = (r.ingredienti || '').split('\n').filter(x => x.trim() !== '');
+        const steps = (r.procedimento || '').split('\n').filter(x => x.trim() !== '');
+        const photoSrc = r.foto || r.immagine || '';
+        html += `
+            <article class="cookbook-recipe-page">
+                <div class="cookbook-page-header">
+                    <span class="cookbook-num">Ricetta #${idx + 1} • ${escapeHtmlRicettario(r.categoria || 'Speciale')}${r.origine ? ' • ' + escapeHtmlRicettario(r.origine) : ''}</span>
+                    <h2>${escapeHtmlRicettario(r.titolo)}</h2>
+                </div>
+                ${photoSrc ? `<img class="cookbook-photo" src="${escapeHtmlRicettario(photoSrc)}" alt="${escapeHtmlRicettario(r.titolo)}" onerror="this.style.display='none'">` : ''}
+                <div class="cookbook-meta">
+                    <span>👨‍🍳 Difficoltà: <strong>${escapeHtmlRicettario(r.difficolta || 'Media')}</strong></span>
+                    <span>⏱️ Prep: <strong>${escapeHtmlRicettario(r.tempo || '-')} min</strong></span>
+                    <span>🥘 Cottura: <strong>${escapeHtmlRicettario(r.tempo_cottura || '-')} min</strong></span>
+                    <span>👥 Porzioni: <strong>${escapeHtmlRicettario(r.porzioni || '-')}</strong></span>
+                    <span>🍳 Metodo: <strong>${escapeHtmlRicettario(r.metodo_cottura || '-')}</strong></span>
+                </div>
+                <div class="cookbook-cols">
+                    <div class="cookbook-col-ing">
+                        <h3>🛒 Ingredienti</h3>
+                        <ul>${ings.map(i => `<li>${escapeHtmlRicettario(i)}</li>`).join('')}</ul>
+                    </div>
+                    <div class="cookbook-col-proc">
+                        <h3>👨‍🍳 Procedimento</h3>
+                        <ol>${steps.map(s => `<li>${escapeHtmlRicettario(s)}</li>`).join('')}</ol>
+                    </div>
+                </div>
+                ${(r.note && r.note.trim()) ? `<div class="cookbook-notes"><strong>💡 I Miei Segreti:</strong><br>${escapeHtmlRicettario(r.note).replace(/\n/g, '<br>')}</div>` : ''}
+            </article>
+        `;
+    });
+
+    area.innerHTML = html;
+    document.body.classList.add('printing-cookbook');
+
+    const cleanup = () => {
+        document.body.classList.remove('printing-cookbook');
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    showToast("Preparazione Libro di Cucina per Stampa / PDF... 📖");
+    setTimeout(() => {
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-cookbook'), 1500);
+    }, 150);
+};
+
+const btnPrintCookbook = document.getElementById('btnPrintCookbook');
+if (btnPrintCookbook) btnPrintCookbook.addEventListener('click', printFullCookbook);
+const btnPrintCookbookHeader = document.getElementById('btnPrintCookbookHeader');
+if (btnPrintCookbookHeader) btnPrintCookbookHeader.addEventListener('click', printFullCookbook);

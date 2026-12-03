@@ -1399,6 +1399,40 @@ input[type="text"],.form-group input,
 }
 
 /* Headings Ingredienti/Procedimento */
+.view-ingredients-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+.view-ingredients-head h3 {
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+.btn-reset-checks {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    align-items: center;
+}
+.btn-reset-checks:hover {
+    background: #fde68a;
+}
+.ing-check-hint {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0.75rem;
+    font-style: italic;
+}
 .view-ingredients h3, .view-instructions h3 {
     font-family: 'Outfit', sans-serif;
     font-size: 1.5rem;
@@ -1420,9 +1454,42 @@ input[type="text"],.form-group input,
     100% { opacity: 1; transform: translateX(0); }
 }
 .view-ingredients li {
-    padding: 0.6rem 0;
+    padding: 0.55rem 0.5rem;
     border-bottom: 1px solid #f1f5f9;
     animation: slideInFade 0.5s ease backwards;
+}
+.ingredient-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s, opacity 0.15s;
+}
+.ingredient-check-item:hover {
+    background: #f1f5f9;
+}
+.ingredient-check-item.checked {
+    background: #ecfdf5;
+    opacity: 0.7;
+}
+.ingredient-check-item.checked .ing-check-text {
+    text-decoration: line-through;
+    color: #047857;
+}
+.ing-check-box {
+    flex-shrink: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+html.dark-mode .ingredient-check-item:hover {
+    background: #1e293b;
+}
+html.dark-mode .ingredient-check-item.checked {
+    background: #064e3b;
+}
+html.dark-mode .ingredient-check-item.checked .ing-check-text {
+    color: #6ee7b7;
 }
 .view-ingredients li:nth-child(1) { animation-delay: 0.1s; }
 .view-ingredients li:nth-child(2) { animation-delay: 0.2s; }
@@ -1566,8 +1633,83 @@ input[type="text"],.form-group input,
 }
 
 /* =========================================
-   SVUOTA FRIGO (CHIPS)
+   SVUOTA FRIGO (CHIPS & RICERCA RAPIDA)
 ========================================= */
+.fridge-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+.fridge-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.92rem;
+}
+.btn-fridge-add {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-fridge-add:hover {
+    opacity: 0.9;
+}
+.fridge-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #065f46;
+}
+.btn-fridge-clear {
+    background: none;
+    border: none;
+    color: #dc2626;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.fridge-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+.fridge-quick-chip {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 3px 9px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fridge-quick-chip.active {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1e40af;
+}
 .fridge-tags {
     display: flex;
     flex-wrap: wrap;
@@ -2231,6 +2373,7 @@ body:has(.focus-overlay.active) #shoppingCartFab {
     .app-header, .sidebar, .top-nav-hero, .recipe-actions, .cartolina-btn, 
     #chefAudioBar, #ricettario-mobile-bar, #btnReadVoice, #floatingTimer, #shoppingCartFab, #viewClose,
     .btn-num-control, .bg-pattern, .hero-section, .add-btn, .view-zoom-badge, #photoLightboxModal,
+    .btn-reset-checks, .ing-check-hint, .magic-timer-btn,
     .modal-overlay:not(#viewModal):not(#shoppingModal) {
         display: none !important;
     }
@@ -2300,6 +2443,139 @@ body:has(.focus-overlay.active) #shoppingCartFab {
     }
     * {
         text-shadow: none !important;
+    }
+    body.printing-cookbook > *:not(#cookbookPrintArea) {
+        display: none !important;
+    }
+    body.printing-cookbook #cookbookPrintArea {
+        display: block !important;
+        padding: 10mm;
+        color: #111827 !important;
+        background: #ffffff !important;
+    }
+    .cookbook-cover {
+        text-align: center;
+        padding: 18mm 10mm;
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+    }
+    .cookbook-cover-badge {
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #1e3a8a;
+        margin-bottom: 10px;
+    }
+    .cookbook-cover h1 {
+        font-size: 2.3rem;
+        margin-bottom: 8px;
+        color: #0f172a;
+    }
+    .cookbook-cover-sub {
+        font-size: 1.05rem;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+    .cookbook-cover-meta {
+        font-size: 0.9rem;
+        color: #64748b;
+        margin-bottom: 18px;
+    }
+    .cookbook-toc {
+        text-align: left;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #cbd5e1;
+    }
+    .cookbook-toc h2 {
+        font-size: 1.15rem;
+        margin-bottom: 8px;
+    }
+    .cookbook-toc ol {
+        padding-left: 20px;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+    .cookbook-toc li span {
+        color: #64748b;
+        font-size: 0.85rem;
+    }
+    .cookbook-recipe-page {
+        page-break-before: always;
+        break-before: page;
+        padding-top: 4mm;
+    }
+    .cookbook-page-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+    }
+    .cookbook-num {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #475569;
+        font-weight: 700;
+    }
+    .cookbook-page-header h2 {
+        font-size: 1.7rem;
+        color: #0f172a;
+        margin-top: 2px;
+    }
+    .cookbook-photo {
+        width: 100%;
+        max-height: 62mm;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .cookbook-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        font-size: 0.88rem;
+        padding: 7px 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        margin-bottom: 12px;
+    }
+    .cookbook-cols {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    .cookbook-col-ing {
+        flex: 0 0 36%;
+        background: #f8fafc;
+        padding: 10px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+    .cookbook-col-proc {
+        flex: 1;
+    }
+    .cookbook-cols h3 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+        color: #0f172a;
+    }
+    .cookbook-cols ul, .cookbook-cols ol {
+        padding-left: 18px;
+        font-size: 0.92rem;
+        line-height: 1.45;
+    }
+    .cookbook-cols li {
+        margin-bottom: 4px;
+    }
+    .cookbook-notes {
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        line-height: 1.45;
     }
 }
 
@@ -2408,4 +2684,8 @@ html.dark-mode .planner-quick-add {
 .photo-lightbox-close:hover {
     background: #dc2626;
     transform: scale(1.08);
+}
+
+.cookbook-print-area {
+    display: none;
 }

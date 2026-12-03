@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=14">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -46,6 +46,7 @@
                     <option value="isabella">👩‍🍳 Isabella (Calda HD)</option>
                     <option value="diego">👨‍🍳 Diego (Chef HD)</option>
                 </select>
+                <button type="button" class="btn-header-ghost" id="btnPrintCookbookHeader" title="Stampa o salva in PDF tutto il ricettario">📖 Libro PDF</button>
                 <button type="button" class="btn-header-ghost" onclick="document.getElementById('btnOpenPlanner').click()" title="Apri il Menu della Settimana">📅 Menu</button>
                 <button type="button" class="btn-header-ghost" onclick="window.location.href='/launcher.html'" title="Torna al Portale Aziendale">🏠 Menu Suite</button>
                 <button type="button" id="btnNewRecipe" class="btn-header-primary"><span>+</span> Nuova</button>
@@ -73,12 +74,15 @@
             <!-- SVUOTA FRIGO -->
             <div class="filter-group svuota-frigo-group">
                 <h3>🧊 Svuota Frigo</h3>
-                <div class="search-box" style="margin-bottom: 0.5rem;">
-                    <input type="text" id="fridgeInput" placeholder="Inserisci ingrediente + Invio...">
+                <div class="fridge-input-row">
+                    <input type="text" id="fridgeInput" placeholder="Es. patate, pomodori...">
+                    <button type="button" id="btnAddFridgeIngredient" class="btn-fridge-add" title="Aggiungi ingrediente">+</button>
                 </div>
                 <div id="fridgeTags" class="fridge-tags">
                     <!-- Chip popolati da JS -->
                 </div>
+                <div id="fridgeStatusBar" class="fridge-status-bar" style="display: none;"></div>
+                <div id="fridgeQuickChips" class="fridge-quick-chips"></div>
             </div>
 
             <!-- OPZIONI E STATISTICHE -->
@@ -88,6 +92,7 @@
                     <li id="btnToggleTheme" title="Scorciatoia da tastiera: ALT+D">🌙 Tema Scuro / Chiaro</li>
                     <li id="btnOpenPlanner">📅 Menu Settimanale</li>
                     <li id="btnOpenStats">📊 Le mie Statistiche</li>
+                    <li id="btnPrintCookbook">📖 Stampa Libro di Cucina</li>
                     <li id="btnOpenShoppingSidebar">🛒 Lista della Spesa <span id="sidebarShoppingBadge" style="background: var(--primary); color: white; border-radius: 50%; padding: 2px 8px; font-size: 0.8rem; margin-left: 5px; display: none;">0</span></li>
                 </ul>
             </div>
@@ -357,7 +362,11 @@
                 
                 <div class="view-content-split">
                     <div class="view-ingredients">
-                        <h3>Ingredienti</h3>
+                        <div class="view-ingredients-head">
+                            <h3>Ingredienti</h3>
+                            <button type="button" id="btnResetIngChecks" class="btn-reset-checks" data-html2canvas-ignore="true" style="display: none;">↺ Azzera</button>
+                        </div>
+                        <p class="ing-check-hint" data-html2canvas-ignore="true">Tocca un ingrediente per spuntarlo mentre cucini</p>
                         <ul id="viewIngredientsList"></ul>
                     </div>
                     <div class="view-instructions">
@@ -376,6 +385,7 @@
                 <button id="btnFocusMode" class="btn-primary" style="font-size: 1.2rem; padding: 1rem 2.5rem; border-radius: 50px; margin-bottom: 1rem; width: 100%;" title="Scorciatoia da tastiera: ALT+F">🧑‍🍳 CUCINA ORA</button>
                 <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
                     <button id="btnShareInstagram" class="btn-primary" style="background: #E1306C; border-color: #E1306C;" title="Scorciatoia da tastiera: ALT+C">📸 Crea Cartolina</button>
+                    <button type="button" id="btnShareWhatsApp" class="btn-primary" style="background: #25D366; border-color: #25D366;">💬 WhatsApp</button>
                     <button id="btnAddToShopping" class="btn-primary" style="background: #27ae60; border-color: #27ae60;">🛒 Metti nel Carrello</button>
                     <button id="btnEditRecipe" class="btn-secondary">✏️ Modifica</button>
                     <button id="btnPrintRecipe" class="btn-secondary">🖨️ Stampa</button>
@@ -588,9 +598,11 @@
         </div>
     </div>
 
+    <div id="cookbookPrintArea" class="cookbook-print-area"></div>
+
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=12"></script>
+    <script src="app.js?v=13"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
