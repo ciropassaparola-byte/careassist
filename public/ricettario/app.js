@@ -2714,3 +2714,246 @@ const btnPrintCookbook = document.getElementById('btnPrintCookbook');
 if (btnPrintCookbook) btnPrintCookbook.addEventListener('click', printFullCookbook);
 const btnPrintCookbookHeader = document.getElementById('btnPrintCookbookHeader');
 if (btnPrintCookbookHeader) btnPrintCookbookHeader.addEventListener('click', printFullCookbook);
+
+// ==========================================
+// NUMERAZIONE AUTOMATICA FASI (PROCEDIMENTO) E PUNTI (NOTE)
+// ==========================================
+(function setupSmartRecipeNumbering() {
+    const FASE_LINE_RE = /^(\s*)(fase)(\s+)(\d+)(\s*[-–:.]?\s*)(.*)$/i;
+    const NOTE_LINE_RE = /^(\s*)(\d+)([.)])(\s*)(.*)$/;
+
+    function getRegexForMode(mode) {
+        return mode === 'fase' ? FASE_LINE_RE : NOTE_LINE_RE;
+    }
+
+    function formatNumberedLine(mode, match, newNum) {
+        if (mode === 'fase') {
+            return `${match[1]}${match[2]}${match[3]}${newNum}${match[5]}${match[6]}`;
+        }
+        return `${match[1]}${newNum}${match[3]}${match[4]}${match[5]}`;
+    }
+
+    function extractParsedNum(mode, match) {
+        return parseInt(mode === 'fase' ? match[4] : match[2], 10);
+    }
+
+    function getPrefixLength(mode, match) {
+        if (mode === 'fase') {
+            return match[1].length + match[2].length + match[3].length + match[4].length + match[5].length;
+        }
+        return match[1].length + match[2].length + match[3].length + match[4].length;
+    }
+
+    function buildNextPrefix(mode, match, nextNum) {
+        if (mode === 'fase') {
+            const sep = (match[5] && match[5].trim()) ? match[5] : ' - ';
+            return `${match[1]}${match[2]}${match[3]}${nextNum}${sep}`;
+        }
+        const sp = match[4] && match[4].length > 0 ? match[4] : ' ';
+        return `${match[1]}${nextNum}${match[3]}${sp}`;
+    }
+
+    function cascadeFollowingLines(textarea, mode, fromLineIdx, baseNumber) {
+        if (!textarea) return false;
+        const re = getRegexForMode(mode);
+        const lines = textarea.value.split('\n');
+        let nextNum = baseNumber;
+        let changed = false;
+
+        for (let i = fromLineIdx + 1; i < lines.length; i++) {
+            const m = lines[i].match(re);
+            if (!m) continue;
+            nextNum++;
+            const updated = formatNumberedLine(mode, m, nextNum);
+            if (updated !== lines[i]) {
+                lines[i] = updated;
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            const selStart = textarea.selectionStart;
+            const selEnd = textarea.selectionEnd;
+            textarea.value = lines.join('\n');
+            textarea.selectionStart = Math.min(selStart, textarea.value.length);
+            textarea.selectionEnd = Math.min(selEnd, textarea.value.length);
+        }
+        return changed;
+    }
+
+    function findNearestNumberBefore(lines, mode, beforeIdx) {
+        const re = getRegexForMode(mode);
+        for (let i = Math.min(beforeIdx, lines.length - 1); i >= 0; i--) {
+            const m = lines[i].match(re);
+            if (m) return extractParsedNum(mode, m);
+        }
+        return 0;
+    }
+
+    function renumberAllLines(textarea, mode, showFeedback) {
+        if (!textarea) return false;
+        const re = getRegexForMode(mode);
+        const lines = textarea.value.split('\n');
+        let counter = 0;
+        let changed = false;
+
+        for (let i = 0; i < lines.length; i++) {
+            const m = lines[i].match(re);
+            if (!m) continue;
+            counter++;
+            const updated = formatNumberedLine(mode, m, counter);
+            if (updated !== lines[i]) {
+                lines[i] = updated;
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            const selStart = textarea.selectionStart;
+            textarea.value = lines.join('\n');
+            textarea.selectionStart = Math.min(selStart, textarea.value.length);
+            textarea.selectionEnd = textarea.selectionStart;
+        }
+
+        if (showFeedback && typeof showToast === 'function') {
+            if (counter === 0) {
+                showToast(mode === 'fase' ? 'Nessuna "FASE" numerata trovata.' : 'Nessun punto "1)" trovato.');
+            } else {
+                showToast(mode === 'fase' ? `Fasi rinumerate da 1 a ${counter}! 🔢` : `Punti rinumerati da 1 a ${counter}! 🔢`);
+            }
+        }
+        return changed;
+    }
+
+    function attachSmartHandlers(textareaId, mode) {
+        const el = document.getElementById(textareaId);
+        if (!el) return;
+        let lastLineCount = el.value.split('\n').length;
+
+        el.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey) return;
+
+            const value = el.value;
+            const pos = el.selectionStart;
+            if (pos !== el.selectionEnd) return;
+
+            const lineStart = value.lastIndexOf('\n', pos - 1) + 1;
+            const nextNl = value.indexOf('\n', pos);
+            const lineEnd = nextNl === -1 ? value.length : nextNl;
+            const currentLine = value.slice(lineStart, lineEnd);
+            const afterInLine = value.slice(pos, lineEnd);
+
+            const re = getRegexForMode(mode);
+            const m = currentLine.match(re);
+            if (!m) return;
+
+            const lineIdx = value.slice(0, lineStart).split('\n').length - 1;
+            const currentNum = extractParsedNum(mode, m);
+            const bodyText = mode === 'fase' ? m[6] : m[5];
+
+            e.preventDefault();
+
+            // Doppio Invio su prefisso vuoto -> esci dall'elenco numerato
+            if (bodyText.trim() === '' && afterInLine.trim() === '') {
+                const updatedVal = value.slice(0, lineStart) + value.slice(lineEnd);
+                el.value = updatedVal;
+                el.selectionStart = lineStart;
+                el.selectionEnd = lineStart;
+                const lines = updatedVal.split('\n');
+                const prevNum = findNearestNumberBefore(lines, mode, lineIdx - 1);
+                cascadeFollowingLines(el, mode, lineIdx - 1, prevNum);
+                lastLineCount = el.value.split('\n').length;
+                return;
+            }
+
+            // A capo automatico con prefisso successivo + scala in automatico sotto
+            const nextPrefix = buildNextPrefix(mode, m, currentNum + 1);
+            const inserted = '\n' + nextPrefix;
+            el.value = value.slice(0, pos) + inserted + value.slice(pos);
+            const newCursor = pos + inserted.length;
+            el.selectionStart = newCursor;
+            el.selectionEnd = newCursor;
+
+            cascadeFollowingLines(el, mode, lineIdx + 1, currentNum + 1);
+            lastLineCount = el.value.split('\n').length;
+        });
+
+        el.addEventListener('input', () => {
+            const value = el.value;
+            const pos = el.selectionStart;
+            const lines = value.split('\n');
+            const lineStart = value.lastIndexOf('\n', pos - 1) + 1;
+            const lineIdx = value.slice(0, lineStart).split('\n').length - 1;
+            const currentLine = lines[lineIdx] || '';
+            const offsetInLine = pos - lineStart;
+
+            const re = getRegexForMode(mode);
+            const m = currentLine.match(re);
+
+            if (m && offsetInLine <= getPrefixLength(mode, m) + 1) {
+                const num = extractParsedNum(mode, m);
+                cascadeFollowingLines(el, mode, lineIdx, num);
+            } else if (lines.length < lastLineCount) {
+                const prevNum = findNearestNumberBefore(lines, mode, lineIdx - 1);
+                cascadeFollowingLines(el, mode, lineIdx - 1, prevNum);
+            }
+
+            lastLineCount = el.value.split('\n').length;
+        });
+    }
+
+    attachSmartHandlers('procedimento', 'fase');
+    attachSmartHandlers('note', 'note');
+
+    window.rinumeraProcedimentoFasi = function(showFeedback) {
+        return renumberAllLines(document.getElementById('procedimento'), 'fase', showFeedback !== false);
+    };
+
+    window.rinumeraNoteNumerate = function(showFeedback) {
+        return renumberAllLines(document.getElementById('note'), 'note', showFeedback !== false);
+    };
+
+    window.inserisciNuovaFaseRicetta = function() {
+        const el = document.getElementById('procedimento');
+        if (!el) return;
+        const lines = el.value.split('\n');
+        let maxNum = 0;
+        let sampleWord = 'FASE';
+        let sampleSep = ' - ';
+        lines.forEach(line => {
+            const m = line.match(FASE_LINE_RE);
+            if (m) {
+                maxNum = Math.max(maxNum, parseInt(m[4], 10));
+                sampleWord = m[2];
+                if (m[5] && m[5].trim()) sampleSep = m[5];
+            }
+        });
+        const nextPrefix = `${sampleWord} ${maxNum + 1}${sampleSep}`;
+        const trimmed = el.value.replace(/\s+$/, '');
+        el.value = trimmed ? `${trimmed}\n${nextPrefix}` : nextPrefix;
+        el.focus();
+        el.selectionStart = el.value.length;
+        el.selectionEnd = el.value.length;
+    };
+
+    window.inserisciNuovoPuntoNote = function() {
+        const el = document.getElementById('note');
+        if (!el) return;
+        const lines = el.value.split('\n');
+        let maxNum = 0;
+        let samplePunct = ')';
+        lines.forEach(line => {
+            const m = line.match(NOTE_LINE_RE);
+            if (m) {
+                maxNum = Math.max(maxNum, parseInt(m[2], 10));
+                samplePunct = m[3];
+            }
+        });
+        const nextPrefix = `${maxNum + 1}${samplePunct} `;
+        const trimmed = el.value.replace(/\s+$/, '');
+        el.value = trimmed ? `${trimmed}\n${nextPrefix}` : nextPrefix;
+        el.focus();
+        el.selectionStart = el.value.length;
+        el.selectionEnd = el.value.length;
+    };
+})();

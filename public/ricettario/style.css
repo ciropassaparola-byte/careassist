@@ -2689,3 +2689,33 @@ html.dark-mode .planner-quick-add {
 .cookbook-print-area {
     display: none;
 }
+
+.form-label-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.btn-smart-num {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.btn-smart-num:hover {
+    background: #dbeafe;
+    transform: translateY(-1px);
+}
+
+html.dark-mode .btn-smart-num {
+    background: #1e293b;
+    color: #93c5fd;
+    border-color: #3b82f6;
+}

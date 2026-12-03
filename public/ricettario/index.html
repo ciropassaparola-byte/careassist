@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=15">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -295,17 +295,25 @@
                 <div class="form-group">
                     <div class="form-label-row">
                         <label for="procedimento">Procedimento</label>
-                        <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('procedimento', this)">🎤 Detta</button>
+                        <div class="form-label-actions">
+                            <button type="button" class="btn-smart-num" onclick="inserisciNuovaFaseRicetta()" title="Inserisci una nuova fase numerata">➕ Fase</button>
+                            <button type="button" class="btn-smart-num" onclick="rinumeraProcedimentoFasi(true)" title="Riordina tutte le fasi da 1 in poi">🔢 Rinumera</button>
+                            <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('procedimento', this)">🎤 Detta</button>
+                        </div>
                     </div>
-                    <textarea id="procedimento" rows="6" required placeholder="1. Inizia preparando..."></textarea>
+                    <textarea id="procedimento" rows="6" required placeholder="Es. FASE 1 - Preparazione... (premi Invio per creare subito la fase successiva)"></textarea>
                 </div>
                 
                 <div class="form-group">
                     <div class="form-label-row">
                         <label for="note">Note Speciali & Segreti</label>
-                        <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('note', this)">🎤 Detta</button>
+                        <div class="form-label-actions">
+                            <button type="button" class="btn-smart-num" onclick="inserisciNuovoPuntoNote()" title="Inserisci un nuovo punto numerato">➕ Punto</button>
+                            <button type="button" class="btn-smart-num" onclick="rinumeraNoteNumerate(true)" title="Riordina tutta la numerazione 1), 2), 3)...">🔢 Rinumera</button>
+                            <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('note', this)">🎤 Detta</button>
+                        </div>
                     </div>
-                    <textarea id="note" rows="3" placeholder="Aggiungi una nota personale per rendere perfetto il piatto..."></textarea>
+                    <textarea id="note" rows="3" placeholder="Es. 1) Usa una teglia in terracotta... (premi Invio per passare subito a 2), doppio Invio per uscire)"></textarea>
                 </div>
 
                 <div class="form-group healthy-toggle-box">
@@ -602,7 +610,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=13"></script>
+    <script src="app.js?v=14"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
