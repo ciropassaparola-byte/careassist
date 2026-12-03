@@ -46,7 +46,8 @@ function mergeRecipeLists(serverList, localList, preferLocalIfEqual) {
     const scoreContent = (r) =>
         String(r && r.ingredienti || '').trim().length +
         String(r && r.procedimento || '').trim().length +
-        String(r && r.note || '').trim().length;
+        String(r && r.note || '').trim().length +
+        String(r && r.curiosita || '').trim().length;
 
     (Array.isArray(serverList) ? serverList : []).forEach(r => {
         if (r && r.id != null) map.set(String(r.id), r);
@@ -1011,6 +1012,7 @@ recipeForm.addEventListener('submit', async (e) => {
         ingredienti: document.getElementById('ingredienti').value,
         procedimento: document.getElementById('procedimento').value,
         note: document.getElementById('note').value,
+        curiosita: (document.getElementById('curiosita') && document.getElementById('curiosita').value) || '',
         foto: fotoPath.value,
         isHealthy: Boolean(document.getElementById('recipeHealthy') && document.getElementById('recipeHealthy').checked),
         isFavorite: existingRecipe ? Boolean(existingRecipe.isFavorite) : false,
@@ -1185,6 +1187,16 @@ function openViewModal(recipe) {
         notesContainer.style.display = 'none';
     }
 
+    const curiositaContainer = document.getElementById('viewCuriositaContainer');
+    if (curiositaContainer) {
+        if (recipe.curiosita && recipe.curiosita.trim() !== '') {
+            curiositaContainer.style.display = 'block';
+            document.getElementById('viewCuriositaText').textContent = recipe.curiosita;
+        } else {
+            curiositaContainer.style.display = 'none';
+        }
+    }
+
     viewModal.classList.add('active');
 }
 
@@ -1309,6 +1321,8 @@ btnEditRecipe.addEventListener('click', () => {
     document.getElementById('ingredienti').value = recipeToEdit.ingredienti || '';
     document.getElementById('procedimento').value = recipeToEdit.procedimento || '';
     document.getElementById('note').value = recipeToEdit.note || '';
+    const curiositaEl = document.getElementById('curiosita');
+    if (curiositaEl) curiositaEl.value = recipeToEdit.curiosita || '';
     const healthyCb = document.getElementById('recipeHealthy');
     if (healthyCb) healthyCb.checked = isRecipeHealthy(recipeToEdit);
     fotoPath.value = recipeToEdit.foto || '';
@@ -1671,6 +1685,12 @@ function buildAppetizingChefSegments(recipe, displayedPortions, basePortions) {
         const procSpeech = "E adesso accendiamo i fornelli e lasciamoci avvolgere dal profumo! " + voicedSteps.join(" ");
         spezzaTestoNaturale(procSpeech, 390).forEach((chunk) => {
             segments.push({ label: "🔥 Ai fornelli passo dopo passo", text: chunk });
+        });
+    }
+
+    if (recipe.curiosita && recipe.curiosita.trim()) {
+        spezzaTestoNaturale(`Una piccola curiosità sulla storia di questo piatto: ${recipe.curiosita.trim()}`, 390).forEach((chunk) => {
+            segments.push({ label: "📜 Storia & Curiosità", text: chunk });
         });
     }
 
@@ -2610,6 +2630,10 @@ if (btnShareWhatsApp) {
             msg += `\n💡 *I MIEI SEGRETI:*\n${recipe.note.trim()}\n`;
         }
 
+        if (recipe.curiosita && recipe.curiosita.trim() !== '') {
+            msg += `\n📜 *STORIA & CURIOSITÀ:*\n${recipe.curiosita.trim()}\n`;
+        }
+
         msg += `\n_Da: Il Ricettario di Famiglia — C. Milella_`;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2691,6 +2715,7 @@ window.printFullCookbook = function() {
                     </div>
                 </div>
                 ${(r.note && r.note.trim()) ? `<div class="cookbook-notes"><strong>💡 I Miei Segreti:</strong><br>${escapeHtmlRicettario(r.note).replace(/\n/g, '<br>')}</div>` : ''}
+                ${(r.curiosita && r.curiosita.trim()) ? `<div class="cookbook-curiosita"><strong>📜 Storia & Curiosità:</strong><br>${escapeHtmlRicettario(r.curiosita).replace(/\n/g, '<br>')}</div>` : ''}
             </article>
         `;
     });

@@ -1551,6 +1551,42 @@ html.dark-mode .ingredient-check-item.checked .ing-check-text {
     color: var(--text-color);
     font-style: italic;
 }
+.view-curiosita {
+    margin-top: 1.75rem;
+    background: #f0f7ff;
+    padding: 1.75rem;
+    border: 1px solid #bfdbfe;
+    border-left: 5px solid #1d4ed8;
+    border-radius: 14px;
+}
+.view-curiosita h3 {
+    border: none;
+    margin-bottom: 0.9rem;
+    font-size: 1.25rem;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-align: left;
+}
+.view-curiosita p {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.04rem;
+    line-height: 1.75;
+    text-align: left;
+    white-space: pre-line;
+    color: #1e293b;
+}
+html.dark-mode .view-curiosita {
+    background: #0f2544;
+    border-color: #1e40af;
+    border-left-color: #60a5fa;
+}
+html.dark-mode .view-curiosita h3 {
+    color: #93c5fd;
+}
+html.dark-mode .view-curiosita p {
+    color: #e2e8f0;
+}
 .view-actions {
     padding: 1.5rem 2.5rem 2.5rem 2.5rem;
     background: #FFFFFF;
@@ -2573,6 +2609,16 @@ body:has(.focus-overlay.active) #shoppingCartFab {
         padding: 10px 12px;
         background: #fffbeb;
         border: 1px solid #fde68a;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+    }
+    .cookbook-curiosita {
+        margin-top: 10px;
+        padding: 10px 12px;
+        background: #f0f7ff;
+        border: 1px solid #bfdbfe;
+        border-left: 4px solid #1d4ed8;
         border-radius: 8px;
         font-size: 0.9rem;
         line-height: 1.45;

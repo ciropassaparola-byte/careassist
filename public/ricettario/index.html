@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=15">
+    <link rel="stylesheet" href="style.css?v=16">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -316,6 +316,16 @@
                     <textarea id="note" rows="3" placeholder="Es. 1) Usa una teglia in terracotta... (premi Invio per passare subito a 2), doppio Invio per uscire)"></textarea>
                 </div>
 
+                <div class="form-group">
+                    <div class="form-label-row">
+                        <label for="curiosita">📜 Storia & Curiosità (facoltativo)</label>
+                        <div class="form-label-actions">
+                            <button type="button" class="suite-mic-btn" onclick="avviaDettaturaVocaleSuite('curiosita', this)">🎤 Detta</button>
+                        </div>
+                    </div>
+                    <textarea id="curiosita" rows="4" placeholder="Origini del piatto, aneddoti di famiglia o curiosità storiche..."></textarea>
+                </div>
+
                 <div class="form-group healthy-toggle-box">
                     <label class="healthy-checkbox-label">
                         <input type="checkbox" id="recipeHealthy">
@@ -384,6 +394,11 @@
                         <div class="view-notes" id="viewNotesContainer">
                             <h3>💡 I Tuoi Segreti</h3>
                             <p id="viewNotesText"></p>
+                        </div>
+
+                        <div class="view-curiosita" id="viewCuriositaContainer" style="display: none;">
+                            <h3>📜 Storia & Curiosità</h3>
+                            <p id="viewCuriositaText"></p>
                         </div>
                     </div>
                 </div>
@@ -610,7 +625,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=15"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
