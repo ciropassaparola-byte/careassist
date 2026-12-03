@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=17">
+    <link rel="stylesheet" href="style.css?v=18">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -93,6 +93,7 @@
                     <li id="btnOpenPlanner">📅 Menu Settimanale</li>
                     <li id="btnOpenStats">📊 Le mie Statistiche</li>
                     <li id="btnPrintCookbook">📖 Stampa Libro di Cucina</li>
+                    <li id="btnForceRefreshApp" onclick="forzaAggiornamentoApp()">🔄 Aggiorna App (Ultima Versione)</li>
                     <li id="btnOpenShoppingSidebar">🛒 Lista della Spesa <span id="sidebarShoppingBadge" style="background: var(--primary); color: white; border-radius: 50%; padding: 2px 8px; font-size: 0.8rem; margin-left: 5px; display: none;">0</span></li>
                 </ul>
             </div>
@@ -642,11 +643,42 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=16"></script>
+    <script src="app.js?v=17"></script>
     <script>
+        window.forzaAggiornamentoApp = async function () {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.update().catch(() => {})));
+                }
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(
+                        keys.filter(k => /ricettario|milella/i.test(k)).map(k => caches.delete(k))
+                    );
+                }
+            } catch (e) {}
+            window.location.href = '/ricettario/?v=' + Date.now();
+        };
+
         if ('serviceWorker' in navigator) {
+            let swReloaded = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (swReloaded) return;
+                try {
+                    if (sessionStorage.getItem('ricettario_sw_reloaded') === '1') return;
+                    sessionStorage.setItem('ricettario_sw_reloaded', '1');
+                } catch (e) {}
+                swReloaded = true;
+                window.location.reload();
+            });
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                try {
+                    setTimeout(() => { sessionStorage.removeItem('ricettario_sw_reloaded'); }, 8000);
+                } catch (e) {}
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                    .then(reg => { if (reg && reg.update) reg.update().catch(() => {}); })
+                    .catch(() => {});
             });
         }
     </script>
