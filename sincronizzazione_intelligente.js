@@ -303,7 +303,8 @@ function mergeRicette(localArr, cloudArr) {
     const scoreContent = (r) =>
         String(r && r.ingredienti || '').trim().length +
         String(r && r.procedimento || '').trim().length +
-        String(r && r.note || '').trim().length;
+        String(r && r.note || '').trim().length +
+        String(r && r.curiosita || '').trim().length;
 
     const map = new Map();
     cloudArr.forEach(item => {
@@ -487,14 +488,20 @@ async function main() {
         const cloudDati = await getCloudData(authToken);
         console.log('  [+] Dati Cloud scaricati correttamente.');
 
-        console.log('[*] 2. Lettura dati locali da USB...');
-        const localCA = readLocalJson(careassistUsbPath) || readLocalJson(careassistRenderPath);
-        const localInv = readLocalJson(path.join(rootData, 'inventario.json')) || readLocalJson(path.join(renderData, 'inventario.json'));
-        const localSalute = readLocalJson(path.join(rootData, 'salute_db.json')) || readLocalJson(path.join(renderData, 'salute_db.json'));
-        const localVeicoli = readLocalJson(path.join(rootData, 'veicoli_cloud_db.json')) || readLocalJson(path.join(renderData, 'veicoli_cloud_db.json')) || readLocalJson(path.join(rootData, 'veicoli_db.json')) || readLocalJson(path.join(renderData, 'veicoli_db.json'));
-        const localRicette = readLocalJson(path.join(rootData, 'ricette.json')) || readLocalJson(path.join(renderData, 'ricette.json'));
-        const localTurnario = readLocalJson(path.join(rootData, 'turnario_settimanale.json')) || readLocalJson(path.join(renderData, 'turnario_settimanale.json'));
-        const localProgetti = readLocalJson(path.join(renderData, 'progetti_config.json')) || readLocalJson(path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'progetti_config.json')) || readLocalJson(path.join(rootData, 'progetti_config.json'));
+        console.log('[*] 2. Lettura dati locali da USB (unendo AGGIORNAMENTO_RENDER e USB root)...');
+        const localCA = mergeCareAssist(readLocalJson(careassistRenderPath), readLocalJson(careassistUsbPath));
+        const localInv = mergeArrayById(readLocalJson(path.join(renderData, 'inventario.json')), readLocalJson(path.join(rootData, 'inventario.json')));
+        const localSalute = mergeSalute(readLocalJson(path.join(renderData, 'salute_db.json')), readLocalJson(path.join(rootData, 'salute_db.json')));
+        const localVeicoli = mergeVeicoli(
+            readLocalJson(path.join(renderData, 'veicoli_cloud_db.json')) || readLocalJson(path.join(renderData, 'veicoli_db.json')),
+            readLocalJson(path.join(rootData, 'veicoli_cloud_db.json')) || readLocalJson(path.join(rootData, 'veicoli_db.json'))
+        );
+        const localRicette = mergeRicette(readLocalJson(path.join(renderData, 'ricette.json')), readLocalJson(path.join(rootData, 'ricette.json')));
+        const localTurnario = mergeObjectByKey(readLocalJson(path.join(renderData, 'turnario_settimanale.json')), readLocalJson(path.join(rootData, 'turnario_settimanale.json')));
+        const localProgetti = mergeProgetti(
+            readLocalJson(path.join(renderData, 'progetti_config.json')) || readLocalJson(path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'progetti_config.json')),
+            readLocalJson(path.join(rootData, 'progetti_config.json'))
+        );
 
         console.log('[*] 3. Esecuzione fusione intelligente (Merge senza sovrascritture)...');
         const mergedCareAssist = mergeCareAssist(localCA, cloudDati.careassist);

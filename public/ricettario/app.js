@@ -1133,6 +1133,14 @@ recipeForm.addEventListener('submit', async (e) => {
         await postRecipesWithRetry();
         localStorage.removeItem('ricette_sync_pending');
         localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
+        // Se stiamo salvando sul PC locale (localhost), invia subito anche al Cloud Render per il cellulare
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            fetch('https://milella-suite-un8j.onrender.com/api/recipes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(allRecipes)
+            }).catch(() => {});
+        }
         recipeModal.classList.remove('active');
         renderRecipes();
         showToast('Ricetta salvata e confermata su Cloud! ✅');
