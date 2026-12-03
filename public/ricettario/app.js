@@ -735,6 +735,11 @@ btnNewRecipe.addEventListener('click', () => {
     currentEditId = null;
     document.getElementById('modalTitle').textContent = "Aggiungi Ricetta";
     recipeForm.reset();
+    const origineCustomReset = document.getElementById('origineCustom');
+    if (origineCustomReset) {
+        origineCustomReset.value = '';
+        origineCustomReset.style.display = 'none';
+    }
     fotoPath.value = '';
     const healthyCb = document.getElementById('recipeHealthy');
     if (healthyCb) healthyCb.checked = false;
@@ -753,6 +758,20 @@ btnCloseModal.addEventListener('click', closeRecipeModal);
 const btnCancelModal = document.getElementById('btnCancelModal');
 if (btnCancelModal) {
     btnCancelModal.addEventListener('click', closeRecipeModal);
+}
+
+const origineSelectEl = document.getElementById('origine');
+const origineCustomEl = document.getElementById('origineCustom');
+if (origineSelectEl && origineCustomEl) {
+    origineSelectEl.addEventListener('change', () => {
+        if (origineSelectEl.value === '__custom__') {
+            origineCustomEl.style.display = 'block';
+            origineCustomEl.focus();
+        } else {
+            origineCustomEl.style.display = 'none';
+            origineCustomEl.value = '';
+        }
+    });
 }
 
 btnCloseView.addEventListener('click', () => {
@@ -844,11 +863,17 @@ recipeForm.addEventListener('submit', async (e) => {
     }
 
     const nowTs = Date.now();
+    const origineSelect = document.getElementById('origine');
+    const origineCustomInput = document.getElementById('origineCustom');
+    const resolvedOrigine = (origineSelect && origineSelect.value === '__custom__')
+        ? ((origineCustomInput && origineCustomInput.value.trim()) || 'Personale')
+        : (origineSelect ? origineSelect.value : 'Personale');
+
     const newRecipe = {
         id: currentEditId ? String(currentEditId) : String(nowTs),
         titolo: document.getElementById('titolo').value,
         categoria: document.getElementById('categoria').value,
-        origine: document.getElementById('origine').value,
+        origine: resolvedOrigine,
         tempo: document.getElementById('recipeTime').value,
         tempo_cottura: document.getElementById('recipeCookTime').value,
         porzioni: document.getElementById('recipePortions').value,
@@ -1093,7 +1118,9 @@ btnEditRecipe.addEventListener('click', () => {
             const extra = document.createElement('option');
             extra.value = targetVal;
             extra.textContent = targetVal;
-            sel.appendChild(extra);
+            const customOpt = sel.querySelector('option[value="__custom__"]');
+            if (customOpt) sel.insertBefore(extra, customOpt);
+            else sel.appendChild(extra);
         }
         sel.value = targetVal;
     }
@@ -1101,7 +1128,12 @@ btnEditRecipe.addEventListener('click', () => {
     // Pre-fill form
     document.getElementById('titolo').value = recipeToEdit.titolo || '';
     setSelectValueSafe('categoria', recipeToEdit.categoria, 'Primi');
-    document.getElementById('origine').value = recipeToEdit.origine || 'Personale';
+    setSelectValueSafe('origine', recipeToEdit.origine, 'Personale');
+    const editOrigineCustom = document.getElementById('origineCustom');
+    if (editOrigineCustom) {
+        editOrigineCustom.value = '';
+        editOrigineCustom.style.display = 'none';
+    }
     document.getElementById('recipeTime').value = recipeToEdit.tempo || '';
     document.getElementById('recipeCookTime').value = recipeToEdit.tempo_cottura || '';
     document.getElementById('recipePortions').value = recipeToEdit.porzioni || '';

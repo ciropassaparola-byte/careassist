@@ -178,15 +178,18 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="origine">Origine (Personale, Amico, Libro...)</label>
-                                <input type="text" id="origine" list="originSuggestions" placeholder="Es. Ricetta di Nonna">
-                                <datalist id="originSuggestions">
-                                    <option value="Personale">
-                                    <option value="Di Famiglia">
-                                    <option value="Da un Amico">
-                                    <option value="Libro di Ricette">
-                                    <option value="Internet">
-                                </datalist>
+                                <label for="origine">Origine (Provenienza)</label>
+                                <select id="origine">
+                                    <option value="Personale">Personale</option>
+                                    <option value="Di Famiglia">Di Famiglia</option>
+                                    <option value="Tradizione Barese">Tradizione Barese</option>
+                                    <option value="Tradizione Regionale">Tradizione Regionale</option>
+                                    <option value="Da un Amico">Da un Amico</option>
+                                    <option value="Libro di Ricette">Libro di Ricette</option>
+                                    <option value="Internet">Internet</option>
+                                    <option value="__custom__">✏️ Altro (scrivi tu...)</option>
+                                </select>
+                                <input type="text" id="origineCustom" placeholder="Scrivi qui l'origine (es. Ricetta di Nonna)" style="display: none; margin-top: 6px;">
                             </div>
                         </div>
                         <div class="row-inline">
@@ -577,7 +580,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=10"></script>
+    <script src="app.js?v=11"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
