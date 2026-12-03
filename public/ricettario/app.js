@@ -383,6 +383,7 @@ function createRecipeCard(r) {
                 <span>🍽️ ${r.porzioni || '-'} px</span>
                 ${isRecipeHealthy(r) ? '<span class="card-healthy-pill">💚 Dieta OK</span>' : ''}
             </div>
+            ${(r.curiosita && r.curiosita.trim()) ? `<button type="button" class="card-curiosita-btn" onclick="openCuriositaModal('${r.id}', event)" title="Leggi storia e curiosità di questo piatto">📜 Curiosità</button>` : ''}
         </div>
     `;
     card.addEventListener('click', () => openViewModal(r));
@@ -898,8 +899,78 @@ document.addEventListener('keydown', (e) => {
         if (modal && modal.classList.contains('active')) {
             closePhotoLightbox();
         }
+        const curModal = document.getElementById('curiositaModal');
+        if (curModal && curModal.classList.contains('active')) {
+            closeCuriositaModal();
+        }
     }
 });
+
+// ==========================================
+// Modale Curiosità Rapida dalla Card
+// ==========================================
+let currentCuriositaRecipeId = null;
+
+window.openCuriositaModal = function(recipeId, event) {
+    if (event) event.stopPropagation();
+    const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+    if (!recipe || !recipe.curiosita || !recipe.curiosita.trim()) return;
+
+    currentCuriositaRecipeId = recipe.id;
+    const modal = document.getElementById('curiositaModal');
+    const titleEl = document.getElementById('curiositaModalTitle');
+    const bodyEl = document.getElementById('curiositaModalBody');
+    const speakBtn = document.getElementById('btnSpeakCuriosita');
+    const vName = (typeof getActiveChefVoice === 'function') ? getActiveChefVoice().label : 'Elsa';
+
+    if (titleEl) titleEl.textContent = recipe.titolo || 'Curiosità';
+    if (bodyEl) bodyEl.textContent = recipe.curiosita;
+    if (speakBtn) {
+        speakBtn.classList.remove('is-playing');
+        speakBtn.textContent = `🔊 Ascolta con ${vName}`;
+    }
+    if (modal) {
+        modal.classList.add('active');
+        const box = modal.querySelector('.modal-content');
+        if (box) box.scrollTop = 0;
+    }
+};
+
+window.closeCuriositaModal = function() {
+    if (typeof ChefVoicePlayer !== 'undefined' && ChefVoicePlayer.mode === 'curiosita') {
+        ChefVoicePlayer.stop();
+    }
+    const modal = document.getElementById('curiositaModal');
+    if (modal) modal.classList.remove('active');
+};
+
+const btnSpeakCuriosita = document.getElementById('btnSpeakCuriosita');
+if (btnSpeakCuriosita) {
+    btnSpeakCuriosita.addEventListener('click', () => {
+        const recipe = allRecipes.find(r => String(r.id) === String(currentCuriositaRecipeId));
+        if (!recipe || !recipe.curiosita) return;
+        if (typeof ChefVoicePlayer === 'undefined') return;
+        if (ChefVoicePlayer.isPlaying && ChefVoicePlayer.mode === 'curiosita') {
+            ChefVoicePlayer.stop();
+            return;
+        }
+        const fullText = normalizzaTestoCulinario(`${recipe.titolo}. Storia e curiosità: ${recipe.curiosita}`);
+        const chunks = spezzaTestoNaturale(fullText, 390);
+        const segs = chunks.map(t => ({ label: '📜 Storia & Curiosità', text: t }));
+        btnSpeakCuriosita.classList.add('is-playing');
+        btnSpeakCuriosita.textContent = `⏹️ Ferma ${getActiveChefVoice().label}`;
+        ChefVoicePlayer.playSegments(segs, 'curiosita', recipe.id);
+    });
+}
+
+const btnOpenRecipeFromCuriosita = document.getElementById('btnOpenRecipeFromCuriosita');
+if (btnOpenRecipeFromCuriosita) {
+    btnOpenRecipeFromCuriosita.addEventListener('click', () => {
+        const recipe = allRecipes.find(r => String(r.id) === String(currentCuriositaRecipeId));
+        closeCuriositaModal();
+        if (recipe) openViewModal(recipe);
+    });
+}
 
 btnCloseView.addEventListener('click', () => {
     if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
@@ -1829,6 +1900,11 @@ const ChefVoicePlayer = {
             b.classList.remove("speaking");
             b.textContent = "🔊";
         });
+        const btnSpeakCur = document.getElementById("btnSpeakCuriosita");
+        if (btnSpeakCur) {
+            btnSpeakCur.classList.remove("is-playing");
+            btnSpeakCur.textContent = `🔊 Ascolta con ${vName}`;
+        }
     },
 
     playOfflineFallback(segments, mySession, mode) {

@@ -2765,3 +2765,94 @@ html.dark-mode .btn-smart-num {
     color: #93c5fd;
     border-color: #3b82f6;
 }
+
+/* --- Tasto Curiosita sulla Card + Modale Dedicata --- */
+.card-curiosita-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.card-curiosita-btn:hover {
+    background: #dbeafe;
+    transform: translateY(-1px);
+}
+
+html.dark-mode .card-curiosita-btn {
+    background: #1e293b;
+    color: #93c5fd;
+    border-color: #3b82f6;
+}
+
+.curiosita-modal-content {
+    max-width: 660px;
+}
+
+.curiosita-modal-head {
+    text-align: center;
+    margin-bottom: 0.8rem;
+}
+
+.curiosita-modal-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+}
+
+.curiosita-modal-head h2 {
+    font-size: 1.65rem;
+    color: #0f172a;
+}
+
+.curiosita-modal-body {
+    white-space: pre-line;
+    text-align: left;
+    line-height: 1.78;
+    font-size: 1.04rem;
+    color: #1e293b;
+    background: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-left: 5px solid #1d4ed8;
+    border-radius: 12px;
+    padding: 1.4rem;
+    margin-top: 0.75rem;
+}
+
+.curiosita-modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1.4rem;
+}
+
+html.dark-mode .curiosita-modal-head h2 {
+    color: #f8fafc;
+}
+
+html.dark-mode .curiosita-modal-badge {
+    background: #1e3a8a;
+    color: #bfdbfe;
+}
+
+html.dark-mode .curiosita-modal-body {
+    background: #0f2544;
+    border-color: #1e40af;
+    border-left-color: #60a5fa;
+    color: #e2e8f0;
+}

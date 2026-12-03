@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=17">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -595,6 +595,23 @@
         </div>
     </div>
 
+    <!-- Modale Curiosità Rapida dalla Card -->
+    <div id="curiositaModal" class="modal-overlay" onclick="if (event.target === this) closeCuriositaModal()">
+        <div class="modal-content curiosita-modal-content">
+            <button type="button" class="close-modal" id="btnCloseCuriosita" aria-label="Chiudi curiosità" onclick="closeCuriositaModal()">&times;</button>
+            <div class="curiosita-modal-head">
+                <span class="curiosita-modal-badge">📜 Storia & Curiosità</span>
+                <h2 id="curiositaModalTitle">Titolo Piatto</h2>
+            </div>
+            <div id="curiositaModalBody" class="curiosita-modal-body"></div>
+            <div class="curiosita-modal-actions">
+                <button type="button" id="btnSpeakCuriosita" class="btn-primary" style="background: #1d4ed8; border-color: #1d4ed8;">🔊 Ascolta con Elsa</button>
+                <button type="button" id="btnOpenRecipeFromCuriosita" class="btn-secondary">📖 Apri Ricetta</button>
+                <button type="button" class="btn-secondary" onclick="closeCuriositaModal()">✖ Chiudi</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Timer Fluttuante (Magic Timer) -->
     <div id="floatingTimer">
         <button id="timerClose">✖</button>
@@ -625,7 +642,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=15"></script>
+    <script src="app.js?v=16"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
