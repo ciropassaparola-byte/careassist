@@ -741,11 +741,19 @@ btnNewRecipe.addEventListener('click', () => {
     imagePreview.innerHTML = '<span class="preview-text">Clicca per caricare una foto</span>';
     previousEditPortions = parseInt(document.getElementById('recipePortions').value) || 1;
     recipeModal.classList.add('active');
+    const modalContent = recipeModal.querySelector('.modal-content');
+    if (modalContent) modalContent.scrollTop = 0;
 });
 
-btnCloseModal.addEventListener('click', () => {
+function closeRecipeModal() {
     recipeModal.classList.remove('active');
-});
+}
+
+btnCloseModal.addEventListener('click', closeRecipeModal);
+const btnCancelModal = document.getElementById('btnCancelModal');
+if (btnCancelModal) {
+    btnCancelModal.addEventListener('click', closeRecipeModal);
+}
 
 btnCloseView.addEventListener('click', () => {
     if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
@@ -1076,20 +1084,34 @@ btnEditRecipe.addEventListener('click', () => {
     currentEditId = recipeToEdit.id;
     document.getElementById('modalTitle').textContent = "Modifica Ricetta";
     
+    function setSelectValueSafe(selectId, value, fallback) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const targetVal = value || fallback || '';
+        const hasOpt = Array.from(sel.options).some(opt => opt.value === targetVal);
+        if (targetVal && !hasOpt) {
+            const extra = document.createElement('option');
+            extra.value = targetVal;
+            extra.textContent = targetVal;
+            sel.appendChild(extra);
+        }
+        sel.value = targetVal;
+    }
+
     // Pre-fill form
-    document.getElementById('titolo').value = recipeToEdit.titolo;
-    document.getElementById('categoria').value = recipeToEdit.categoria;
+    document.getElementById('titolo').value = recipeToEdit.titolo || '';
+    setSelectValueSafe('categoria', recipeToEdit.categoria, 'Primi');
     document.getElementById('origine').value = recipeToEdit.origine || 'Personale';
     document.getElementById('recipeTime').value = recipeToEdit.tempo || '';
     document.getElementById('recipeCookTime').value = recipeToEdit.tempo_cottura || '';
     document.getElementById('recipePortions').value = recipeToEdit.porzioni || '';
-    document.getElementById('recipeDifficulty').value = recipeToEdit.difficolta || 'Media';
-    document.getElementById('recipeCost').value = recipeToEdit.costo || 'Medio';
-    document.getElementById('recipeMethod').value = recipeToEdit.metodo_cottura || '';
-    document.getElementById('recipeSeason').value = recipeToEdit.stagionalita || '';
-    document.getElementById('recipeCuisine').value = recipeToEdit.cucina || '';
-    document.getElementById('ingredienti').value = recipeToEdit.ingredienti;
-    document.getElementById('procedimento').value = recipeToEdit.procedimento;
+    setSelectValueSafe('recipeDifficulty', recipeToEdit.difficolta, 'Media');
+    setSelectValueSafe('recipeCost', recipeToEdit.costo, 'Medio');
+    setSelectValueSafe('recipeMethod', recipeToEdit.metodo_cottura, 'Fornello');
+    setSelectValueSafe('recipeSeason', recipeToEdit.stagionalita, 'Tutte le stagioni');
+    setSelectValueSafe('recipeCuisine', recipeToEdit.cucina, 'Italiana');
+    document.getElementById('ingredienti').value = recipeToEdit.ingredienti || '';
+    document.getElementById('procedimento').value = recipeToEdit.procedimento || '';
     document.getElementById('note').value = recipeToEdit.note || '';
     const healthyCb = document.getElementById('recipeHealthy');
     if (healthyCb) healthyCb.checked = isRecipeHealthy(recipeToEdit);
@@ -1104,6 +1126,8 @@ btnEditRecipe.addEventListener('click', () => {
     }
 
     recipeModal.classList.add('active');
+    const modalContent = recipeModal.querySelector('.modal-content');
+    if (modalContent) modalContent.scrollTop = 0;
 });
 
 // Delete Recipe
@@ -1112,13 +1136,13 @@ btnDeleteRecipe.addEventListener('click', async () => {
     if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
     
     // Se c'è una foto, eliminala dal server
-    const recipeToDelete = allRecipes.find(r => r.id === currentRecipeId);
+    const recipeToDelete = allRecipes.find(r => String(r.id) === String(currentRecipeId));
     if (recipeToDelete && recipeToDelete.foto) {
         const filename = recipeToDelete.foto.split('/').pop();
         try { fetch(`/api/upload/${filename}`, { method: 'DELETE' }); } catch(e){}
     }
 
-    allRecipes = allRecipes.filter(r => r.id !== currentRecipeId);
+    allRecipes = allRecipes.filter(r => String(r.id) !== String(currentRecipeId));
     
     try {
         await fetch('/api/recipes', {
@@ -1197,18 +1221,18 @@ document.getElementById('recipePortions').addEventListener('change', function(e)
     previousEditPortions = newPortions;
 });
 
-// Intercept + and - buttons to trigger change event
-document.querySelectorAll('.btn-num-control').forEach(btn => {
-    btn.addEventListener('click', function(e) {
-        // Small delay to allow stepUp/stepDown to update the value
-        setTimeout(() => {
-            const input = this.parentNode.querySelector('input[type=number]');
-            if(input.id === 'recipePortions') {
-                input.dispatchEvent(new Event('change'));
-            }
-        }, 10);
-    });
-});
+// Helper affidabile per pulsanti - e + (tempo prep, cottura, porzioni)
+window.ricettarioStepNumber = function(inputId, delta) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const min = input.min !== '' ? parseInt(input.min, 10) : 0;
+    const current = parseInt(input.value, 10);
+    const base = Number.isNaN(current) ? min : current;
+    const next = Math.max(min, base + delta);
+    input.value = next;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+};
 
 // Init
 loadRecipes();

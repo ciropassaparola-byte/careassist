@@ -581,10 +581,17 @@
             };
 
             rec.onerror = function (ev) {
-                if (ev && ev.error === 'not-allowed') {
-                    alert('Permesso microfono negato. Abilita il microfono nelle impostazioni del browser per dettare a voce.');
-                }
+                const err = ev && ev.error ? String(ev.error) : '';
                 resetMicUi();
+                if (err === 'not-allowed' || err === 'service-not-allowed') {
+                    alert('Permesso microfono negato. Abilita il microfono nelle impostazioni del browser per dettare a voce.');
+                } else if (err === 'network') {
+                    alert('Questo browser blocca il servizio vocale online (tipico di Brave).\nPer dettare a voce usa Chrome o Edge, oppure su Windows premi tasto Windows + H.');
+                } else if (err === 'audio-capture') {
+                    alert('Nessun microfono rilevato o microfono occupato da un\'altra app.');
+                } else if (err === 'no-speech') {
+                    alert('Nessuna voce rilevata. Avvicinati al microfono, premi di nuovo "Detta" e parla chiaramente.');
+                }
             };
 
             rec.onend = function () {

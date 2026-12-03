@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=12">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -145,7 +145,7 @@
     <!-- Modale Inserimento/Modifica -->
     <div id="recipeModal" class="modal-overlay">
         <div class="modal-content">
-            <button class="close-modal" id="btnCloseModal">&times;</button>
+            <button type="button" class="close-modal" id="btnCloseModal" aria-label="Chiudi">&times;</button>
             <h2 id="modalTitle" class="modal-title">Aggiungi Ricetta</h2>
             
             <form id="recipeForm" class="recipe-form">
@@ -168,8 +168,10 @@
                             <div class="form-group">
                                 <label for="categoria">Categoria</label>
                                 <select id="categoria" required>
+                                    <option value="Antipasti">Antipasti</option>
                                     <option value="Primi">Primi Piatti</option>
                                     <option value="Secondi">Secondi Piatti</option>
+                                    <option value="Piatti Unici">Piatti Unici</option>
                                     <option value="Contorni">Contorni</option>
                                     <option value="Dolci">Dolci & Dessert</option>
                                     <option value="Lievitati">Lievitati & Pane</option>
@@ -191,25 +193,25 @@
                             <div class="form-group">
                                 <label>⏱️ Tempo Prep. (min)</label>
                                 <div class="number-input-wrapper">
-                                    <button type="button" class="btn-num-control" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-</button>
+                                    <button type="button" class="btn-num-control" onclick="ricettarioStepNumber('recipeTime', -1)">-</button>
                                     <input type="number" id="recipeTime" placeholder="Es. 30" min="0">
-                                    <button type="button" class="btn-num-control" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">+</button>
+                                    <button type="button" class="btn-num-control" onclick="ricettarioStepNumber('recipeTime', 1)">+</button>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label>🥘 Tempo Cottura (min)</label>
                                 <div class="number-input-wrapper">
-                                    <button type="button" class="btn-num-control" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-</button>
+                                    <button type="button" class="btn-num-control" onclick="ricettarioStepNumber('recipeCookTime', -1)">-</button>
                                     <input type="number" id="recipeCookTime" placeholder="Es. 45" min="0">
-                                    <button type="button" class="btn-num-control" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">+</button>
+                                    <button type="button" class="btn-num-control" onclick="ricettarioStepNumber('recipeCookTime', 1)">+</button>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label>👥 Porzioni</label>
                                 <div class="number-input-wrapper">
-                                    <button type="button" class="btn-num-control" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-</button>
+                                    <button type="button" class="btn-num-control" onclick="ricettarioStepNumber('recipePortions', -1)">-</button>
                                     <input type="number" id="recipePortions" placeholder="Es. 4" min="1">
-                                    <button type="button" class="btn-num-control" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">+</button>
+                                    <button type="button" class="btn-num-control" onclick="ricettarioStepNumber('recipePortions', 1)">+</button>
                                 </div>
                             </div>
                         </div>
@@ -240,6 +242,7 @@
                                     <option value="Microonde">Microonde</option>
                                     <option value="Friggitrice ad aria">Friggitrice ad aria</option>
                                     <option value="Senza cottura">Senza cottura</option>
+                                    <option value="Nessuna cottura">Nessuna cottura</option>
                                     <option value="Altro">Altro</option>
                                 </select>
                             </div>
@@ -247,6 +250,8 @@
                                 <label>📅 Stagionalità</label>
                                 <select id="recipeSeason">
                                     <option value="Tutte le stagioni">Tutte le stagioni</option>
+                                    <option value="Primavera/Estate">Primavera/Estate</option>
+                                    <option value="Autunno/Inverno">Autunno/Inverno</option>
                                     <option value="Primavera">Primavera</option>
                                     <option value="Estate">Estate</option>
                                     <option value="Autunno">Autunno</option>
@@ -302,8 +307,9 @@
                     </label>
                 </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn-primary" style="width: 100%;">Salva Ricetta</button>
+                <div class="form-actions" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button type="button" class="btn-secondary" id="btnCancelModal" style="flex: 1 1 140px;">✖ Annulla</button>
+                    <button type="submit" class="btn-primary" style="flex: 2 1 220px;">💾 Salva Ricetta</button>
                 </div>
             </form>
         </div>
@@ -571,7 +577,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=10"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -721,6 +727,6 @@
 
 
     <!-- SUITE SHIELD: UNIFORM ESC / ALT+F4 / F5 PROTECTION -->
-    <script src="/suite_shield.js?v=6"></script>
+    <script src="/suite_shield.js?v=7"></script>
 </body>
 </html>
