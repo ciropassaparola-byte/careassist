@@ -116,16 +116,20 @@
     "id": "1790001008953",
     "titolo": "Riso Patate & Cozze",
     "categoria": "Primi",
-    "origine": "Internet",
-    "tempo": "120",
-    "tempo_cottura": "45",
+    "origine": "Tradizione Barese",
+    "tempo": "60",
+    "tempo_cottura": "55",
     "porzioni": "6",
     "difficolta": "Media",
     "costo": "Medio",
-    "ingredienti": "3 kg cozze\nriso q.b.\n1 kg. patate a pasta gialla\npecorino q. b.\npepe\nsale\nolio\npan grattato\npomodori",
-    "procedimento": "aaa",
-    "note": "abc",
+    "metodo_cottura": "Forno",
+    "stagionalita": "Tutte le stagioni",
+    "cucina": "Italiana",
+    "ingredienti": "2 kg cozze fresche tarantine o dell'Adriatico\n400 g riso Arborio o Carnaroli (mai parboiled)\n1 kg patate a pasta gialla\n450 g pomodorini ciliegini o da sugo\n2 cipolle bianche dolci\n100 g Pecorino Romano grattugiato\n2 spicchi d'aglio\n1 mazzetto abbondante di prezzemolo fresco\n2 cucchiai di pangrattato (facoltativo per la crosticina)\n1 zucchina media a rondelle sottili (facoltativa, variante estiva)\nOlio extravergine d'oliva pugliese abbondante\nSale e pepe nero q.b.",
+    "procedimento": "FASE 1 - Pulizia delle cozze: Lava le cozze sotto acqua fredda corrente, strappa il bisso (la barbetta) e gratta il guscio dalle incrostazioni.\nFASE 2 - Apertura a crudo e acqua di mare: Apri le cozze a crudo con un coltellino facendo attenzione a conservare il mollusco attaccato a una sola valva, e raccogli tutta l'acqua che esce in una ciotola filtrandola con un colino fitto o una garza.\nFASE 3 - Taglio delle patate: Sbuccia le patate a pasta gialla e tagliale a rondelle regolari di circa 4-5 mm (né troppo sottili né troppo spesse), poi lasciale 10 minuti in acqua fredda e scolale per togliere l'amido in eccesso.\nFASE 4 - Condimenti e riso: Sciacqua velocemente il riso sotto acqua fredda e scolalo bene; taglia le cipolle a fette molto sottili, i pomodorini a metà o quarti e prepara un trito fine di aglio e prezzemolo.\nFASE 5 - Fondo della tiella: Ungi generosamente una teglia (tiella da 30-32 cm) con olio EVO, disponi sul fondo le fettine di cipolla, metà pomodorini schiacciati leggermente, aglio, prezzemolo e una spolverata di pecorino.\nFASE 6 - Primo strato di patate: Copri il fondo con uno strato ordinato di rondelle di patate leggermente sovrapposte, sala con moderazione, pepa e irrora con un filo d'olio.\nFASE 7 - Strato di cozze e riso a crudo: Disponi tutte le cozze a raggiera con il mollusco rivolto verso l'alto, poi distribuisci sopra in modo uniforme il riso crudo (senza fare mucchi), aggiungendo pecorino, prezzemolo, pomodorini ed eventualmente le rondelle di zucchina.\nFASE 8 - Chiusura della tiella: Copri tutto con l'ultimo strato ordinato di patate a raggiera, completa con pomodorini, cipolla rimasta, prezzemolo, pecorino abbondante, una leggera spolverata di pangrattato e olio EVO generoso.\nFASE 9 - Inserimento dei liquidi: Mescola l'acqua filtrata delle cozze con tanta acqua naturale quanta ne serve per arrivare quasi a filo dell'ultimo strato di patate, versandola delicatamente dai bordi della teglia senza lavare il condimento.\nFASE 10 - Cottura in forno e crosticina: Inforna in forno statico preriscaldato a 200°C nella parte medio-bassa per 50-55 minuti, passando agli ultimi 5-8 minuti con funzione grill per formare la tipica crosticina dorata e croccante.",
+    "note": "CONSIGLI D'ORO DELLA TRADIZIONE BARESE:\n1) Riposo obbligatorio: mai servire la tiella bollente appena uscita dal forno! Lasciala riposare 30-45 minuti: tiepida o a temperatura ambiente il riso assorbe tutti i succhi, si compatta e sprigiona il massimo del gusto.\n2) Cozze rigorosamente a crudo: cuocendo in forno rilasciano direttamente la loro acqua di mare dentro patate e riso senza diventare gommose.\n3) Riso giusto e mai pre-bollito: usa Arborio o Carnaroli sciacquato ma crudo, così non scuoce e tiene la cottura.\n4) Occhio al sale: l'acqua delle cozze e il pecorino sono già saporiti, quindi aggiungi il sale con mano leggera.\n5) Livello del liquido perfetto: deve sfiorare lo strato finale di patate senza annegarle, altrimenti il piatto risulta brodoso invece che cremoso.",
     "foto": "/uploads/ricetta_1790000858940-670493414.avif",
-    "isFavorite": true
+    "isFavorite": true,
+    "updatedAt": 1796284000000
   }
 ]
