@@ -648,6 +648,9 @@ h1, h2, h3, .logo, .card-title, .modal-title, .title-lci, .focus-title {
     height: 100%;
     object-fit: cover;
     transition: transform 0.5s;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 
 .recipe-card:hover .card-image {
@@ -695,6 +698,31 @@ h1, h2, h3, .logo, .card-title, .modal-title, .title-lci, .focus-title {
     border: 1px solid rgba(251, 191, 36, 0.4);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     z-index: 10;
+}
+
+.card-zoom-btn {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+    cursor: zoom-in;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.card-zoom-btn:hover {
+    transform: scale(1.1);
+    background: #1e3a8a;
 }
 
 .card-voice-btn {
@@ -1049,6 +1077,9 @@ input[type="text"],.form-group input,
     width: 100%;
     height: 100%;
     object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 .preview-text {
     color: #888;
@@ -1101,6 +1132,7 @@ input[type="text"],.form-group input,
     flex: 1;
     position: relative;
     overflow: hidden;
+    cursor: zoom-in;
 }
 @keyframes slowZoom {
     0% { transform: scale(1); }
@@ -1111,6 +1143,23 @@ input[type="text"],.form-group input,
     height: 100%;
     object-fit: cover;
     animation: slowZoom 20s ease-out forwards;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.view-zoom-badge {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 10;
+    border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 /* Typography Header */
@@ -2181,7 +2230,7 @@ body:has(.focus-overlay.active) #shoppingCartFab {
     /* Nascondi UI non essenziale */
     .app-header, .sidebar, .top-nav-hero, .recipe-actions, .cartolina-btn, 
     #chefAudioBar, #ricettario-mobile-bar, #btnReadVoice, #floatingTimer, #shoppingCartFab, #viewClose,
-    .btn-num-control, .bg-pattern, .hero-section, .add-btn,
+    .btn-num-control, .bg-pattern, .hero-section, .add-btn, .view-zoom-badge, #photoLightboxModal,
     .modal-overlay:not(#viewModal):not(#shoppingModal) {
         display: none !important;
     }
@@ -2287,4 +2336,76 @@ html.dark-mode .planner-quick-add {
     background: #0f2544;
     color: #bae6fd;
     border-color: #38bdf8;
+}
+
+/* --- Photo Lightbox Tutto Schermo --- */
+.photo-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 12, 24, 0.92);
+    backdrop-filter: blur(6px);
+    z-index: 4000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+}
+
+.photo-lightbox.active {
+    display: flex;
+}
+
+.photo-lightbox-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 94vw;
+    max-height: 92vh;
+}
+
+#photoLightboxImg {
+    max-width: 92vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.photo-lightbox-caption {
+    margin-top: 14px;
+    color: #f8fafc;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.photo-lightbox-close {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    background: rgba(15, 23, 42, 0.85);
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4010;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.photo-lightbox-close:hover {
+    background: #dc2626;
+    transform: scale(1.08);
 }

@@ -366,6 +366,7 @@ function createRecipeCard(r) {
         <span class="card-badge">${r.categoria}</span>
         <div class="card-img-wrapper">
             <img src="${r.foto || '/ricettario/hero_banner.jpg'}" alt="${r.titolo}" class="card-image" onerror="ricettaImgFallback(this)">
+            <button type="button" class="card-zoom-btn" title="Vedi foto a tutto schermo" onclick="openPhotoLightboxFromCard('${r.id}', event)">🔍</button>
             <button type="button" class="card-voice-btn" title="Ascolta ricetta con ${activeVoiceLabel}" onclick="speakRecipeFromCard('${r.id}', event)">🔊</button>
             <div class="card-hover-overlay">
                 <span class="btn-scopri">Scopri Ricetta</span>
@@ -773,6 +774,53 @@ if (origineSelectEl && origineCustomEl) {
         }
     });
 }
+
+// ==========================================
+// Zoom Foto Piatto a Tutto Schermo (Lightbox)
+// ==========================================
+window.openPhotoLightbox = function(src, title, event) {
+    if (event) event.stopPropagation();
+    const modal = document.getElementById('photoLightboxModal');
+    const img = document.getElementById('photoLightboxImg');
+    const caption = document.getElementById('photoLightboxCaption');
+    if (!modal || !img) return;
+    delete img.dataset.triedRicettario;
+    img.onerror = function() { ricettaImgFallback(this); };
+    img.src = src || '/ricettario/hero_banner.jpg';
+    if (caption) caption.textContent = title || '';
+    modal.classList.add('active');
+};
+
+window.openPhotoLightboxFromCard = function(recipeId, event) {
+    if (event) event.stopPropagation();
+    const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+    if (!recipe) return;
+    openPhotoLightbox(recipe.foto || '/ricettario/hero_banner.jpg', recipe.titolo);
+};
+
+window.closePhotoLightbox = function(event) {
+    if (event) event.stopPropagation();
+    const modal = document.getElementById('photoLightboxModal');
+    if (modal) modal.classList.remove('active');
+};
+
+const viewImageTrigger = document.getElementById('viewImageTrigger');
+if (viewImageTrigger) {
+    viewImageTrigger.addEventListener('click', () => {
+        const viewImg = document.getElementById('viewImage');
+        const viewTitle = document.getElementById('viewTitle');
+        openPhotoLightbox(viewImg ? viewImg.src : '', viewTitle ? viewTitle.textContent : '');
+    });
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('photoLightboxModal');
+        if (modal && modal.classList.contains('active')) {
+            closePhotoLightbox();
+        }
+    }
+});
 
 btnCloseView.addEventListener('click', () => {
     if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();

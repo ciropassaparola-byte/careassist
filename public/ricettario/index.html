@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#07172c">
-    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="style.css?v=13">
     
     <script>
         // Applica il tema immediatamente per evitare il "flash" bianco
@@ -328,8 +328,9 @@
                     <h1 id="viewTitle" class="title-lci">Titolo Ricetta</h1>
                     <div class="view-subtitle-lci">La tua preziosa raccolta di specialità.</div>
                 </div>
-                <div class="view-header-right">
+                <div class="view-header-right" id="viewImageTrigger" title="Clicca per vedere la foto a tutto schermo">
                     <img id="viewImage" src="" alt="Foto Piatto" class="view-image-lci">
+                    <span class="view-zoom-badge" data-html2canvas-ignore="true">🔍 Ingrandisci</span>
                 </div>
             </div>
             
@@ -552,6 +553,15 @@
         </div>
     </div>
 
+    <!-- Modale Zoom Foto a Tutto Schermo -->
+    <div id="photoLightboxModal" class="photo-lightbox" onclick="closePhotoLightbox()">
+        <button type="button" class="photo-lightbox-close" id="btnCloseLightbox" aria-label="Chiudi foto" onclick="closePhotoLightbox(event)">&times;</button>
+        <div class="photo-lightbox-inner">
+            <img id="photoLightboxImg" src="" alt="Foto del piatto a tutto schermo">
+            <div id="photoLightboxCaption" class="photo-lightbox-caption"></div>
+        </div>
+    </div>
+
     <!-- Timer Fluttuante (Magic Timer) -->
     <div id="floatingTimer">
         <button id="timerClose">✖</button>
@@ -580,7 +590,7 @@
 
     <script src="html2canvas.min.js"></script>
     <script src="data.js?v=7"></script>
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=12"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
