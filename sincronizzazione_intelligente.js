@@ -15,8 +15,8 @@ const renderData = path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'data');
 const careassistUsbPath = path.join(suiteDir, 'public', 'careassist', 'careassist_database.json');
 const careassistRenderPath = path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'public', 'careassist', 'careassist_database.json');
 
-const CLOUD_URL_GET = 'https://careassist-kxg6.onrender.com/api/suite/backup-completo';
-const CLOUD_URL_POST = 'https://careassist-kxg6.onrender.com/api/suite/ripristina-backup';
+const CLOUD_URL_GET = 'https://milella-suite-un8j.onrender.com/api/suite/backup-completo';
+const CLOUD_URL_POST = 'https://milella-suite-un8j.onrender.com/api/suite/ripristina-backup';
 
 console.log('================================================================================');
 console.log('   🔄 SINCRONIZZAZIONE INTELLIGENTE BIDIREZIONALE: USB <--> WEB CLOUD');
@@ -46,7 +46,7 @@ function getAdminPinLocale() {
 function getCloudAdminToken() {
     return new Promise((resolve) => {
         const body = JSON.stringify({ codice: getAdminPinLocale() });
-        const urlObj = new URL('https://careassist-kxg6.onrender.com/api/auth/login');
+        const urlObj = new URL('https://milella-suite-un8j.onrender.com/api/auth/login');
         const req = https.request({
             hostname: urlObj.hostname,
             port: 443,
