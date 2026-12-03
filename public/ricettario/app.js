@@ -40,18 +40,74 @@ const imagePreview = document.getElementById('imagePreview');
 const fotoInput = document.getElementById('fotoInput');
 const fotoPath = document.getElementById('fotoPath');
 
+// Merge intelligente ricette (non sovrascrive mai modifiche più recenti o in sospeso)
+function mergeRecipeLists(serverList, localList, preferLocalIfEqual) {
+    const map = new Map();
+    const scoreContent = (r) =>
+        String(r && r.ingredienti || '').trim().length +
+        String(r && r.procedimento || '').trim().length +
+        String(r && r.note || '').trim().length;
+
+    (Array.isArray(serverList) ? serverList : []).forEach(r => {
+        if (r && r.id != null) map.set(String(r.id), r);
+    });
+
+    (Array.isArray(localList) ? localList : []).forEach(loc => {
+        if (!loc || loc.id == null) return;
+        const key = String(loc.id);
+        if (!map.has(key)) {
+            map.set(key, loc);
+            return;
+        }
+        const srv = map.get(key);
+        const locTs = Number(loc.updatedAt || 0);
+        const srvTs = Number(srv.updatedAt || 0);
+        if (locTs > srvTs) {
+            map.set(key, loc);
+        } else if (srvTs > locTs) {
+            map.set(key, srv);
+        } else if (preferLocalIfEqual) {
+            map.set(key, loc);
+        } else if (scoreContent(loc) > scoreContent(srv)) {
+            map.set(key, loc);
+        }
+    });
+    return Array.from(map.values());
+}
+
 // Fetch Recipes on load con fallback offline e auto-sync
 let incomingSaluteApplied = false;
 async function loadRecipes() {
+    let hasPending = false;
+    let localCached = null;
+    try {
+        hasPending = localStorage.getItem('ricette_sync_pending') === 'true';
+        const rawCached = localStorage.getItem('allRecipes_cache');
+        if (rawCached) {
+            const parsed = JSON.parse(rawCached);
+            if (Array.isArray(parsed)) localCached = parsed;
+        }
+    } catch (eCache) {}
+
     try {
         const res = await fetch('/api/recipes', { cache: 'no-store' });
         if (res.ok) {
-            allRecipes = await res.json();
-            localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
-            
-            // Se ci sono ricette salvate sul telefono mentre si era offline, sincronizza con il PC
-            if (localStorage.getItem('ricette_sync_pending') === 'true') {
-                await syncPendingRecipes();
+            const serverRecipes = await res.json();
+            const srvArr = Array.isArray(serverRecipes) ? serverRecipes : [];
+
+            const hasNewerLocalTimestamp = Array.isArray(localCached) && localCached.some(loc => {
+                if (!loc || loc.id == null) return false;
+                const srv = srvArr.find(s => String(s && s.id) === String(loc.id));
+                if (!srv) return Boolean(loc.updatedAt);
+                return Number(loc.updatedAt || 0) > Number(srv.updatedAt || 0);
+            });
+
+            if ((hasPending || hasNewerLocalTimestamp) && Array.isArray(localCached) && localCached.length > 0) {
+                allRecipes = mergeRecipeLists(srvArr, localCached, hasPending);
+                await syncPendingRecipes(allRecipes);
+            } else {
+                allRecipes = srvArr;
+                localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
             }
         } else {
             throw new Error('Server non raggiungibile');
@@ -63,9 +119,8 @@ async function loadRecipes() {
         }
     } catch (e) {
         console.warn("Offline: carico ricette dalla memoria locale", e);
-        const cached = localStorage.getItem('allRecipes_cache');
-        if (cached) {
-            allRecipes = JSON.parse(cached);
+        if (Array.isArray(localCached)) {
+            allRecipes = localCached;
         }
         renderRecipes();
         if (!incomingSaluteApplied) {
@@ -129,29 +184,35 @@ function applyIncomingSaluteParams() {
     }
 }
 
-async function syncPendingRecipes() {
+async function syncPendingRecipes(overrideList) {
     try {
-        const cached = localStorage.getItem('allRecipes_cache');
-        if (!cached) return;
-        const localList = JSON.parse(cached);
-        
-        // Merge intelligente per ID per non sovrascrivere
-        const map = new Map();
-        allRecipes.forEach(r => map.set(r.id, r));
-        localList.forEach(r => map.set(r.id, r));
-        const merged = Array.from(map.values());
+        let localList = Array.isArray(overrideList) ? overrideList : null;
+        if (!localList) {
+            const cached = localStorage.getItem('allRecipes_cache');
+            if (!cached) return;
+            localList = JSON.parse(cached);
+        }
+        if (!Array.isArray(localList) || localList.length === 0) return;
+
+        const merged = Array.isArray(overrideList)
+            ? overrideList
+            : mergeRecipeLists(allRecipes, localList, true);
 
         const res = await fetch('/api/recipes', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(merged)
         });
-        if (res.ok) {
-            localStorage.removeItem('ricette_sync_pending');
-            allRecipes = merged;
-            localStorage.setItem('allRecipes_cache', JSON.stringify(merged));
-            renderRecipes();
-            console.log('Ricette offline sincronizzate con successo!');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json().catch(() => ({ success: true }));
+        if (data && data.success === false) throw new Error('Salvataggio rifiutato');
+
+        localStorage.removeItem('ricette_sync_pending');
+        allRecipes = merged;
+        localStorage.setItem('allRecipes_cache', JSON.stringify(merged));
+        renderRecipes();
+        if (typeof showToast === 'function') {
+            showToast('Modifiche in sospeso sincronizzate su Cloud! ✅');
         }
     } catch(err) {
         console.warn('Sync pending failed, will retry on next connect', err);
@@ -766,10 +827,17 @@ fotoInput.addEventListener('change', async (e) => {
 // Save Recipe
 recipeForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const existingRecipe = currentEditId ? allRecipes.find(r => r.id === currentEditId) : null;
-    
+    const existingRecipe = currentEditId ? allRecipes.find(r => String(r.id) === String(currentEditId)) : null;
+    const submitBtn = recipeForm.querySelector('button[type="submit"], .btn-save');
+    const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '⏳ Salvataggio su Cloud...';
+    }
+
+    const nowTs = Date.now();
     const newRecipe = {
-        id: currentEditId || Date.now().toString(),
+        id: currentEditId ? String(currentEditId) : String(nowTs),
         titolo: document.getElementById('titolo').value,
         categoria: document.getElementById('categoria').value,
         origine: document.getElementById('origine').value,
@@ -786,35 +854,67 @@ recipeForm.addEventListener('submit', async (e) => {
         note: document.getElementById('note').value,
         foto: fotoPath.value,
         isHealthy: Boolean(document.getElementById('recipeHealthy') && document.getElementById('recipeHealthy').checked),
-        isFavorite: existingRecipe ? Boolean(existingRecipe.isFavorite) : false
+        isFavorite: existingRecipe ? Boolean(existingRecipe.isFavorite) : false,
+        updatedAt: nowTs
     };
 
     if (currentEditId) {
-        const index = allRecipes.findIndex(r => r.id === currentEditId);
+        const index = allRecipes.findIndex(r => String(r.id) === String(currentEditId));
         if (index !== -1) allRecipes[index] = newRecipe;
+        else allRecipes.unshift(newRecipe);
     } else {
         allRecipes.unshift(newRecipe); // Aggiungi in cima
     }
 
+    // Protezione immediata su dispositivo prima ancora della rete
     try {
-        const res = await fetch('/api/recipes', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(allRecipes)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
+        localStorage.setItem('ricette_sync_pending', 'true');
+    } catch (eStorage) {}
+
+    async function postRecipesWithRetry() {
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                const res = await fetch('/api/recipes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(allRecipes)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const payload = await res.json().catch(() => ({}));
+                if (payload && payload.success === false) {
+                    throw new Error(payload.error || 'Salvataggio non confermato');
+                }
+                return true;
+            } catch (err) {
+                lastErr = err;
+                if (attempt < 2) {
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                }
+            }
+        }
+        throw lastErr || new Error('Errore rete');
+    }
+
+    try {
+        await postRecipesWithRetry();
         localStorage.removeItem('ricette_sync_pending');
         localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
         recipeModal.classList.remove('active');
         renderRecipes();
-        showToast('Ricetta salvata su Cloud e pronta per la USB! ✅');
-    } catch (e) {
-        // Fallback Offline: memorizza localmente e marca come in sospeso
+        showToast('Ricetta salvata e confermata su Cloud! ✅');
+    } catch (err) {
         localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
         localStorage.setItem('ricette_sync_pending', 'true');
         recipeModal.classList.remove('active');
         renderRecipes();
-        alert("Sei offline. Ricetta salvata sul telefono: verrà sincronizzata con il PC appena ti riconnetti al Wi-Fi!");
+        alert('Connessione lenta o assente: modifica protetta sul dispositivo! Verrà inviata automaticamente al Cloud appena la rete risponde (non andare persa).');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+        }
     }
 });
 
@@ -967,7 +1067,7 @@ function renderIngredientsForView() {
 
 // Edit Recipe
 btnEditRecipe.addEventListener('click', () => {
-    const recipeToEdit = allRecipes.find(r => r.id === currentRecipeId);
+    const recipeToEdit = allRecipes.find(r => String(r.id) === String(currentRecipeId));
     if (!recipeToEdit) return;
     if (typeof ChefVoicePlayer !== 'undefined') ChefVoicePlayer.stop();
 
@@ -1036,19 +1136,26 @@ btnDeleteRecipe.addEventListener('click', async () => {
 // Toggle Favorite
 window.toggleFavorite = async function(id, event) {
     event.stopPropagation(); // Evita di aprire la modale della ricetta
-    const recipe = allRecipes.find(r => r.id === id);
+    const recipe = allRecipes.find(r => String(r.id) === String(id));
     if(recipe) {
         recipe.isFavorite = !recipe.isFavorite;
+        recipe.updatedAt = Date.now();
+        localStorage.setItem('allRecipes_cache', JSON.stringify(allRecipes));
+        localStorage.setItem('ricette_sync_pending', 'true');
         
         try {
-            await fetch('/api/recipes', {
+            const res = await fetch('/api/recipes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(allRecipes)
             });
+            if (res.ok) {
+                localStorage.removeItem('ricette_sync_pending');
+            }
             renderRecipes(); // Ricarica la griglia per aggiornare il cuore
         } catch (e) {
             console.error("Errore salvataggio preferito", e);
+            renderRecipes();
         }
     }
 }

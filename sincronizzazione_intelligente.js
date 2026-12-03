@@ -293,6 +293,48 @@ function mergeArrayById(localArr, cloudArr) {
 }
 
 /**
+ * FUSIONE RICETTARIO (vince la versione con updatedAt piu recente o contenuto piu completo)
+ */
+function mergeRicette(localArr, cloudArr) {
+    if (!localArr && !cloudArr) return [];
+    if (!localArr) return cloudArr;
+    if (!cloudArr) return localArr;
+
+    const scoreContent = (r) =>
+        String(r && r.ingredienti || '').trim().length +
+        String(r && r.procedimento || '').trim().length +
+        String(r && r.note || '').trim().length;
+
+    const map = new Map();
+    cloudArr.forEach(item => {
+        if (!item) return;
+        const k = String(item.id || item.titolo || Math.random());
+        map.set(k, item);
+    });
+    localArr.forEach(loc => {
+        if (!loc) return;
+        const k = String(loc.id || loc.titolo || Math.random());
+        if (!map.has(k)) {
+            map.set(k, loc);
+            return;
+        }
+        const cld = map.get(k);
+        const locTs = Number(loc.updatedAt || 0);
+        const cldTs = Number(cld.updatedAt || 0);
+        if (locTs > cldTs) {
+            map.set(k, loc);
+        } else if (cldTs > locTs) {
+            map.set(k, cld);
+        } else if (scoreContent(loc) >= scoreContent(cld)) {
+            map.set(k, loc);
+        } else {
+            map.set(k, cld);
+        }
+    });
+    return Array.from(map.values());
+}
+
+/**
  * FUSIONE MODULO A OGGETTO CHIAVE-VALORE
  */
 function mergeObjectByKey(localObj, cloudObj) {
@@ -459,7 +501,7 @@ async function main() {
         const mergedInventario = mergeArrayById(localInv, cloudDati.inventario);
         const mergedSalute = mergeSalute(localSalute, cloudDati.salute);
         const mergedVeicoli = mergeVeicoli(localVeicoli, cloudDati.veicoli);
-        const mergedRicette = mergeArrayById(localRicette, cloudDati.ricette);
+        const mergedRicette = mergeRicette(localRicette, cloudDati.ricette);
         const mergedTurnario = mergeObjectByKey(localTurnario, cloudDati.turnario);
         const mergedProgetti = mergeProgetti(localProgetti, cloudDati.progetti);
 
