@@ -1249,6 +1249,8 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
           <button type="button" class="mobile-pill-filter" onclick="filtraMobileTerapie('da_prendere', this)">⏳ Da
             Fare</button>
           <button type="button" class="mobile-pill-filter" onclick="filtraMobileTerapie('fatte', this)">✅ Prese</button>
+          <button type="button" class="mobile-pill-filter" id="btn-pill-verifica-scorte"
+            onclick="filtraMobileTerapie('verifica_scorte', this)">📦 Verifica Scorte</button>
         </div>
       </div>
 
@@ -1951,6 +1953,13 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
               style="background:linear-gradient(135deg, #091e3a 0%, #1e3a8a 55%, #0284c7 100%); color:#fff; font-weight:900; font-size:12.5px; padding:8px 15px; border-radius:10px; border:1px solid #38bdf8; box-shadow:0 3px 8px rgba(2,132,199,0.25); display:inline-flex; align-items:center; gap:6px; cursor:pointer;"
               title="Genera ed esporta in PDF elegante il piano terapeutico orario completo per questo assistito">
               <span style="font-size:15px;">📄</span> Stampa / PDF Terapie
+            </button>
+
+            <!-- TASTO VERIFICA SCORTE REALI (INVENTARIO CHE SI SVUOTA MAN MANO) -->
+            <button type="button" class="btn" id="btn-desktop-verifica-scorte" onclick="toggleDesktopVerificaScorte()"
+              style="background:linear-gradient(135deg, #d97706 0%, #b45309 100%); color:#fff; font-weight:900; font-size:12.5px; padding:8px 15px; border-radius:10px; border:none; box-shadow:0 3px 8px rgba(217,119,6,0.3); display:inline-flex; align-items:center; gap:6px; cursor:pointer;"
+              title="Mostra solo i farmaci ancora da verificare oggi: appena aggiorni o confermi la scorta, il farmaco sparisce dall'elenco">
+              <span style="font-size:15px;">📦</span> <span>Verifica Scorte</span>
             </button>
 
             <!-- SELETTORE VISTA RAPIDO: ORARIO VS FISSO -->
@@ -10048,7 +10057,7 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
 
   <script src="qrcode_data_uri.js?v=1796199500000"></script>
   <script src="auth_token.js"></script>
-  <script src="app.js?v=1796232000000"></script>
+  <script src="app.js?v=1796579000000"></script>
   <script src="turnario_admin.js?v=1795547181265"></script>
   <script>
     if ('serviceWorker' in navigator) {

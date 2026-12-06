@@ -6516,16 +6516,53 @@ function renderTerapie() {
   const canEdit = true; // Consenti sempre la modifica e gestione completa del piano terapie
 
   const activeFascia = window._activeFasciaFilter || 'tutte';
-  const terapieFiltrate = (p.terapie || []).filter(t => {
+  const oggiIsoDesk = (typeof getOggiIsoLocale === 'function') ? getOggiIsoLocale() : new Date().toISOString().split('T')[0];
+  const tutteTerapieDesk = p.terapie || [];
+  const nDaVerificareDesk = tutteTerapieDesk.filter(t => t.scortaAggiornataIl !== oggiIsoDesk).length;
+  const nVerificatiDesk = tutteTerapieDesk.length - nDaVerificareDesk;
+  const isVerificaDesk = !!window._desktopVerificaScorte;
+
+  const btnDeskVer = document.getElementById('btn-desktop-verifica-scorte');
+  if (btnDeskVer) {
+    if (isVerificaDesk) {
+      btnDeskVer.style.background = 'linear-gradient(135deg, #059669 0%, #047857 100%)';
+      btnDeskVer.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.35)';
+      btnDeskVer.innerHTML = '<span style="font-size:15px;">📦</span> <span>Verifica Scorte ATTIVA (' + nDaVerificareDesk + ' rimasti)</span>';
+    } else {
+      btnDeskVer.style.background = 'linear-gradient(135deg, #d97706 0%, #b45309 100%)';
+      btnDeskVer.style.boxShadow = '0 3px 8px rgba(217,119,6,0.3)';
+      btnDeskVer.innerHTML = nDaVerificareDesk > 0
+        ? '<span style="font-size:15px;">📦</span> <span>Verifica Scorte (' + nDaVerificareDesk + ')</span>'
+        : '<span style="font-size:15px;">📦</span> <span>Verifica Scorte ✓</span>';
+    }
+  }
+
+  const terapieFiltrate = tutteTerapieDesk.filter(t => {
+    if (isVerificaDesk && t.scortaAggiornataIl === oggiIsoDesk) return false;
     if (window._soloDaPrendereOggi && t.fattoOggi) return false;
     if (activeFascia === 'tutte') return true;
     const f = (t.fascia || '').toLowerCase();
     return f.includes(activeFascia.toLowerCase());
   });
 
+  const bannerVerificaRow = isVerificaDesk
+    ? `<tr><td colspan="8" style="padding:10px 14px; background:linear-gradient(135deg,#f0fdf4 0%,#ecfeff 100%); border-bottom:2px solid #86efac;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:13px; font-weight:900; color:#065f46;">📦 MODALITÀ VERIFICA SCORTE REALI (${typeof formattaDataScortaIt === 'function' ? formattaDataScortaIt(oggiIsoDesk) : oggiIsoDesk}) — Verificati: <b>${nVerificatiDesk} / ${tutteTerapieDesk.length}</b></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${nVerificatiDesk > 0 ? '<button type="button" onclick="azzeraVerificaScorteOggi()" style="background:#fff; color:#475569; border:1px solid #cbd5e1; border-radius:8px; padding:4px 10px; font-size:11.5px; font-weight:800; cursor:pointer;">🔄 Azzera Verifica di Oggi</button>' : ''}
+            <button type="button" onclick="toggleDesktopVerificaScorte()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:11.5px; font-weight:800; cursor:pointer;">✖ Esci da Verifica</button>
+          </div>
+        </div>
+        <div style="margin-top:4px; font-size:11.5px; color:#475569; font-weight:600;">Aggiorna la scorta (✏️ Aggiorna Scorta o +1 Scatola) oppure clicca <b>✓ Scorta OK</b>: la riga scomparirà subito dall'elenco.</div>
+      </td></tr>`
+    : '';
+
   const html = (terapieFiltrate.length === 0)
-    ? '<tr><td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b; font-size:13px;">Nessuna terapia programmata per la fascia <b>' + activeFascia.toUpperCase() + '</b>.<br><a href="javascript:void(0)" onclick="filtraFasciaTerapia(\'tutte\')" style="color:#0284c7; font-weight:800; display:inline-block; margin-top:8px;">Mostra tutte le terapie</a></td></tr>'
-    : terapieFiltrate.map(t => {
+    ? (isVerificaDesk
+      ? bannerVerificaRow + '<tr><td colspan="8" style="text-align:center; padding:32px 16px; background:#f0fdf4; color:#166534; font-size:14px; font-weight:800;">✅ Tutte le scorte di questo paziente sono state verificate oggi!<br><div style="margin-top:12px; display:flex; justify-content:center; gap:10px;"><button type="button" onclick="toggleDesktopVerificaScorte()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer;">📋 Mostra Tutte le Terapie</button><button type="button" onclick="azzeraVerificaScorteOggi()" style="background:#fff; color:#065f46; border:1.5px solid #86efac; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer;">🔄 Nuova Verifica</button></div></td></tr>'
+      : '<tr><td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b; font-size:13px;">Nessuna terapia programmata per la fascia <b>' + activeFascia.toUpperCase() + '</b>.<br><a href="javascript:void(0)" onclick="filtraFasciaTerapia(\'tutte\')" style="color:#0284c7; font-weight:800; display:inline-block; margin-top:8px;">Mostra tutte le terapie</a></td></tr>')
+    : bannerVerificaRow + terapieFiltrate.map(t => {
       // Calcolo giorni autonomia e data presunta termine scorta considerando dosi frazionate/alternate
       const giorniAutonomia = calcolaGiorniAutonomiaFarmaco(t);
       const consumoGiornaliero = calcolaConsumoGiornalieroFarmaco(t);
@@ -6565,8 +6602,13 @@ function renderTerapie() {
         ? `<div style="font-size:10px; color:#0369a1; font-weight:700; margin-top:3px;">📅 Ritirato: <b>${new Date(t.ultimoRitiro).toLocaleDateString('it-IT')}</b></div><div style="font-size:9.5px; color:${isASL ? '#0284c7' : '#047857'}; font-weight:700;">${farmaciaIcon} ${farmaciaNome}</div>`
         : `<div style="font-size:10px; color:#64748b; margin-top:3px;">Prescrizione Attiva</div><div style="font-size:9.5px; color:#64748b;">${farmaciaIcon} ${farmaciaNome}</div>`;
 
+      const isScortaAggOggi = (t.scortaAggiornataIl === oggiIsoDesk);
+      const rowScortaStyle = isScortaAggOggi
+        ? ' style="background:linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%) !important; box-shadow: inset 5px 0 0 #16a34a;"'
+        : '';
+
       return `
-      <tr id="terapia-row-${t.id}" class="terapia-row-item" data-farmaco-id="${t.id}">
+      <tr id="terapia-row-${t.id}" class="terapia-row-item${isScortaAggOggi ? ' scorta-aggiornata-oggi' : ''}" data-farmaco-id="${t.id}"${rowScortaStyle}>
         <td class="td-col td-fascia-ora">
   ${(() => {
           if (t.cadenzaTipo === 'alternata_mezza_intera') {
@@ -6823,6 +6865,12 @@ function renderTerapie() {
               </div>
             `;
         })()}
+          <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; align-items:center;">
+            ${t.scortaAggiornataIl
+              ? `<span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; ${t.scortaAggiornataIl === oggiIsoDesk ? 'background:#dcfce7; color:#15803d; border:1px solid #86efac;' : 'background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;'}">${t.scortaAggiornataIl === oggiIsoDesk ? '✓ Agg. oggi (' + formattaDataScortaIt(t.scortaAggiornataIl) + ')' : '🕒 Agg. ' + formattaDataScortaIt(t.scortaAggiornataIl)}</span>`
+              : ''}
+            <button type="button" onclick="modificaScortaRapida('${t.id}')" style="background:#eff6ff; color:#0284c7; border:1px solid #93c5fd; border-radius:6px; padding:3px 9px; font-size:11px; font-weight:800; cursor:pointer;" title="Modifica la scorta reale contata e registra la data di oggi">✏️ Aggiorna Scorta</button>
+          </div>
         </td>
         <td class="td-col td-carico" style="text-align: center; vertical-align: middle;">
           ${(() => {
@@ -6858,6 +6906,7 @@ function renderTerapie() {
               <button class="btn btn-carico-luxury cpr" onclick="caricaScatolaRapida(${t.id})" title="Aggiungi automaticamente 1 scatola intera ritirata (+${t.cprPerScatola || 28} cpr)">
                 <span>📦</span> +1 Scatola (${t.cprPerScatola || 28} cpr)
               </button>
+              ${isVerificaDesk ? `<button type="button" onclick="confermaScortaInvariata('${t.id}')" style="margin-top:6px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; border-radius:8px; padding:6px 12px; font-size:11.5px; font-weight:900; cursor:pointer; box-shadow:0 2px 6px rgba(16,185,129,0.3); display:inline-flex; align-items:center; gap:4px;" title="Conferma che la scorta reale è già corretta e rimuovi dalla lista">✓ Scorta OK</button>` : ''}
             `;
         })()}
         </td>
@@ -9380,12 +9429,14 @@ async function caricaScatolaRapida(farmacoId) {
 
     const isPen = typeof isFarmacoPennaIniettabile === 'function' && isFarmacoPennaIniettabile(t);
     const now = new Date();
+    const oggiIsoCarico = (typeof getOggiIsoLocale === 'function') ? getOggiIsoLocale() : now.toISOString().split('T')[0];
 
     if (isPen) {
       const penneDaAggiungere = parseInt(t.pennePerScatola, 10) || 3;
       t.penneScorta = Math.round(((parseFloat(t.penneScorta) || parseFloat(t.scorta) || 0) + penneDaAggiungere) * 100) / 100;
       t.scorta = t.penneScorta;
       t.ultimoRitiro = now.toISOString();
+      t.scortaAggiornataIl = oggiIsoCarico;
 
       t.storicoCarichi = Array.isArray(t.storicoCarichi) ? t.storicoCarichi : [];
       t.storicoCarichi.push({
@@ -9430,10 +9481,12 @@ async function caricaScatolaRapida(farmacoId) {
       mt.gemelle.forEach(function (item) {
         item.scorta = Math.round(((parseFloat(item.scorta) || 0) + cprDaAggiungere) * 10) / 10;
         item.ultimoRitiro = now.toISOString();
+        item.scortaAggiornataIl = oggiIsoCarico;
       });
     } else {
       t.scorta = Math.round(((parseFloat(t.scorta) || 0) + cprDaAggiungere) * 10) / 10;
       t.ultimoRitiro = now.toISOString();
+      t.scortaAggiornataIl = oggiIsoCarico;
     }
 
     t.storicoCarichi = Array.isArray(t.storicoCarichi) ? t.storicoCarichi : [];
@@ -9619,7 +9672,9 @@ function salvaModificaScortaRapida() {
   var nuovoVal = Math.round(num * 10) / 10;
 
   var isPen = (typeof isFarmacoPennaIniettabile === 'function') && isFarmacoPennaIniettabile(t);
+  var oggiIso = (typeof getOggiIsoLocale === 'function') ? getOggiIsoLocale() : new Date().toISOString().split('T')[0];
   t.scorta = nuovoVal;
+  t.scortaAggiornataIl = oggiIso;
   if (isPen) t.penneScorta = nuovoVal;
 
   var cleanNome = (t.farmaco || '').replace(/\s*\(\d+ª?\s*dose[^)]*\)/gi, '').trim().toLowerCase();
@@ -9627,6 +9682,7 @@ function salvaModificaScortaRapida() {
     var n = (item.farmaco || '').replace(/\s*\(\d+ª?\s*dose[^)]*\)/gi, '').trim().toLowerCase();
     if (n.length > 2 && (n === cleanNome || cleanNome.indexOf(n) >= 0 || n.indexOf(cleanNome) >= 0)) {
       item.scorta = nuovoVal;
+      item.scortaAggiornataIl = oggiIso;
       if (isPen) item.penneScorta = nuovoVal;
     }
   });
@@ -32328,6 +32384,76 @@ document.addEventListener('click', function (e) {
 // ==============================================================================
 window._mobileFilterMode = 'tutte';
 
+function getOggiIsoLocale() {
+  var d = new Date();
+  var yyyy = d.getFullYear();
+  var mm = String(d.getMonth() + 1).padStart(2, '0');
+  var dd = String(d.getDate()).padStart(2, '0');
+  return yyyy + '-' + mm + '-' + dd;
+}
+window.getOggiIsoLocale = getOggiIsoLocale;
+
+function formattaDataScortaIt(isoStr) {
+  if (!isoStr || typeof isoStr !== 'string') return '';
+  var m = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1];
+  return isoStr;
+}
+window.formattaDataScortaIt = formattaDataScortaIt;
+
+function confermaScortaInvariata(farmacoId) {
+  var p = typeof getActivePaziente === 'function' ? getActivePaziente() : null;
+  if (!p || !Array.isArray(p.terapie)) return;
+  var t = p.terapie.find(function (item) { return String(item.id) === String(farmacoId) || item.id == farmacoId; });
+  if (!t) return;
+
+  var oggiIso = getOggiIsoLocale();
+  t.scortaAggiornataIl = oggiIso;
+
+  var cleanNome = (t.farmaco || '').replace(/\s*\(\d+ª?\s*dose[^)]*\)/gi, '').trim().toLowerCase();
+  (p.terapie || []).forEach(function (item) {
+    var n = (item.farmaco || '').replace(/\s*\(\d+ª?\s*dose[^)]*\)/gi, '').trim().toLowerCase();
+    if (n.length > 2 && (n === cleanNome || cleanNome.indexOf(n) >= 0 || n.indexOf(cleanNome) >= 0)) {
+      item.scortaAggiornataIl = oggiIso;
+    }
+  });
+
+  if (typeof saveDb === 'function') saveDb();
+  if (typeof salvaStatoCareAssistStorage === 'function') salvaStatoCareAssistStorage();
+  if (typeof renderMobileNativeView === 'function') renderMobileNativeView(p.terapie, p);
+  if (typeof renderTerapieOggiSmart === 'function') renderTerapieOggiSmart();
+  if (typeof renderTerapie === 'function') renderTerapie();
+  if (typeof showToast === 'function') {
+    showToast('✅ Scorta di "' + t.farmaco + '" confermata al ' + formattaDataScortaIt(oggiIso) + '!', 'success');
+  }
+}
+window.confermaScortaInvariata = confermaScortaInvariata;
+
+function toggleDesktopVerificaScorte() {
+  window._desktopVerificaScorte = !window._desktopVerificaScorte;
+  if (typeof renderTerapie === 'function') renderTerapie();
+}
+window.toggleDesktopVerificaScorte = toggleDesktopVerificaScorte;
+
+function azzeraVerificaScorteOggi() {
+  var p = typeof getActivePaziente === 'function' ? getActivePaziente() : null;
+  if (!p || !Array.isArray(p.terapie)) return;
+  var oggiIso = getOggiIsoLocale();
+  p.terapie.forEach(function (item) {
+    if (item.scortaAggiornataIl === oggiIso) {
+      delete item.scortaAggiornataIl;
+    }
+  });
+  if (typeof saveDb === 'function') saveDb();
+  if (typeof salvaStatoCareAssistStorage === 'function') salvaStatoCareAssistStorage();
+  if (typeof renderMobileNativeView === 'function') renderMobileNativeView(p.terapie, p);
+  if (typeof renderTerapie === 'function') renderTerapie();
+  if (typeof showToast === 'function') {
+    showToast('🔄 Verifica scorte di oggi azzerata: tutti i farmaci sono pronti da ricontrollare.', 'info');
+  }
+}
+window.azzeraVerificaScorteOggi = azzeraVerificaScorteOggi;
+
 function filtraMobileTerapie(mode, btn) {
   window._mobileFilterMode = mode;
   document.querySelectorAll('.mobile-pill-filter').forEach(function (b) { b.classList.remove('active'); });
@@ -32690,16 +32816,61 @@ function renderMobileNativeView(terapie, p) {
   var timelineContainer = document.getElementById('mobile-terapie-timeline');
   if (timelineContainer) {
     var filter = window._mobileFilterMode || 'tutte';
-    var lista = (p.terapie || []).filter(function (t) {
+    var oggiIso = getOggiIsoLocale();
+    var tutteTerapie = p.terapie || [];
+    var nDaVerificare = tutteTerapie.filter(function (t) { return t.scortaAggiornataIl !== oggiIso; }).length;
+    var nVerificati = tutteTerapie.length - nDaVerificare;
+
+    var pillVerifica = document.getElementById('btn-pill-verifica-scorte');
+    if (pillVerifica) {
+      pillVerifica.innerHTML = nDaVerificare > 0
+        ? ('📦 Verifica Scorte <span style="background:#f59e0b; color:#fff; border-radius:10px; padding:0 6px; font-size:10.5px; font-weight:900; margin-left:2px;">' + nDaVerificare + '</span>')
+        : '📦 Verifica Scorte ✓';
+    }
+
+    var lista = tutteTerapie.filter(function (t) {
       if (filter === 'da_prendere') return !t.fattoOggi;
       if (filter === 'fatte') return t.fattoOggi;
+      if (filter === 'verifica_scorte') return t.scortaAggiornataIl !== oggiIso;
       return true;
     });
 
+    var bannerVerificaHtml = '';
+    if (filter === 'verifica_scorte' && tutteTerapie.length > 0) {
+      var percVer = Math.round((nVerificati / tutteTerapie.length) * 100);
+      bannerVerificaHtml =
+        '<div style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfeff 100%); border:1.5px solid #86efac; border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(16,185,129,0.1);">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+        '<div style="font-size:12.5px; font-weight:900; color:#065f46;">📦 Verifica Scorte Reali • ' + formattaDataScortaIt(oggiIso) + '</div>' +
+        '<div style="display:flex; align-items:center; gap:6px;">' +
+        '<span style="font-size:11.5px; font-weight:800; color:#047857; background:#dcfce7; padding:2px 8px; border-radius:8px;">' + nVerificati + ' / ' + tutteTerapie.length + ' verificati</span>' +
+        (nVerificati > 0 ? '<button type="button" onclick="azzeraVerificaScorteOggi()" style="background:#ffffff; color:#475569; border:1px solid #cbd5e1; border-radius:8px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;" title="Ricomincia la verifica scorte di oggi">🔄 Azzera</button>' : '') +
+        '</div>' +
+        '</div>' +
+        '<div style="margin-top:8px; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden;">' +
+        '<div style="height:100%; width:' + percVer + '%; background:linear-gradient(90deg,#10b981,#0284c7); transition:width 0.3s ease;"></div>' +
+        '</div>' +
+        '<div style="margin-top:6px; font-size:11px; color:#475569; font-weight:600;">Aggiorna la scorta (✏️ o +Scatola) oppure tocca <b>✓ Scorta OK</b>: il farmaco sparirà subito da questo elenco.</div>' +
+        '</div>';
+    }
+
     if (lista.length === 0) {
-      timelineContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b; font-size:13.5px; font-weight:600;">Nessuna terapia in questa categoria.</div>';
+      if (filter === 'verifica_scorte') {
+        timelineContainer.innerHTML = bannerVerificaHtml +
+          '<div style="text-align:center; padding:26px 18px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:16px; color:#166534;">' +
+          '<div style="font-size:32px; margin-bottom:6px;">✅</div>' +
+          '<div style="font-size:15px; font-weight:900;">Tutte le scorte verificate oggi!</div>' +
+          '<div style="font-size:12px; color:#15803d; margin-top:4px; font-weight:600;">Tutti i farmaci di ' + pulitoNomeHeader + ' sono aggiornati al ' + formattaDataScortaIt(oggiIso) + '.</div>' +
+          '<div style="margin-top:14px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">' +
+          '<button type="button" onclick="filtraMobileTerapie(\'tutte\', document.querySelector(\'.mobile-pill-filter\'))" style="background:#0284c7; color:#fff; border:none; border-radius:10px; padding:8px 14px; font-size:12px; font-weight:800; cursor:pointer;">📋 Torna a Tutte le Terapie</button>' +
+          '<button type="button" onclick="azzeraVerificaScorteOggi()" style="background:#ffffff; color:#065f46; border:1.5px solid #86efac; border-radius:10px; padding:8px 14px; font-size:12px; font-weight:800; cursor:pointer;">🔄 Nuova Verifica</button>' +
+          '</div>' +
+          '</div>';
+      } else {
+        timelineContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b; font-size:13.5px; font-weight:600;">Nessuna terapia in questa categoria.</div>';
+      }
     } else {
-      timelineContainer.innerHTML = lista.map(function (t, idx) {
+      timelineContainer.innerHTML = bannerVerificaHtml + lista.map(function (t, idx) {
         var isDone = !!t.fattoOggi;
         var checkStato = (typeof verificaStatoOrarioFarmaco === 'function') ? verificaStatoOrarioFarmaco(t.ora) : { inRitardo: false, minutiRitardo: 0 };
         var isUrgent = !isDone && checkStato.inRitardo;
@@ -32745,7 +32916,12 @@ function renderMobileNativeView(terapie, p) {
             '</div>';
         }
 
-        return '<div class="mobile-card-item ' + paletteClass + (isDone ? ' is-done' : '') + alertClass + '" id="mobile-card-farmaco-' + t.id + '" onclick="apriSchedaFarmacoFullscreen(\'' + t.id + '\')" title="Tocca la scheda per aprire a tutta pagina e intervenire" style="cursor:pointer;">' +
+        var isScortaAggOggiMob = (t.scortaAggiornataIl === oggiIso);
+        var cardScortaStyle = isScortaAggOggiMob
+          ? 'cursor:pointer; background:linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%) !important; border:2px solid #22c55e !important; border-left:6px solid #16a34a !important;'
+          : 'cursor:pointer;';
+
+        return '<div class="mobile-card-item ' + paletteClass + (isDone ? ' is-done' : '') + alertClass + '" id="mobile-card-farmaco-' + t.id + '" onclick="apriSchedaFarmacoFullscreen(\'' + t.id + '\')" title="Tocca la scheda per aprire a tutta pagina e intervenire" style="' + cardScortaStyle + '">' +
           '<div class="mobile-card-header">' +
           '<div class="mobile-card-time" onclick="event.stopPropagation(); apriCambiaOrarioRapido(\'' + t.id + '\')" title="Tocca per cambiare orario di somministrazione" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:rgba(255,255,255,0.9); padding:3px 9px; border-radius:8px; border:1px solid rgba(0,0,0,0.1);">' +
           (t.fotoScatola ? ('<img src="' + t.fotoScatola + '" style="width:26px; height:26px; border-radius:50%; object-fit:cover; border:1.5px solid #0284c7; box-shadow:0 1px 3px rgba(0,0,0,0.2);">') : ('<span>' + iconaFormato + '</span>')) +
@@ -32809,6 +32985,18 @@ function renderMobileNativeView(terapie, p) {
           '<div class="mobile-card-scorta" onclick="event.stopPropagation(); modificaScortaRapida(\'' + t.id + '\')" title="Tocca per modificare il numero esatto di compresse/capsule in scorta" style="font-size:12px; color:#334155; font-weight:700; cursor:pointer; background:rgba(255,255,255,0.9); padding:2px 7px; border-radius:6px; border:1px solid #cbd5e1; display:inline-flex; align-items:center; gap:4px;">' +
           '<span>📦 Scorta:</span> <b style="color:#0284c7; font-size:13px;">' + (infoScorta ? infoScorta.scortaNum : (t.scorta || 0)) + '</b>' + (infoScorta ? (' <span style="font-size:10px; color:#64748b; font-weight:700;">(~' + infoScorta.ggAutonomia + ' gg)</span>') : '') + ' <span style="font-size:10px; color:#0284c7;" title="Modifica scorta">✏️</span>' +
           '</div>' +
+          (t.scortaAggiornataIl
+            ? ('<span style="font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:3px; ' +
+              (t.scortaAggiornataIl === oggiIso
+                ? 'background:#dcfce7; color:#15803d; border:1px solid #86efac;'
+                : 'background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;') +
+              '" title="Data ultimo aggiornamento scorta">' +
+              (t.scortaAggiornataIl === oggiIso ? '✓ Agg. oggi (' + formattaDataScortaIt(t.scortaAggiornataIl) + ')' : '🕒 Agg. ' + formattaDataScortaIt(t.scortaAggiornataIl)) +
+              '</span>')
+            : '') +
+          (filter === 'verifica_scorte'
+            ? ('<button type="button" onclick="event.stopPropagation(); confermaScortaInvariata(\'' + t.id + '\')" style="background:linear-gradient(135deg,#10b981,#059669); color:#ffffff; border:none; border-radius:8px; padding:5px 10px; font-size:11.5px; font-weight:900; cursor:pointer; box-shadow:0 2px 6px rgba(16,185,129,0.3); display:inline-flex; align-items:center; gap:4px;" title="Conferma che la scorta reale corrisponde e rimuovi dall\'elenco di verifica">✓ Scorta OK</button>')
+            : '') +
           (() => {
             var isASL = (t.canaleDistribuzione === 'territoriale_asl') ||
               (t.pianoTerapeutico && t.pianoTerapeutico.attivo) ||
