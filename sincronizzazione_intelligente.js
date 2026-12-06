@@ -423,18 +423,22 @@ function mergeVeicoli(localObj, cloudObj) {
     if (!cloudObj) return localObj;
 
     const merged = { ...cloudObj, ...localObj };
-    const mergeById = (arrC, arrL, sortByDateDesc) => {
+    const getStableKey = (item) => {
+        if (item.id != null && String(item.id).trim() !== '') return 'id:' + String(item.id);
+        if (item.mese != null && String(item.mese).trim() !== '') return 'mese:' + String(item.mese).trim().toLowerCase();
+        return 'json:' + JSON.stringify(item);
+    };
+    const mergeByKey = (arrC, arrL, sortByDateDesc) => {
         const c = Array.isArray(arrC) ? arrC : [];
         const l = Array.isArray(arrL) ? arrL : [];
         const map = new Map();
-        c.forEach((item, idx) => {
-            if (!item) return;
-            const k = String(item.id != null ? item.id : ('c_' + idx + '_' + (item.data || '')));
-            map.set(k, item);
+        c.forEach((item) => {
+            if (!item || typeof item !== 'object') return;
+            map.set(getStableKey(item), item);
         });
-        l.forEach((item, idx) => {
-            if (!item) return;
-            const k = String(item.id != null ? item.id : ('l_' + idx + '_' + (item.data || '')));
+        l.forEach((item) => {
+            if (!item || typeof item !== 'object') return;
+            const k = getStableKey(item);
             map.set(k, map.has(k) ? { ...map.get(k), ...item } : item);
         });
         const out = Array.from(map.values());
@@ -445,13 +449,13 @@ function mergeVeicoli(localObj, cloudObj) {
     };
 
     if (cloudObj.rifornimenti || localObj.rifornimenti) {
-        merged.rifornimenti = mergeById(cloudObj.rifornimenti, localObj.rifornimenti, true);
+        merged.rifornimenti = mergeByKey(cloudObj.rifornimenti, localObj.rifornimenti, true);
     }
     if (cloudObj.spese || localObj.spese) {
-        merged.spese = mergeById(cloudObj.spese, localObj.spese, true);
+        merged.spese = mergeByKey(cloudObj.spese, localObj.spese, true);
     }
     if (cloudObj.rimborsiMesi || localObj.rimborsiMesi) {
-        merged.rimborsiMesi = mergeById(cloudObj.rimborsiMesi, localObj.rimborsiMesi, false);
+        merged.rimborsiMesi = mergeByKey(cloudObj.rimborsiMesi, localObj.rimborsiMesi, false);
     }
     return merged;
 }
@@ -551,25 +555,43 @@ async function main() {
             console.log('  [OK] Progetti & Launcher salvati su USB');
         }
 
-        // CARICA IL MERGED COMPLETO SU CLOUD
-        console.log('[*] 5. Trasmissione dei dati unificati a Cloud Web Render...');
-        const payloadToCloud = {
-            suite: 'Suite Milella Aziendale',
-            versione: '2.5.0',
-            timestamp: new Date().toISOString(),
-            autore: 'Merge Automatico Intelligente USB-Web',
-            dati: {
-                careassist: mergedCareAssist,
-                inventario: mergedInventario,
-                salute: mergedSalute,
-                veicoli: mergedVeicoli,
-                ricette: mergedRicette,
-                turnario: mergedTurnario,
-                progetti: mergedProgetti
-            }
-        };
+        // CARICA IL MERGED SU CLOUD UN MODULO ALLA VOLTA (EVITA PAYLOAD TOO LARGE)
+        console.log('[*] 5. Trasmissione modulare (un modulo alla volta) a Cloud Web Render...');
+        const moduliDaInviare = [
+            { nome: 'CareAssist Pro', chiave: 'careassist', valore: mergedCareAssist },
+            { nome: 'Inventario', chiave: 'inventario', valore: mergedInventario },
+            { nome: 'Progetto Salute', chiave: 'salute', valore: mergedSalute },
+            { nome: 'Flotta Veicoli', chiave: 'veicoli', valore: mergedVeicoli },
+            { nome: 'Ricettario', chiave: 'ricette', valore: mergedRicette },
+            { nome: 'Turnario', chiave: 'turnario', valore: mergedTurnario },
+            { nome: 'Progetti & Launcher', chiave: 'progetti', valore: mergedProgetti }
+        ];
 
-        await postCloudData(payloadToCloud, authToken);
+        let moduliOk = 0;
+        let moduliFail = 0;
+        for (const mod of moduliDaInviare) {
+            if (!mod.valore) continue;
+            const singlePayload = {
+                suite: 'Suite Milella Aziendale',
+                versione: '2.5.0',
+                timestamp: new Date().toISOString(),
+                autore: 'Merge Automatico Intelligente USB-Web (Modulare)',
+                dati: { [mod.chiave]: mod.valore }
+            };
+            const kb = (Buffer.byteLength(JSON.stringify(singlePayload)) / 1024).toFixed(1);
+            try {
+                await postCloudData(singlePayload, authToken);
+                console.log('  [OK] Cloud aggiornato: ' + mod.nome + ' (' + kb + ' KB)');
+                moduliOk++;
+            } catch (modErr) {
+                console.error('  [ERRORE] Invio Cloud fallito per ' + mod.nome + ' (' + kb + ' KB): ' + modErr.message);
+                moduliFail++;
+            }
+        }
+
+        if (moduliFail > 0) {
+            throw new Error(moduliFail + ' moduli non sincronizzati su Cloud (' + moduliOk + ' riusciti).');
+        }
 
         console.log('\n================================================================================');
         console.log('  ✅ SINCRONIZZAZIONE INTELLIGENTE COMPLETATA CON SUCCESSO!');
