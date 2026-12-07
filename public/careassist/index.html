@@ -2082,6 +2082,29 @@ window.apriMenuOSSTuttiStrumenti = function(e) {
           </div>
         </div>
 
+        <!-- BARRA RICERCA & FILTRI RAPIDI TERAPIE -->
+        <div id="terapie-search-filter-bar" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:10px 14px; margin-bottom:12px;">
+          <div style="position:relative; flex:1 1 240px; min-width:200px;">
+            <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:15px; pointer-events:none;">🔍</span>
+            <input type="text" id="terapie-search-input" oninput="impostaRicercaTerapie(this.value)"
+              placeholder="Cerca farmaco, principio attivo, orario o modalità..."
+              autocomplete="off"
+              style="width:100%; padding:9px 34px 9px 36px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:13.5px; font-weight:600; color:#0f172a; background:#ffffff; outline:none; box-sizing:border-box;" />
+            <button type="button" id="terapie-search-clear" onclick="impostaRicercaTerapie('')" title="Pulisci ricerca"
+              style="display:none; position:absolute; right:8px; top:50%; transform:translateY(-50%); background:#e2e8f0; color:#475569; border:none; border-radius:50%; width:22px; height:22px; font-size:12px; font-weight:900; cursor:pointer; line-height:1;">✕</button>
+          </div>
+          <div id="terapie-quick-pills" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <button type="button" class="terapie-qpill" data-qfilter="tutte" onclick="impostaFiltroRapidoTerapie('tutte')" style="border:1.5px solid #0284c7; background:#0284c7; color:#fff; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">Tutte</button>
+            <button type="button" class="terapie-qpill" data-qfilter="mattina" onclick="impostaFiltroRapidoTerapie('mattina')" style="border:1.5px solid #cbd5e1; background:#fff; color:#334155; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">🌅 Mattina</button>
+            <button type="button" class="terapie-qpill" data-qfilter="pranzo" onclick="impostaFiltroRapidoTerapie('pranzo')" style="border:1.5px solid #cbd5e1; background:#fff; color:#334155; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">☀️ Pranzo</button>
+            <button type="button" class="terapie-qpill" data-qfilter="pomeriggio" onclick="impostaFiltroRapidoTerapie('pomeriggio')" style="border:1.5px solid #cbd5e1; background:#fff; color:#334155; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">🌇 Pomeriggio</button>
+            <button type="button" class="terapie-qpill" data-qfilter="sera" onclick="impostaFiltroRapidoTerapie('sera')" style="border:1.5px solid #cbd5e1; background:#fff; color:#334155; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">🌙 Sera</button>
+            <button type="button" class="terapie-qpill" data-qfilter="da_prendere" onclick="impostaFiltroRapidoTerapie('da_prendere')" style="border:1.5px solid #cbd5e1; background:#fff; color:#334155; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">⏳ Da prendere</button>
+            <button type="button" class="terapie-qpill" data-qfilter="scorta_bassa" onclick="impostaFiltroRapidoTerapie('scorta_bassa')" style="border:1.5px solid #cbd5e1; background:#fff; color:#b91c1c; border-radius:20px; padding:5px 11px; font-size:12px; font-weight:800; cursor:pointer;">🚨 Scorta bassa</button>
+          </div>
+          <span id="terapie-search-counter" style="font-size:12px; font-weight:800; color:#475569; margin-left:auto; white-space:nowrap;"></span>
+        </div>
+
         <!-- BARRA FILTRO RAPIDO FASCIA ORARIA TERAPIE -->
         <div id="terapie-filtro-fasce" class="terapie-fasce-filter-bar"></div>
 

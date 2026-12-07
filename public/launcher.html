@@ -2105,6 +2105,22 @@ body::-webkit-scrollbar,
 
             </div>
 
+            <!-- BOX CONTROLLO ALLINEAMENTO AUTOMATICO USB <-> CLOUD -->
+            <div style="margin-top:1.1rem; background:linear-gradient(135deg, rgba(16,185,129,0.12), rgba(14,165,233,0.08)); border:1.5px solid rgba(16,185,129,0.4); border-radius:16px; padding:12px 15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; flex-direction:column; gap:3px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:13px; font-weight:900; color:#e2e8f0;">🔄 Allineamento Automatico USB ↔ Cloud</span>
+                        <span id="badgeStatoSyncUsbCloud" style="font-size:10.5px; font-weight:800; padding:2px 9px; border-radius:999px; background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.45); color:#4ade80;">● Pronto</span>
+                    </div>
+                    <div id="infoUltimoSyncUsbCloud" style="font-size:11px; color:#94a3b8;">
+                        Ultimo allineamento: controllo in corso...
+                    </div>
+                </div>
+                <button type="button" id="btnAllineaUsbCloudOra" onclick="avviaAllineamentoUsbCloudOra()" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-weight:900; font-size:12px; padding:8px 16px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 12px rgba(16,185,129,0.35); flex-shrink:0;">
+                    ⚡ Allinea Ora
+                </button>
+            </div>
+
             <!-- FOOTER MODALE -->
             <div style="margin-top:1.4rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <div style="display:flex; align-items:center; gap:10px;">
@@ -3079,10 +3095,16 @@ body::-webkit-scrollbar,
     }
 
     function generaQrCodeDinamico() {
-        // Se siamo su Render o online, usa l'URL pubblico esatto, altrimenti la rete locale
+        // Se siamo su Render o online, usa l'URL pubblico esatto; da locale usa il canale Cloud selezionato dall'utente
         var targetUrl = window.location.origin + '/launcher.html';
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            targetUrl = 'https://milella-suite-un8j.onrender.com/launcher.html';
+            var prefCloud = '';
+            try { prefCloud = (localStorage.getItem('milella_preferred_cloud') || '').trim(); } catch (e) {}
+            if (prefCloud && /^https?:\/\//i.test(prefCloud) && !prefCloud.includes('localhost') && !prefCloud.includes('127.0.0.1')) {
+                targetUrl = prefCloud.replace(/\/+$/, '') + '/launcher.html';
+            } else {
+                targetUrl = 'https://milella-suite-iv93.onrender.com/launcher.html';
+            }
         }
         
         var urlElem = document.getElementById('qrTargetUrlText');
@@ -3144,7 +3166,13 @@ body::-webkit-scrollbar,
     function condividiWhatsApp() {
         var url = window.location.origin + '/launcher.html';
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            url = 'https://milella-suite-un8j.onrender.com/launcher.html';
+            var prefCloudWa = '';
+            try { prefCloudWa = (localStorage.getItem('milella_preferred_cloud') || '').trim(); } catch (e) {}
+            if (prefCloudWa && /^https?:\/\//i.test(prefCloudWa) && !prefCloudWa.includes('localhost') && !prefCloudWa.includes('127.0.0.1')) {
+                url = prefCloudWa.replace(/\/+$/, '') + '/launcher.html';
+            } else {
+                url = 'https://milella-suite-iv93.onrender.com/launcher.html';
+            }
         }
         var msg = encodeURIComponent("📱 Accedi alla Suite Gestionale C. Milella:\n" + url);
         window.open("https://api.whatsapp.com/send?text=" + msg, "_blank");
@@ -7331,7 +7359,7 @@ body::-webkit-scrollbar,
             msg += '• 🚗 Flotta: Revisioni e tagliandi monitorati\n• 🛠️ Attrezzi: Inventario verificato e sincronizzato\n• 📦 Logistica: Consegne e ritiri operativi\n\n';
         }
 
-        msg += '🔗 *Accedi al portale:* https://milella-suite-un8j.onrender.com/launcher.html';
+        msg += '🔗 *Accedi al portale:* https://milella-suite-iv93.onrender.com/launcher.html';
         const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
         window.open(waUrl, '_blank');
     }
@@ -7475,65 +7503,13 @@ body::-webkit-scrollbar,
 
     // Controllo Ping Cloud reale verso il server Render
     async function misuraPingCloud() {
-        const pingLabel = document.getElementById('cloudPingLabel');
-        const start = Date.now();
         try {
-            const res = await fetch('/api/auth/session-token?t=' + start);
-            const latency = Date.now() - start;
-            if (pingLabel) pingLabel.textContent = '(' + latency + 'ms)';
-        } catch(e) {
-            if (pingLabel) pingLabel.textContent = '(Locale)';
-        }
-    }
-    setTimeout(misuraPingCloud, 1200);
-    setInterval(misuraPingCloud, 30000);
-
-    // ==============================================================================
-    // 🛡️ SISTEMA ANTI-FURBI VOLUME >= 70% + ESCALATION 3 STADI + DISPLAY SPENTO SUL LAUNCHER
-    // ==============================================================================
-    let _launcherAudioCtx = null;
-    let _launcherVoiceAudio = null;
-    let _launcherTimerSpento = null;
-    let _launcherUltimoMinutoSuonato = '';
-
-    function getLauncherAudioCtx() {
-        if (!_launcherAudioCtx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) _launcherAudioCtx = new AC();
-        }
-        if (_launcherAudioCtx && _launcherAudioCtx.state === 'suspended') {
-            _launcherAudioCtx.resume();
-        }
-        return _launcherAudioCtx;
-    }
-
-    function suonaSirenaBoostLauncher() {
-        try {
-            const ctx = getLauncherAudioCtx();
-            if (!ctx) return;
-            const comp = ctx.createDynamicsCompressor();
-            comp.threshold.setValueAtTime(-32, ctx.currentTime);
-            comp.ratio.setValueAtTime(12, ctx.currentTime);
-            const pre = ctx.createGain();
-            pre.gain.setValueAtTime(3.2, ctx.currentTime); // Boost 320%
-            pre.connect(comp);
-            comp.connect(ctx.destination);
-
-            const t0 = ctx.currentTime;
-            [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-                const osc = ctx.createOscillator();
-                const g = ctx.createGain();
-                const st = t0 + i * 0.18;
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq, st);
-                g.gain.setValueAtTime(0, st);
-                g.gain.linearRampToValueAtTime(0.48, st + 0.03);
-                g.gain.exponentialRampToValueAtTime(0.001, st + 0.85);
-                osc.connect(g);
-                g.connect(pre);
-                osc.start(st);
-                osc.stop(st + 0.9);
-            });
+            const pingLabel = document.getElementById('cloudPingLabel');
+            if (!pingLabel) return;
+            const tStart = performance.now();
+            await fetch('/api/health', { cache: 'no-store' });
+            const ms = Math.max(1, Math.round(performance.now() - tStart));
+            pingLabel.textContent = ms + ' ms';
         } catch (e) {}
     }
 
@@ -9201,6 +9177,83 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
 })();
 </script>
 <script src="/suite_shield.js?v=7"></script>
+<script>
+(function() {
+    window.aggiornaStatoAllineamentoUsbCloud = async function() {
+        const badge = document.getElementById('badgeStatoSyncUsbCloud');
+        const info = document.getElementById('infoUltimoSyncUsbCloud');
+        if (!badge || !info) return;
+        try {
+            const res = await fetch('/api/suite/stato-allineamento', { cache: 'no-store' });
+            const d = await res.json();
+            if (d && d.success) {
+                if (d.inCorso) {
+                    badge.textContent = '⏳ In corso...';
+                    badge.style.color = '#fbbf24';
+                    badge.style.borderColor = 'rgba(251,191,36,0.5)';
+                    badge.style.background = 'rgba(251,191,36,0.16)';
+                } else {
+                    badge.textContent = '● Allineato';
+                    badge.style.color = '#4ade80';
+                    badge.style.borderColor = 'rgba(34,197,94,0.45)';
+                    badge.style.background = 'rgba(34,197,94,0.18)';
+                }
+                info.textContent = 'Ultimo allineamento: ' + (d.ultimoAllineamento || 'Mai eseguito') + ' • ' + (d.stato || 'OK');
+            }
+        } catch (e) {
+            badge.textContent = '● Modalita Cloud';
+            info.textContent = 'Sincronizzazione automatica attiva su postazione USB.';
+        }
+    };
+
+    window.avviaAllineamentoUsbCloudOra = async function() {
+        const btn = document.getElementById('btnAllineaUsbCloudOra');
+        const badge = document.getElementById('badgeStatoSyncUsbCloud');
+        const info = document.getElementById('infoUltimoSyncUsbCloud');
+        if (!btn) return;
+        btn.disabled = true;
+        btn.textContent = '⏳ Allineamento...';
+        if (badge) {
+            badge.textContent = '⏳ Sincronizzazione...';
+            badge.style.color = '#fbbf24';
+        }
+        try {
+            const res = await fetch('/api/suite/esegui-allineamento', { method: 'POST' });
+            const d = await res.json();
+            if (d && d.success) {
+                if (badge) {
+                    badge.textContent = '✅ Allineato';
+                    badge.style.color = '#4ade80';
+                    badge.style.borderColor = 'rgba(34,197,94,0.5)';
+                    badge.style.background = 'rgba(34,197,94,0.2)';
+                }
+                if (info) {
+                    info.textContent = 'Ultimo allineamento: ' + (d.ultimoAllineamento || 'Adesso') + ' • ' + (d.stato || 'OK');
+                }
+            } else {
+                if (badge) {
+                    badge.textContent = '⚠️ Offline / Avviso';
+                    badge.style.color = '#f87171';
+                }
+                if (info) info.textContent = (d && d.error) ? d.error : 'Impossibile completare l\'allineamento.';
+            }
+        } catch (e) {
+            if (badge) {
+                badge.textContent = '⚠️ Non raggiungibile';
+                badge.style.color = '#f87171';
+            }
+            if (info) info.textContent = 'Connessione al server locale non riuscita.';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '⚡ Allinea Ora';
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { window.aggiornaStatoAllineamentoUsbCloud(); }, 1200);
+    });
+})();
+</script>
 </body>
 </html>
 

@@ -1070,6 +1070,9 @@ app.post('/api/suite/ripristina-backup', requireAuth({ admin: true }), express.j
         if (dati.ricette) {
             await cloudSet("ricette", dati.ricette, path.join(__dirname, 'data', 'ricette.json'));
         }
+        if (dati.progetti && Array.isArray(dati.progetti)) {
+            await cloudSet("progetti", dati.progetti, progettiConfigPath);
+        }
         res.json({ success: true, message: "Ripristino completato con successo su tutti i moduli!" });
     } catch(err) {
         res.status(500).json({ success: false, error: err.message });
@@ -3838,6 +3841,74 @@ app.post('/api/notifiche-config', (req, res) => {
     } catch(err) {
         return res.status(500).json({ error: err.message });
     }
+});
+
+// ============================================================================
+// CABINA DI REGIA: STATO E AVVIO ALLINEAMENTO AUTOMATICO USB <-> CLOUD
+// ============================================================================
+let _syncUsbCloudInCorso = false;
+
+app.get('/api/suite/stato-allineamento', (req, res) => {
+    try {
+        const questaDir = path.resolve(__dirname, '..');
+        const rootDir = path.resolve(questaDir, '..');
+        const statusFile = path.join(rootDir, 'ULTIMO_ALLINEAMENTO.txt');
+        let dataOp = 'Mai eseguito';
+        let stato = 'In attesa';
+        if (fs.existsSync(statusFile)) {
+            const txt = fs.readFileSync(statusFile, 'utf8');
+            const mData = txt.match(/Data operazione:\s*(.+)/i);
+            const mStato = txt.match(/Sincronizzazione Dati:\s*(.+)/i);
+            if (mData) dataOp = mData[1].trim();
+            if (mStato) stato = mStato[1].trim();
+            else stato = 'Allineato';
+        }
+        return res.json({
+            success: true,
+            inCorso: _syncUsbCloudInCorso,
+            ultimoAllineamento: dataOp,
+            stato: stato
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/suite/esegui-allineamento', (req, res) => {
+    if (_syncUsbCloudInCorso) {
+        return res.json({ success: true, inCorso: true, message: 'Allineamento gia in corso...' });
+    }
+    const questaDir = path.resolve(__dirname, '..');
+    const rootDir = path.resolve(questaDir, '..');
+    const syncScript = path.join(questaDir, 'sincronizzazione_intelligente.js');
+    if (!fs.existsSync(syncScript)) {
+        return res.status(404).json({ success: false, error: 'Script di sincronizzazione non trovato su questa postazione.' });
+    }
+    _syncUsbCloudInCorso = true;
+    const { execFile } = require('child_process');
+    execFile(process.execPath, [syncScript], { cwd: questaDir, timeout: 60000 }, (err, stdout, stderr) => {
+        _syncUsbCloudInCorso = false;
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const dataIt = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        if (err) {
+            return res.status(500).json({ success: false, error: 'Cloud momentaneamente non raggiungibile o errore sync.', detail: (stderr || err.message || '').slice(-200) });
+        }
+        try {
+            const statusFile = path.join(rootDir, 'ULTIMO_ALLINEAMENTO.txt');
+            const content = [
+                '================================================================================',
+                'ALLINEAMENTO AUTOMATICO MASTER USB <-> WEB CLOUD (RENDER)',
+                `Data operazione: ${dataIt}`,
+                'URL Cloud Attiva: https://milella-suite-un8j.onrender.com',
+                'Sincronizzazione Dati: OK (USB <-> Cloud allineati)',
+                'Stato: OPERATIVO AL 100%',
+                '================================================================================'
+            ].join('\r\n');
+            fs.writeFileSync(statusFile, content, 'utf8');
+        } catch (e) {}
+        return res.json({ success: true, ultimoAllineamento: dataIt, stato: 'OK (USB <-> Cloud allineati)' });
+    });
 });
 
 app.listen(PORT, '0.0.0.0', () => {

@@ -2606,7 +2606,7 @@ function saveDb(forceBeforeInitialSync, isBackgroundAutoLog) {
   inviaModificheAlServer();
 }
 
-const CAREASSIST_CLOUD_MASTER_URL = 'https://milella-suite-un8j.onrender.com';
+const CAREASSIST_CLOUD_MASTER_URL = 'https://milella-suite-iv93.onrender.com';
 
 function isLocalOrFileOrigin() {
   try {
@@ -6484,6 +6484,28 @@ function checkAusiliScadenzeAlert() {
   `;
 }
 
+window.impostaRicercaTerapie = function (val) {
+  window._terapieSearchQuery = String(val || '');
+  const inp = document.getElementById('terapie-search-input');
+  if (inp && inp.value !== window._terapieSearchQuery) inp.value = window._terapieSearchQuery;
+  renderTerapie();
+};
+
+window.impostaFiltroRapidoTerapie = function (filtro) {
+  window._terapieQuickFilter = filtro || 'tutte';
+  renderTerapie();
+};
+
+window.azzeraFiltriTerapie = function () {
+  window._terapieSearchQuery = '';
+  window._terapieQuickFilter = 'tutte';
+  window._activeFasciaFilter = 'tutte';
+  window._soloDaPrendereOggi = false;
+  const inp = document.getElementById('terapie-search-input');
+  if (inp) inp.value = '';
+  renderTerapie();
+};
+
 // Rendering Terapie & Scarico Scorte
 function renderTerapie() {
   const p = getActivePaziente();
@@ -6537,12 +6559,47 @@ function renderTerapie() {
     }
   }
 
+  const searchQuery = (window._terapieSearchQuery || '').trim().toLowerCase();
+  const quickFilter = window._terapieQuickFilter || 'tutte';
+
   const terapieFiltrate = tutteTerapieDesk.filter(t => {
     if (isVerificaDesk && t.scortaAggiornataIl === oggiIsoDesk) return false;
     if (window._soloDaPrendereOggi && t.fattoOggi) return false;
-    if (activeFascia === 'tutte') return true;
-    const f = (t.fascia || '').toLowerCase();
-    return f.includes(activeFascia.toLowerCase());
+    if (quickFilter === 'da_prendere' && t.fattoOggi) return false;
+    if (quickFilter === 'scorta_bassa') {
+      const ggAut = typeof calcolaGiorniAutonomiaFarmaco === 'function' ? calcolaGiorniAutonomiaFarmaco(t) : 999;
+      const soglia = Math.min(30, Math.max(1, parseInt(t.giorniAlert) || 7));
+      if (!((t.scorta <= 0) || (ggAut <= soglia))) return false;
+    } else if (quickFilter !== 'tutte' && quickFilter !== 'da_prendere') {
+      const fQ = ((t.fascia || '') + ' ' + (t.orario || '')).toLowerCase();
+      if (!fQ.includes(quickFilter)) return false;
+    }
+    if (activeFascia !== 'tutte') {
+      const f = (t.fascia || '').toLowerCase();
+      if (!f.includes(activeFascia.toLowerCase())) return false;
+    }
+    if (searchQuery) {
+      const haystack = [
+        t.farmaco, t.principio, t.dosaggio, t.modalita, t.fascia, t.orario, t.note
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (!haystack.includes(searchQuery)) return false;
+    }
+    return true;
+  });
+
+  const counterEl = document.getElementById('terapie-search-counter');
+  if (counterEl) {
+    counterEl.textContent = (terapieFiltrate.length === tutteTerapieDesk.length)
+      ? (tutteTerapieDesk.length + ' farmaci')
+      : ('Mostrati ' + terapieFiltrate.length + ' di ' + tutteTerapieDesk.length);
+  }
+  const clearBtn = document.getElementById('terapie-search-clear');
+  if (clearBtn) clearBtn.style.display = searchQuery ? 'inline-block' : 'none';
+  document.querySelectorAll('#terapie-quick-pills .terapie-qpill').forEach(btn => {
+    const isAct = btn.getAttribute('data-qfilter') === quickFilter;
+    btn.style.background = isAct ? '#0284c7' : '#ffffff';
+    btn.style.color = isAct ? '#ffffff' : (btn.getAttribute('data-qfilter') === 'scorta_bassa' ? '#b91c1c' : '#334155');
+    btn.style.borderColor = isAct ? '#0284c7' : '#cbd5e1';
   });
 
   const bannerVerificaRow = isVerificaDesk
@@ -6561,7 +6618,7 @@ function renderTerapie() {
   const html = (terapieFiltrate.length === 0)
     ? (isVerificaDesk
       ? bannerVerificaRow + '<tr><td colspan="8" style="text-align:center; padding:32px 16px; background:#f0fdf4; color:#166534; font-size:14px; font-weight:800;">✅ Tutte le scorte di questo paziente sono state verificate oggi!<br><div style="margin-top:12px; display:flex; justify-content:center; gap:10px;"><button type="button" onclick="toggleDesktopVerificaScorte()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer;">📋 Mostra Tutte le Terapie</button><button type="button" onclick="azzeraVerificaScorteOggi()" style="background:#fff; color:#065f46; border:1.5px solid #86efac; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:800; cursor:pointer;">🔄 Nuova Verifica</button></div></td></tr>'
-      : '<tr><td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b; font-size:13px;">Nessuna terapia programmata per la fascia <b>' + activeFascia.toUpperCase() + '</b>.<br><a href="javascript:void(0)" onclick="filtraFasciaTerapia(\'tutte\')" style="color:#0284c7; font-weight:800; display:inline-block; margin-top:8px;">Mostra tutte le terapie</a></td></tr>')
+      : '<tr><td colspan="8" style="text-align:center; padding:28px 16px; color:#64748b; font-size:13px;">Nessun farmaco trovato con i filtri attuali.<br><a href="javascript:void(0)" onclick="azzeraFiltriTerapie()" style="color:#0284c7; font-weight:800; display:inline-block; margin-top:8px;">🔄 Mostra tutte le terapie</a></td></tr>')
     : bannerVerificaRow + terapieFiltrate.map(t => {
       // Calcolo giorni autonomia e data presunta termine scorta considerando dosi frazionate/alternate
       const giorniAutonomia = calcolaGiorniAutonomiaFarmaco(t);
@@ -17511,7 +17568,7 @@ function apriModalSmartphone() {
   // Determina l'URL corretto: se online o su Render usa HTTPS Cloud, altrimenti usa l'origine corrente
   var targetUrl = window.location.origin + '/careassist/';
   if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    targetUrl = 'https://milella-suite-un8j.onrender.com/careassist/';
+    targetUrl = 'https://milella-suite-iv93.onrender.com/careassist/';
   }
 
   // Genera dinamicamente il QR Code con l'indirizzo esatto
