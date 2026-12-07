@@ -9252,6 +9252,34 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
     document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { window.aggiornaStatoAllineamentoUsbCloud(); }, 1200);
     });
+
+    // 🔄 AUTO-AGGIORNAMENTO SCHERMO IN TEMPO REALE (ZERO F5)
+    (function avviaAutoRefreshOrdine() {
+        let ultimaFirma = null;
+        async function controllaOrdineLive() {
+            try {
+                if (document.hidden) return;
+                const elAttivo = document.activeElement;
+                if (elAttivo && (elAttivo.tagName === 'INPUT' || elAttivo.tagName === 'TEXTAREA' || elAttivo.isContentEditable)) return;
+                const res = await fetch('/api/progetti/lista?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const lista = Array.isArray(data) ? data : (data.progetti || []);
+                if (!lista.length) return;
+                const firma = lista.map(p => (p.id || p.nome || '') + ':' + (p.visibile === false ? '0' : '1')).join('|');
+                if (ultimaFirma === null) {
+                    ultimaFirma = firma;
+                } else if (firma !== ultimaFirma) {
+                    ultimaFirma = firma;
+                    window.location.reload();
+                }
+            } catch (e) {}
+        }
+        setTimeout(() => {
+            controllaOrdineLive();
+            setInterval(controllaOrdineLive, 8000);
+        }, 3000);
+    })();
 })();
 </script>
 </body>
