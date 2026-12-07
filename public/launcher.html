@@ -8381,11 +8381,20 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         return [];
     }
 
+    function getActiveGreetingName() {
+        const raw = (localStorage.getItem('milella_user_nome') || localStorage.getItem('auth_user') || '').trim();
+        const role = (localStorage.getItem('auth_role') || '').trim();
+        if (/m\.?\s*c\.?|maria\s*carmela|stoppelli/i.test(raw)) return 'Maria Carmela';
+        if (!raw || role === 'admin' || /ciro/i.test(raw)) return 'Ciro';
+        return raw.split(/\s+/)[0];
+    }
+
     function pickGreeting() {
         const h = new Date().getHours();
-        if (h < 13) return 'Buongiorno Ciro!';
-        if (h < 18) return 'Buon pomeriggio Ciro!';
-        return 'Buonasera Ciro!';
+        const nome = getActiveGreetingName();
+        if (h < 13) return `Buongiorno ${nome}!`;
+        if (h < 18) return `Buon pomeriggio ${nome}!`;
+        return `Buonasera ${nome}!`;
     }
 
     window.toggleBriefingMattinoElsa = async function() {
@@ -8448,8 +8457,14 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
             const lastCiro = logsCiro.length ? logsCiro[logsCiro.length - 1] : null;
             const lastMc = logsMc.length ? logsMc[logsMc.length - 1] : null;
             let salParts = [];
-            if (lastCiro && lastCiro.weight) salParts.push(`il tuo ultimo peso è ${String(lastCiro.weight).replace('.', ',')} chili`);
-            if (lastMc && lastMc.weight) salParts.push(`quello di Maria Carmela è ${String(lastMc.weight).replace('.', ',')} chili`);
+            const isMcProfile = (getActiveGreetingName() === 'Maria Carmela');
+            if (isMcProfile) {
+                if (lastMc && lastMc.weight) salParts.push(`il tuo ultimo peso è ${String(lastMc.weight).replace('.', ',')} chili`);
+                if (lastCiro && lastCiro.weight) salParts.push(`quello di Ciro è ${String(lastCiro.weight).replace('.', ',')} chili`);
+            } else {
+                if (lastCiro && lastCiro.weight) salParts.push(`il tuo ultimo peso è ${String(lastCiro.weight).replace('.', ',')} chili`);
+                if (lastMc && lastMc.weight) salParts.push(`quello di Maria Carmela è ${String(lastMc.weight).replace('.', ',')} chili`);
+            }
             const salText = salParts.length
                 ? `Su Progetto Salute, ${salParts.join(' e ')}.`
                 : 'Su Progetto Salute tutto è pronto per registrare i progressi di oggi.';
