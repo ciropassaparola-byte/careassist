@@ -3911,6 +3911,327 @@ app.post('/api/suite/esegui-allineamento', (req, res) => {
     });
 });
 
+// ==============================================================================
+// CENTRO BACKUP PROFESSIONALE (LISTA, CREA ORA, DOWNLOAD ZIP, RIPRISTINO)
+// ==============================================================================
+function getBackupBaseDir() {
+    const usbRoot = path.resolve(__dirname, '..', '..');
+    const safetyDir = path.join(usbRoot, 'CARTELLA_DI_SICUREZZA', 'BACKUP_AUTO_AVVIO');
+    try {
+        if (!fs.existsSync(safetyDir)) fs.mkdirSync(safetyDir, { recursive: true });
+        fs.accessSync(safetyDir, fs.constants.W_OK);
+        return safetyDir;
+    } catch (e) {
+        const fallbackDir = path.join(__dirname, 'data', '_BACKUPS_SUITE');
+        if (!fs.existsSync(fallbackDir)) {
+            try { fs.mkdirSync(fallbackDir, { recursive: true }); } catch (err) {}
+        }
+        return fallbackDir;
+    }
+}
+
+function getItalianDateStamp() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yy = String(now.getFullYear()).slice(-2);
+    return `${dd}-${mm}-${yy}`;
+}
+
+function copyDirRecursiveSync(src, dest) {
+    if (!fs.existsSync(src)) return;
+    if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
+    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+        const srcPath = path.join(src, entry.name);
+        const destPath = path.join(dest, entry.name);
+        if (entry.isDirectory()) {
+            copyDirRecursiveSync(srcPath, destPath);
+        } else {
+            fs.copyFileSync(srcPath, destPath);
+        }
+    }
+}
+
+function getFolderStats(dirPath) {
+    let files = 0;
+    let bytes = 0;
+    function walk(p) {
+        if (!fs.existsSync(p)) return;
+        for (const entry of fs.readdirSync(p, { withFileTypes: true })) {
+            const full = path.join(p, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else {
+                files++;
+                try { bytes += fs.statSync(full).size; } catch (e) {}
+            }
+        }
+    }
+    walk(dirPath);
+    return { files, bytes };
+}
+
+function listAvailableBackups() {
+    const baseDir = getBackupBaseDir();
+    if (!fs.existsSync(baseDir)) return [];
+    const items = fs.readdirSync(baseDir, { withFileTypes: true })
+        .filter(d => d.isDirectory() && d.name.startsWith('Backup_'))
+        .map(d => {
+            const fullPath = path.join(baseDir, d.name);
+            const stat = fs.statSync(fullPath);
+            const info = getFolderStats(fullPath);
+            return {
+                name: d.name,
+                mtimeMs: stat.mtimeMs,
+                updatedAt: stat.mtime.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                files: info.files,
+                sizeKB: Math.max(1, Math.round(info.bytes / 1024))
+            };
+        })
+        .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    return items;
+}
+
+app.get('/api/suite/backups', (req, res) => {
+    try {
+        const backups = listAvailableBackups();
+        res.json({ success: true, folder: getBackupBaseDir(), backups });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+function crc32Buffer(buf) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) {
+        crc ^= buf[i];
+        for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        }
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipBufferFromDir(srcDir) {
+    const zlib = require('zlib');
+    const entries = [];
+    function walk(dir, relBase) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            const rel = relBase ? `${relBase}/${entry.name}` : entry.name;
+            if (entry.isDirectory()) {
+                walk(full, rel);
+            } else {
+                entries.push({ full, rel });
+            }
+        }
+    }
+    walk(srcDir, '');
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+    for (const item of entries) {
+        const raw = fs.readFileSync(item.full);
+        const compressed = zlib.deflateRawSync(raw);
+        const crc = crc32Buffer(raw);
+        const nameBuf = Buffer.from(item.rel, 'utf8');
+
+        const localHeader = Buffer.alloc(30 + nameBuf.length);
+        localHeader.writeUInt32LE(0x04034B50, 0);
+        localHeader.writeUInt16LE(20, 4);
+        localHeader.writeUInt16LE(0x0800, 6);
+        localHeader.writeUInt16LE(8, 8);
+        localHeader.writeUInt16LE(dosTime, 10);
+        localHeader.writeUInt16LE(dosDate, 12);
+        localHeader.writeUInt32LE(crc, 14);
+        localHeader.writeUInt32LE(compressed.length, 18);
+        localHeader.writeUInt32LE(raw.length, 22);
+        localHeader.writeUInt16LE(nameBuf.length, 26);
+        localHeader.writeUInt16LE(0, 28);
+        nameBuf.copy(localHeader, 30);
+
+        localParts.push(localHeader, compressed);
+
+        const centralHeader = Buffer.alloc(46 + nameBuf.length);
+        centralHeader.writeUInt32LE(0x02014B50, 0);
+        centralHeader.writeUInt16LE(20, 4);
+        centralHeader.writeUInt16LE(20, 6);
+        centralHeader.writeUInt16LE(0x0800, 8);
+        centralHeader.writeUInt16LE(8, 10);
+        centralHeader.writeUInt16LE(dosTime, 12);
+        centralHeader.writeUInt16LE(dosDate, 14);
+        centralHeader.writeUInt32LE(crc, 16);
+        centralHeader.writeUInt32LE(compressed.length, 20);
+        centralHeader.writeUInt32LE(raw.length, 24);
+        centralHeader.writeUInt16LE(nameBuf.length, 28);
+        centralHeader.writeUInt16LE(0, 30);
+        centralHeader.writeUInt16LE(0, 32);
+        centralHeader.writeUInt16LE(0, 34);
+        centralHeader.writeUInt16LE(0, 36);
+        centralHeader.writeUInt32LE(0, 38);
+        centralHeader.writeUInt32LE(offset, 42);
+        nameBuf.copy(centralHeader, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + compressed.length;
+    }
+
+    const centralBuf = Buffer.concat(centralParts);
+    const eocd = Buffer.alloc(22);
+    eocd.writeUInt32LE(0x06054B50, 0);
+    eocd.writeUInt16LE(0, 4);
+    eocd.writeUInt16LE(0, 6);
+    eocd.writeUInt16LE(entries.length, 8);
+    eocd.writeUInt16LE(entries.length, 10);
+    eocd.writeUInt32LE(centralBuf.length, 12);
+    eocd.writeUInt32LE(offset, 16);
+    eocd.writeUInt16LE(0, 20);
+
+    return Buffer.concat([...localParts, centralBuf, eocd]);
+}
+
+async function createSuiteBackupFolder() {
+    const baseDir = getBackupBaseDir();
+    const bkpName = `Backup_${getItalianDateStamp()}`;
+    const destDir = path.join(baseDir, bkpName);
+    if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
+
+    // Copia cartella data (escludendo eventuale cartella _BACKUPS_SUITE interna)
+    const dataSrc = path.join(__dirname, 'data');
+    if (fs.existsSync(dataSrc)) {
+        const dataDst = path.join(destDir, 'data');
+        if (!fs.existsSync(dataDst)) fs.mkdirSync(dataDst, { recursive: true });
+        for (const entry of fs.readdirSync(dataSrc, { withFileTypes: true })) {
+            if (entry.name === '_BACKUPS_SUITE') continue;
+            const s = path.join(dataSrc, entry.name);
+            const d = path.join(dataDst, entry.name);
+            if (entry.isDirectory()) copyDirRecursiveSync(s, d);
+            else fs.copyFileSync(s, d);
+        }
+    }
+    // Copia careassist_database.json se presente
+    const careSrc = path.resolve(__dirname, '..', 'public', 'careassist', 'careassist_database.json');
+    if (fs.existsSync(careSrc)) {
+        fs.copyFileSync(careSrc, path.join(destDir, 'careassist_database.json'));
+    }
+
+    // Snapshot dati Cloud MongoDB (fondamentale su Render e da cellulare)
+    try {
+        const [turnarioVal, progettiVal, inventarioVal, careassistVal, saluteVal, veicoliVal, ricetteVal] = await Promise.all([
+            cloudGet('turnario_settimanale', null),
+            cloudGet('progetti', null),
+            cloudGet('inventario', null),
+            cloudGet('careassist', null),
+            cloudGet('salute', null),
+            cloudGet('veicoli', null),
+            cloudGet('ricette', null)
+        ]);
+        const cloudSnapshot = {
+            suite: 'Suite Milella Aziendale',
+            timestamp: new Date().toISOString(),
+            dati: {
+                turnario: turnarioVal,
+                progetti: progettiVal,
+                inventario: inventarioVal,
+                careassist: careassistVal,
+                salute: saluteVal,
+                veicoli: veicoliVal,
+                ricette: ricetteVal
+            }
+        };
+        fs.writeFileSync(path.join(destDir, 'BACKUP_CLOUD_COMPLETO.json'), JSON.stringify(cloudSnapshot, null, 2), 'utf8');
+    } catch (e) {}
+
+    // Aggiorna mtime della cartella cosi risulta sempre il piu recente
+    const now = new Date();
+    try { fs.utimesSync(destDir, now, now); } catch (e) {}
+
+    // Pulizia: mantieni ultimi 30 backup
+    const all = listAvailableBackups();
+    if (all.length > 30) {
+        all.slice(30).forEach(old => {
+            try { fs.rmSync(path.join(baseDir, old.name), { recursive: true, force: true }); } catch (e) {}
+        });
+    }
+    return bkpName;
+}
+
+app.post('/api/suite/backups/create', async (req, res) => {
+    try {
+        const bkpName = await createSuiteBackupFolder();
+        res.json({ success: true, name: bkpName, backups: listAvailableBackups() });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.get('/api/suite/backups/download/:name', async (req, res) => {
+    try {
+        const baseDir = getBackupBaseDir();
+        let targetName = req.params.name;
+        if (targetName === 'latest') {
+            let all = listAvailableBackups();
+            if (!all.length) {
+                targetName = await createSuiteBackupFolder();
+            } else {
+                targetName = all[0].name;
+            }
+        }
+        if (!/^[A-Za-z0-9_\-]+$/.test(targetName)) {
+            return res.status(400).json({ success: false, error: 'Nome backup non valido' });
+        }
+        const srcFolder = path.join(baseDir, targetName);
+        if (!fs.existsSync(srcFolder)) {
+            return res.status(404).json({ success: false, error: 'Backup non trovato' });
+        }
+
+        const zipBuffer = buildZipBufferFromDir(srcFolder);
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Disposition', `attachment; filename="${targetName}.zip"`);
+        return res.send(zipBuffer);
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/suite/backups/restore/:name', (req, res) => {
+    try {
+        const targetName = req.params.name;
+        if (!/^[A-Za-z0-9_\-]+$/.test(targetName)) {
+            return res.status(400).json({ success: false, error: 'Nome backup non valido' });
+        }
+        const baseDir = getBackupBaseDir();
+        const srcFolder = path.join(baseDir, targetName);
+        if (!fs.existsSync(srcFolder)) {
+            return res.status(404).json({ success: false, error: 'Backup non trovato' });
+        }
+
+        // Copia di sicurezza preventiva in PRE_RIPRISTINO
+        const preDir = path.resolve(baseDir, '..', 'PRE_RIPRISTINO');
+        if (!fs.existsSync(preDir)) fs.mkdirSync(preDir, { recursive: true });
+        const dataDst = path.join(__dirname, 'data');
+        if (fs.existsSync(dataDst)) copyDirRecursiveSync(dataDst, path.join(preDir, 'data'));
+        const careDst = path.resolve(__dirname, '..', 'public', 'careassist', 'careassist_database.json');
+        if (fs.existsSync(careDst)) fs.copyFileSync(careDst, path.join(preDir, 'careassist_database.json'));
+
+        // Ripristino effettivo
+        const bkpData = path.join(srcFolder, 'data');
+        if (fs.existsSync(bkpData)) copyDirRecursiveSync(bkpData, dataDst);
+        const bkpCare = path.join(srcFolder, 'careassist_database.json');
+        if (fs.existsSync(bkpCare) && fs.existsSync(path.dirname(careDst))) {
+            fs.copyFileSync(bkpCare, careDst);
+        }
+
+        res.json({ success: true, restored: targetName });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Inventario Server running on http://localhost:${PORT}`);
     // Scrivi l'IP in un file per farlo leggere al Pannello HTA

@@ -37937,8 +37937,7 @@ function precaricaAudioCestinoImmediato() {
   try {
     if (_audioCestinoPrecaricato) return;
     var encoded = encodeURIComponent(_testoCestinoFisso);
-    var isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-    var url = (isLocal ? '/api/tts-umano' : 'https://milella-suite-un8j.onrender.com/api/tts-umano') + '?voice=elsa&text=' + encoded;
+    var url = '/api/tts-umano?voice=elsa&text=' + encoded;
     _audioCestinoPrecaricato = new Audio(url);
     _audioCestinoPrecaricato.preload = 'auto';
     _audioCestinoPrecaricato.load();

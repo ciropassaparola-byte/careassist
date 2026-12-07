@@ -13,6 +13,9 @@
     <meta name="apple-mobile-web-app-title" content="Suite Milella">
     <link rel="icon" type="image/png" href="/suite_mc_official_logo.png">
     <link rel="apple-touch-icon" href="/suite_mc_official_logo.png">
+    <!-- CLOUD ATTIVO UNICO: indirizzo letto da cloud_attivo.json tramite il server -->
+    <script src="/cloud_config.js"></script>
+    <script>window.SUITE_CLOUD_URL = (window.SUITE_CLOUD_URL || window.location.origin).replace(/\/+$/, '');</script>
     <script>
       (function(){
         try {
@@ -1958,126 +1961,8 @@ body::-webkit-scrollbar,
             </div>
             <!-- SEZIONE PROFILI -->
             <div style="display:flex; flex-direction:column; gap:10px; text-align:left; max-height:55vh; overflow-y:auto; padding-right:4px;">
-                
-                <!-- SCHEDA PROFILO 1 (milellaciro1@gmail.com - MASTER ONLINE ATTIVO ORA) -->
-                <div id="cardCloudP1" style="background:rgba(255,255,255,0.06); border:2px solid #22c55e; border-radius:18px; padding:12px 16px; transition:all 0.2s; box-shadow:0 4px 15px rgba(34,197,94,0.15);">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">
-                                <span>🟢</span> <span>Profilo 1 - Master Attivo</span>
-                                <span id="badgeActiveP1" style="display:none; background:#22c55e; color:#052e16; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>milellaciro1@gmail.com</strong> (5 GB)</div>
-                        </div>
-                        <span id="liveStatusP1" style="font-size:11px; font-weight:800; color:#22c55e; background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); padding:3px 8px; border-radius:10px;">
-                            🟢 ONLINE
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:11px; color:#4ade80; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px; font-weight:bold;">
-                            milella-suite-un8j.onrender.com
-                        </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://milella-suite-un8j.onrender.com', 'Profilo 1 (Master)')" style="background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(34,197,94,0.35); flex-shrink:0;">
-                            Attiva con 1 Clic ➔
-                        </button>
-                    </div>
-                </div>
-
-                <!-- SCHEDA PROFILO 2 (milellaciro800@gmail.com) -->
-                <div id="cardCloudP2" style="background:rgba(255,255,255,0.04); border:1.5px solid rgba(56,189,248,0.3); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">
-                                <span>🔵</span> <span>Profilo 2 - Riserva A</span>
-                                <span id="badgeActiveP2" style="display:none; background:#38bdf8; color:#082f49; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>milellaciro800@gmail.com</strong> (5 GB)</div>
-                        </div>
-                        <span id="liveStatusP2" style="font-size:11px; font-weight:800; color:#38bdf8; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.3); padding:3px 8px; border-radius:10px;">
-                            ⏳ Standby Dicembre
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:11px; color:#64748b; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px;">
-                            milella-suite-un8j.onrender.com
-                        </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://milella-suite-un8j.onrender.com', 'Profilo 2 (Riserva A)')" style="background:linear-gradient(135deg,#38bdf8,#0284c7); color:#082f49; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(56,189,248,0.3); flex-shrink:0;">
-                            Attiva con 1 Clic ➔
-                        </button>
-                    </div>
-                </div>
-
-                <!-- SCHEDA PROFILO 3 (ciromi434@gmail.com) -->
-                <div id="cardCloudP3" style="background:rgba(255,255,255,0.04); border:1.5px solid rgba(212,175,55,0.3); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">
-                                <span>🟡</span> <span>Profilo 3 - Riserva B</span>
-                                <span id="badgeActiveP3" style="display:none; background:#d4af37; color:#0b0f19; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>ciromi434@gmail.com</strong> (5 GB)</div>
-                        </div>
-                        <span id="liveStatusP3" style="font-size:11px; font-weight:800; color:#facc15; background:rgba(212,175,55,0.15); border:1px solid rgba(212,175,55,0.3); padding:3px 8px; border-radius:10px;">
-                            ⏳ Standby Dicembre
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:11px; color:#64748b; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px;">
-                            milella-suite-iv93.onrender.com
-                        </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://milella-suite-iv93.onrender.com', 'Profilo 3 (Riserva B)')" style="background:linear-gradient(135deg,#d4af37,#aa7c11); color:#0b0f19; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(212,175,55,0.3); flex-shrink:0;">
-                            Attiva con 1 Clic ➔
-                        </button>
-                    </div>
-                </div>
-
-                <!-- SCHEDA PROFILO 4 (ciromilella3@gmail.com) -->
-                <div id="cardCloudP4" style="background:rgba(255,255,255,0.04); border:1.5px solid rgba(168,85,247,0.3); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">
-                                <span>🟣</span> <span>Profilo 4 - Riserva C</span>
-                                <span id="badgeActiveP4" style="display:none; background:#a855f7; color:#fff; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>ciromilella3@gmail.com</strong> (5 GB)</div>
-                        </div>
-                        <span id="liveStatusP4" style="font-size:11px; font-weight:800; color:#c084fc; background:rgba(168,85,247,0.15); border:1px solid rgba(168,85,247,0.3); padding:3px 8px; border-radius:10px;">
-                            ⏳ Standby Dicembre
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:11px; color:#64748b; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px;">
-                            milella-suite.onrender.com
-                        </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://milella-suite.onrender.com', 'Profilo 4 (Riserva C)')" style="background:linear-gradient(135deg,#a855f7,#7e22ce); color:#fff; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(168,85,247,0.3); flex-shrink:0;">
-                            Attiva con 1 Clic ➔
-                        </button>
-                    </div>
-                </div>
-
-                <!-- SCHEDA PROFILO 6 (ciropassaparola@gmail.com / suitecorleto@gmail.com) -->
-                <div id="cardCloudP6" style="background:rgba(255,255,255,0.04); border:1.5px solid rgba(20,184,166,0.3); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">
-                                <span>🌐</span> <span>Profilo 6 - Riserva E</span>
-                                <span id="badgeActiveP6" style="display:none; background:#14b8a6; color:#042f2e; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span>
-                            </div>
-                            <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>ciropassaparola@gmail.com</strong> (5 GB)</div>
-                        </div>
-                        <span id="liveStatusP6" style="font-size:11px; font-weight:800; color:#2dd4bf; background:rgba(20,184,166,0.15); border:1px solid rgba(20,184,166,0.3); padding:3px 8px; border-radius:10px;">
-                            ⏳ Standby Dicembre
-                        </span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                        <div style="font-size:11px; color:#64748b; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px;">
-                            milella-suite-41ff.onrender.com
-                        </div>
-                        <button type="button" onclick="impostaCanaleCloudAttivo('https://milella-suite-41ff.onrender.com', 'Profilo 6 (Riserva E)')" style="background:linear-gradient(135deg,#14b8a6,#0f766e); color:#042f2e; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; box-shadow:0 3px 10px rgba(20,184,166,0.3); flex-shrink:0;">
-                            Attiva con 1 Clic ➔
-                        </button>
-                    </div>
-                </div>
+                <!-- SCHEDE PROFILI CLOUD: create automaticamente da cloud_attivo.json -->
+                <div id="elencoProfiliCloud" style="display:flex; flex-direction:column; gap:10px;"></div>
 
                 <!-- SCHEDA SERVER LOCALE USB (Porta 3000) -->
                 <div id="cardCloudLocal" style="background:rgba(255,255,255,0.03); border:1.5px solid rgba(148,163,184,0.25); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
@@ -3094,18 +2979,18 @@ body::-webkit-scrollbar,
         container.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=' + enc + '" alt="QR Code" style="width:190px; height:190px; display:block; border-radius:10px;" onerror="this.onerror=null; this.src=\'https://chart.googleapis.com/chart?chs=190x190&cht=qr&chl=' + enc + '\';">';
     }
 
-    function generaQrCodeDinamico() {
-        // Se siamo su Render o online, usa l'URL pubblico esatto; da locale usa il canale Cloud selezionato dall'utente
-        var targetUrl = window.location.origin + '/launcher.html';
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            var prefCloud = '';
-            try { prefCloud = (localStorage.getItem('milella_preferred_cloud') || '').trim(); } catch (e) {}
-            if (prefCloud && /^https?:\/\//i.test(prefCloud) && !prefCloud.includes('localhost') && !prefCloud.includes('127.0.0.1')) {
-                targetUrl = prefCloud.replace(/\/+$/, '') + '/launcher.html';
-            } else {
-                targetUrl = 'https://milella-suite-iv93.onrender.com/launcher.html';
-            }
+    function getPublicLauncherUrlForQr() {
+        if (!isPaginaLocale()) return window.location.origin + '/launcher.html';
+        var cloud = (window.SUITE_CLOUD_CONFIGURATO || window.SUITE_CLOUD_URL || '').replace(/\/+$/, '');
+        if (!cloud || /\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(cloud)) {
+            cloud = 'https://milella-suite-iv93.onrender.com';
         }
+        return cloud + '/launcher.html';
+    }
+
+    function generaQrCodeDinamico() {
+        // Usa sempre l'URL pubblico Cloud (anche da PC locale), così chi inquadra può aprire la Suite ovunque
+        var targetUrl = getPublicLauncherUrlForQr();
         
         var urlElem = document.getElementById('qrTargetUrlText');
         if (urlElem) urlElem.textContent = targetUrl;
@@ -3164,16 +3049,7 @@ body::-webkit-scrollbar,
     }
 
     function condividiWhatsApp() {
-        var url = window.location.origin + '/launcher.html';
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            var prefCloudWa = '';
-            try { prefCloudWa = (localStorage.getItem('milella_preferred_cloud') || '').trim(); } catch (e) {}
-            if (prefCloudWa && /^https?:\/\//i.test(prefCloudWa) && !prefCloudWa.includes('localhost') && !prefCloudWa.includes('127.0.0.1')) {
-                url = prefCloudWa.replace(/\/+$/, '') + '/launcher.html';
-            } else {
-                url = 'https://milella-suite-iv93.onrender.com/launcher.html';
-            }
-        }
+        var url = getPublicLauncherUrlForQr();
         var msg = encodeURIComponent("📱 Accedi alla Suite Gestionale C. Milella:\n" + url);
         window.open("https://api.whatsapp.com/send?text=" + msg, "_blank");
     }
@@ -3245,7 +3121,7 @@ body::-webkit-scrollbar,
             if (_audioKpiDirezione) return;
             const encoded = encodeURIComponent(TESTO_SPIEGAZIONE_KPI_DIREZIONE);
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-            const cloudBase = 'https://milella-suite-un8j.onrender.com';
+            const cloudBase = window.SUITE_CLOUD_URL;
             const url = (isLocal ? '/api/tts-umano' : cloudBase + '/api/tts-umano') + '?voice=elsa&text=' + encoded;
             _audioKpiDirezione = new Audio(url);
             _audioKpiDirezione.preload = 'auto';
@@ -3608,7 +3484,7 @@ body::-webkit-scrollbar,
         if (_audioRispostaElsa) {
             try { _audioRispostaElsa.pause(); } catch(e){}
         }
-        const cloudBase = 'https://milella-suite-un8j.onrender.com';
+        const cloudBase = window.SUITE_CLOUD_URL;
         const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
         const apiUrl = isLocal ? ('/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo)) : (cloudBase + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo));
         
@@ -3651,12 +3527,39 @@ body::-webkit-scrollbar,
 
     // CABINA DI REGIA CLOUD (SELETTORE PROFILI RENDER & LOCALE)
     // ==============================================================================
-    const CLOUD_PROFILO_1 = 'https://milella-suite-un8j.onrender.com';
-    const CLOUD_PROFILO_2 = 'https://milella-suite-un8j.onrender.com';
-    const CLOUD_PROFILO_3 = 'https://milella-suite-iv93.onrender.com';
-    const CLOUD_PROFILO_4 = 'https://milella-suite.onrender.com';
-    const CLOUD_PROFILO_5 = 'https://milella-suite-p4.onrender.com';
-    const CLOUD_PROFILO_6 = 'https://milella-suite-41ff.onrender.com';
+    const COLORI_PROFILI_CLOUD = ['#22c55e', '#38bdf8', '#d4af37', '#a855f7', '#14b8a6', '#f43f5e', '#f59e0b'];
+    function getProfiliCloud() { return Array.isArray(window.SUITE_CLOUD_PROFILI) ? window.SUITE_CLOUD_PROFILI : []; }
+    function isPaginaSuRender() { return (window.location.hostname || '').indexOf('onrender.com') !== -1; }
+    function isPaginaLocale() { var hn = window.location.hostname; return hn === 'localhost' || hn === '127.0.0.1'; }
+    // Profilo "in uso": sul cellulare e' quello della pagina, sul PC quello scritto in cloud_attivo.json
+    function getUrlProfiloInUso() {
+        if (isPaginaSuRender()) return window.location.origin;
+        return (window.SUITE_CLOUD_CONFIGURATO || window.SUITE_CLOUD_URL || '').replace(/\/+$/, '');
+    }
+    function disegnaProfiliCloud() {
+        var box = document.getElementById('elencoProfiliCloud');
+        if (!box) return;
+        var inUso = getUrlProfiloInUso();
+        var html = '';
+        getProfiliCloud().forEach(function (p, i) {
+            var col = COLORI_PROFILI_CLOUD[i % COLORI_PROFILI_CLOUD.length];
+            var attivo = (p.url || '').replace(/\/+$/, '') === inUso;
+            var host = String(p.url || '').replace(/^https?:\/\//, '');
+            html += '<div id="cardCloud' + p.id + '" style="background:rgba(255,255,255,' + (attivo ? '0.07' : '0.04') + '); border:' + (attivo ? '2px solid ' + col : '1.5px solid rgba(148,163,184,0.25)') + '; border-radius:18px; padding:12px 16px; transition:all 0.2s;">' +
+                '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;"><div>' +
+                '<div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px;">' +
+                '<span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:' + col + ';"></span><span>' + p.nome + '</span>' +
+                '<span id="badgeActive' + p.id + '" style="display:' + (attivo ? 'inline-block' : 'none') + '; background:' + col + '; color:#0b0f19; font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px;">IN USO ORA</span></div>' +
+                '<div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>' + (p.account || '-') + '</strong> (5 GB)</div></div>' +
+                '<span id="liveStatus' + p.id + '" style="font-size:11px; font-weight:800; color:#94a3b8; background:rgba(148,163,184,0.15); border:1px solid rgba(148,163,184,0.3); padding:3px 8px; border-radius:10px;">' + (attivo ? '🟢 IN USO' : '⏳ Riserva') + '</span></div>' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                '<div style="font-size:11px; color:' + (attivo ? '#4ade80' : '#64748b') + '; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px; font-weight:bold;">' + host + '</div>' +
+                (attivo ? '<span style="font-size:11.5px; font-weight:900; color:' + col + ';">✔ Attivo</span>' :
+                '<button type="button" onclick="impostaCanaleCloudAttivo(\'' + p.url + '\', \'' + p.nome + '\')" style="background:' + col + '; color:#0b0f19; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; flex-shrink:0;">Attiva con 1 Clic ➔</button>') +
+                '</div></div>';
+        });
+        box.innerHTML = html || '<div style="color:#94a3b8; font-size:12px;">Nessun profilo in cloud_attivo.json</div>';
+    }
     const CLOUD_LOCALE    = 'http://localhost:3000';
 
         /* audio state */
@@ -3667,7 +3570,7 @@ body::-webkit-scrollbar,
         if (_preloadedAudioCloud) return;
         try {
             const testoSpiegazione = "A cosa serve il Selettore Canali Cloud e Locale. Render offre 5 gigabyte gratuiti ogni mese per ciascun account. Grazie a questa cabina di regia puoi gestire fino a quattro account differenti, sfruttando un totale di oltre 30 gigabyte di traffico mensile senza costi. Pulsante Attiva con un Clic: quando a dicembre o a fine mese vorrai passare da un account all'altro, ti basterà aprire questa maschera e cliccare il pulsante corrispondente. La Suite memorizzerà la scelta all'istante senza dover riconfigurare nulla a mano. Inoltre, grazie al database condiviso, tutte le terapie e le somministrazioni rimarranno perfettamente allineate su ogni canale.";
-            const cloudBase = 'https://milella-suite-un8j.onrender.com';
+            const cloudBase = window.SUITE_CLOUD_URL;
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = isLocal ? ('/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione)) : (cloudBase + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione));
             _preloadedAudioCloud = new Audio();
@@ -3743,7 +3646,7 @@ body::-webkit-scrollbar,
         _isVoceCloudInCorso = true;
         aggiornaStatoBtnVoceCloud(true);
 
-        const cloudUrl = 'https://milella-suite-un8j.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione);
+        const cloudUrl = window.SUITE_CLOUD_URL + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione);
         const localUrl = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoSpiegazione);
 
         const audio = new Audio();
@@ -3793,52 +3696,19 @@ body::-webkit-scrollbar,
     }
 
     function aggiornaIndicatoriCanaleInUso() {
-        const cur = window.location.origin;
-        const b1 = document.getElementById('badgeActiveP1');
-        const b2 = document.getElementById('badgeActiveP2');
-        const b3 = document.getElementById('badgeActiveP3');
-        const b4 = document.getElementById('badgeActiveP4');
-        const bL = document.getElementById('badgeActiveLocal');
-        const cardP1 = document.getElementById('cardCloudP1');
-        const cardP2 = document.getElementById('cardCloudP2');
-        const cardP3 = document.getElementById('cardCloudP3');
-        const cardP4 = document.getElementById('cardCloudP4');
-        const cardL  = document.getElementById('cardCloudLocal');
+        disegnaProfiliCloud();
         const lbl = document.getElementById('cloudStatusLabel');
-
-        [b1, b2, b3, b4, bL].forEach(b => { if (b) b.style.display = 'none'; });
-
-        if (cur.indexOf('milella-suite-un8j.onrender.com') !== -1) {
-            if (b1) b1.style.display = 'inline-block';
-            if (cardP1) cardP1.style.borderColor = '#22c55e';
-            if (lbl) lbl.textContent = 'Cloud: Profilo 1 (Master)';
-        } else if (cur.indexOf('milella-suite-iv93') !== -1) {
-            if (b2) b2.style.display = 'inline-block';
-            if (cardP2) cardP2.style.borderColor = '#38bdf8';
-            if (lbl) lbl.textContent = 'Cloud: Profilo 2';
-        } else if (cur.indexOf('milella-suite.onrender.com') !== -1) {
-            if (b3) b3.style.display = 'inline-block';
-            if (cardP3) cardP3.style.borderColor = '#d4af37';
-            if (lbl) lbl.textContent = 'Cloud: Profilo 3';
-        } else if (cur.indexOf('milella-suite-p4') !== -1) {
-            if (b4) b4.style.display = 'inline-block';
-            if (cardP4) cardP4.style.borderColor = '#a855f7';
-            if (lbl) lbl.textContent = 'Cloud: Profilo 4';
-        } else {
-            if (bL) bL.style.display = 'inline-block';
-            if (cardL) cardL.style.borderColor = '#38bdf8';
-            if (lbl) lbl.textContent = 'Modalità: Locale USB';
-        }
+        const bL = document.getElementById('badgeActiveLocal');
+        const cardL = document.getElementById('cardCloudLocal');
+        const inUso = getUrlProfiloInUso();
+        const p = getProfiliCloud().find(x => (x.url || '').replace(/\/+$/, '') === inUso);
+        if (bL) bL.style.display = isPaginaLocale() ? 'inline-block' : 'none';
+        if (cardL) cardL.style.borderColor = isPaginaLocale() ? '#38bdf8' : 'rgba(148,163,184,0.25)';
+        if (lbl) lbl.textContent = isPaginaLocale() ? ('Locale USB • Cloud: ' + (p ? p.nome : inUso)) : ('Cloud: ' + (p ? p.nome : inUso));
     }
 
     async function testaSemaforiCloud() {
-        const semafori = [
-            { id: 'liveStatusP1', url: CLOUD_PROFILO_1, labelOk: '🟢 ONLINE (Master)' },
-            { id: 'liveStatusP2', url: CLOUD_PROFILO_2, labelOk: '🟢 ONLINE (5 GB)' },
-            { id: 'liveStatusP3', url: CLOUD_PROFILO_3, labelOk: '🟢 ONLINE (5 GB)' },
-            { id: 'liveStatusP4', url: CLOUD_PROFILO_4, labelOk: '🟢 ONLINE (5 GB)' },
-            { id: 'liveStatusP6', url: (typeof CLOUD_PROFILO_6 !== 'undefined' ? CLOUD_PROFILO_6 : 'https://milella-suite-41ff.onrender.com'), labelOk: '🟢 ONLINE (5 GB)' }
-        ];
+        const semafori = getProfiliCloud().map(p => ({ id: 'liveStatus' + p.id, url: p.url, labelOk: '🟢 ONLINE (5 GB)' }));
 
         semafori.forEach(item => {
             const el = document.getElementById(item.id);
@@ -3897,64 +3767,64 @@ body::-webkit-scrollbar,
     
     // ARCHITETTURA PROFESSIONALE SMART-SWITCH CLOUD & LOCALE
     async function impostaCanaleCloudAttivo(url, nomeCanale) {
-        console.log('Richiesta verifica e attivazione professionale canale:', url, nomeCanale);
+        url = String(url || '').replace(/\/+$/, '');
 
-        // Caso Speciale: Server Locale USB
+        // Server Locale USB
         if (url.includes('localhost') || url.includes('127.0.0.1')) {
-            try { localStorage.setItem('milella_preferred_cloud', url); } catch(e){}
-            impostaBadgeCanaleAttivoLive('local');
-            mostraEsitoConnessioneProfessionale(true, 'Server Locale USB', 'Connessione attiva su motore Node.js locale. Zero consumo di banda internet.');
+            if (isPaginaLocale()) {
+                mostraEsitoConnessioneProfessionale(true, 'Server Locale USB', 'Stai gia lavorando sul server locale della chiavetta USB.');
+            } else {
+                mostraEsitoConnessioneProfessionale(false, 'Server Locale USB', 'Il server locale si apre solo dal PC con la chiavetta (AVVIA_SUITE_MILELLA.bat).');
+            }
             return;
         }
 
-        // Mostra stato di verifica in corso sul pulsante o notifica
         if (typeof mostraNotificaEleganteSuite === 'function') {
             mostraNotificaEleganteSuite('DIAGNOSTICA CANALE', 'Interrogazione nodo ' + nomeCanale + ' in corso...', '🔄');
         }
 
         let isOnline = false;
-        let dettagliStato = "";
-
+        let dettagliStato = '';
         try {
             const ctrl = new AbortController();
-            const tm = setTimeout(() => ctrl.abort(), 3000);
+            const tm = setTimeout(() => ctrl.abort(), 8000);
             const res = await fetch(url + '/api/health', { method: 'GET', mode: 'cors', signal: ctrl.signal });
             clearTimeout(tm);
             if (res.ok) {
                 isOnline = true;
-                dettagliStato = "Nodo Cloud verificato ed operativo al 100%. Latenza ottimale.";
+                dettagliStato = 'Nodo Cloud verificato ed operativo.';
             } else if (res.status === 503) {
-                isOnline = false;
-                dettagliStato = "Risposta negativa: il nodo cloud su Render risulta sospeso dal piano mensile o in stand-by.";
+                dettagliStato = 'Il nodo cloud su Render risulta sospeso dal piano mensile o in stand-by.';
             } else {
-                isOnline = false;
-                dettagliStato = "Risposta negativa: endpoint non raggiungibile (HTTP " + res.status + ").";
+                dettagliStato = 'Endpoint non raggiungibile (HTTP ' + res.status + ').';
             }
         } catch(err) {
-            // Se è il Profilo 1 Master, gestiamo il caso CORS verificando l'immagine favicon o ping rapido
-            if (url.includes('careassist-suite-pmze')) {
-                isOnline = true;
-                dettagliStato = "Nodo Cloud Master verificato ed operativo al 100%. Traffico dati attivo.";
-            } else {
-                isOnline = false;
-                dettagliStato = "Risposta negativa: il canale di riserva non risponde al ping di handshake.";
-            }
+            dettagliStato = 'Il profilo non risponde (potrebbe essere scaduto o in avvio: riprova tra 1 minuto).';
         }
 
-        if (isOnline) {
-            // ESITO POSITIVO: Memorizza il canale attivo nella Suite, aggiorna l'interfaccia SENZA uscire
-            try { localStorage.setItem('milella_preferred_cloud', url); } catch(e){}
-            
-            let idPrefisso = 'P1';
-            if (url.includes('iv93')) idPrefisso = 'P2';
-            else if (url.includes('milella-suite.onrender')) idPrefisso = 'P3';
-            else if (url.includes('suite-p4')) idPrefisso = 'P4';
-            
-            impostaBadgeCanaleAttivoLive(idPrefisso);
-            mostraEsitoConnessioneProfessionale(true, nomeCanale, dettagliStato);
-        } else {
-            // ESITO NEGATIVO: Rimaniamo nella Suite e restituiamo risposta negativa chiara e professionale
+        if (!isOnline) {
             mostraEsitoConnessioneProfessionale(false, nomeCanale, dettagliStato);
+            return;
+        }
+
+        // Sul cellulare: apre direttamente il profilo scelto
+        if (isPaginaSuRender()) {
+            window.location.href = url + '/launcher.html';
+            return;
+        }
+
+        // Sul PC: salva il nuovo profilo in cloud_attivo.json (vale per Launcher, app, QR e allineamento)
+        try {
+            const auth = (typeof getAdminAuthHeadersAndPin === 'function') ? getAdminAuthHeadersAndPin() : { headers: { 'Content-Type': 'application/json' } };
+            const r = await fetch('/api/cloud/attivo', { method: 'POST', headers: auth.headers, body: JSON.stringify({ url: url }) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok || !d.success) throw new Error(d.error || ('HTTP ' + r.status));
+            window.SUITE_CLOUD_CONFIGURATO = url;
+            window.SUITE_CLOUD_URL = url;
+            aggiornaIndicatoriCanaleInUso();
+            mostraEsitoConnessioneProfessionale(true, nomeCanale, dettagliStato + ' Salvato come profilo attivo per tutta la Suite.');
+        } catch (e) {
+            mostraEsitoConnessioneProfessionale(false, nomeCanale, 'Profilo online, ma non sono riuscito a salvarlo: ' + e.message);
         }
     }
 
@@ -3975,7 +3845,7 @@ body::-webkit-scrollbar,
 
         // Endpoint con voce neurale ultra-realistica Edge/Azure (Elsa Neural)
         const ttsUrl = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
-        const cloudFallbackUrl = 'https://milella-suite-un8j.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
+        const cloudFallbackUrl = window.SUITE_CLOUD_URL + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
 
         const audio = new Audio();
         _audioPlayerNaturaleHD = audio;
@@ -3992,17 +3862,7 @@ body::-webkit-scrollbar,
     }
 
     function impostaBadgeCanaleAttivoLive(canaleId) {
-        const badges = ['P1', 'P2', 'P3', 'P4', 'Local'];
-        badges.forEach(b => {
-            const el = document.getElementById('badgeActive' + b);
-            if (el) el.style.display = 'none';
-        });
-
-        const attivo = document.getElementById('badgeActive' + (canaleId === 'local' ? 'Local' : canaleId));
-        if (attivo) {
-            attivo.style.display = 'inline-block';
-            attivo.textContent = 'IN USO ORA';
-        }
+        aggiornaIndicatoriCanaleInUso();
     }
 
     function mostraEsitoConnessioneProfessionale(successo, nomeCanale, dettaglio) {
@@ -4047,8 +3907,8 @@ body::-webkit-scrollbar,
                     <br><span style="color:#fecaca; font-size:11.5px;">${dettaglio}</span>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" onclick="document.getElementById('boxEsitoConnessioneCloud').remove(); impostaCanaleCloudAttivo('https://milella-suite-un8j.onrender.com', 'Profilo 1 (Master)');" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; font-weight:800; font-size:11.5px; padding:6px 14px; border:none; border-radius:10px; cursor:pointer;">
-                        Usa Profilo 1 (Master Online)
+                    <button type="button" onclick="document.getElementById('boxEsitoConnessioneCloud').remove(); impostaCanaleCloudAttivo(getUrlProfiloInUso(), 'Profilo attivo');" style="background:linear-gradient(135deg, #10b981, #059669); color:#fff; font-weight:800; font-size:11.5px; padding:6px 14px; border:none; border-radius:10px; cursor:pointer;">
+                        Resta sul profilo attivo
                     </button>
                 </div>
             `;
@@ -4069,7 +3929,6 @@ body::-webkit-scrollbar,
 
 
     function selezionaProfiloCloud(url) {
-        try { localStorage.setItem('milella_preferred_cloud', url); } catch(e){}
         window.location.href = url + '/launcher.html';
     }
 
@@ -4431,7 +4290,7 @@ body::-webkit-scrollbar,
         } catch(e) {
             console.warn('Errore connessione locale /api/auth/login, provo fallback cloud e PIN:', e);
             try {
-                const cloudRes = await fetch('https://milella-suite-un8j.onrender.com/api/auth/login', {
+                const cloudRes = await fetch(window.SUITE_CLOUD_URL + '/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ codice: cleanPin })
@@ -4545,7 +4404,7 @@ body::-webkit-scrollbar,
     function precaricaAudioGate() {
         if (_preloadedAudioGate) return;
         try {
-            const cloudBase = 'https://milella-suite-un8j.onrender.com';
+            const cloudBase = window.SUITE_CLOUD_URL;
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaGate);
             _preloadedAudioGate = new Audio();
@@ -4632,7 +4491,7 @@ body::-webkit-scrollbar,
             }
         }, 1000);
 
-        const cloudBase = 'https://milella-suite-un8j.onrender.com';
+        const cloudBase = window.SUITE_CLOUD_URL;
         const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
         const apiUrl = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaGate);
 
@@ -4676,7 +4535,7 @@ body::-webkit-scrollbar,
             try { window.speechSynthesis.cancel(); } catch(e){}
         }
 
-        const cloudUrl = 'https://milella-suite-un8j.onrender.com/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
+        const cloudUrl = window.SUITE_CLOUD_URL + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
         const localUrl = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testo);
         const isLocalHost = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
 
@@ -4760,7 +4619,7 @@ body::-webkit-scrollbar,
     function precaricaAudioGlobaleSuite() {
         if (_preloadedAudioGlobale) return;
         try {
-            const cloudBase = 'https://milella-suite-un8j.onrender.com';
+            const cloudBase = window.SUITE_CLOUD_URL;
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoPresentazioneSuite);
             _preloadedAudioGlobale = new Audio();
@@ -5042,7 +4901,7 @@ body::-webkit-scrollbar,
                 });
             } catch(eLocal) {
                 console.warn('Server locale non raggiungibile, provo Cloud Render:', eLocal);
-                res = await fetch('https://milella-suite-un8j.onrender.com/api/auth/login', {
+                res = await fetch(window.SUITE_CLOUD_URL + '/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ codice: cleanPin })
@@ -7897,7 +7756,7 @@ body::-webkit-scrollbar,
     function precaricaAudioArrivederci() {
         if (_preloadedAudioArrivederci) return;
         try {
-            const cloudBase = 'https://milella-suite-un8j.onrender.com';
+            const cloudBase = window.SUITE_CLOUD_URL;
             const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
             const url = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaArrivederci);
             _preloadedAudioArrivederci = new Audio();
@@ -7984,7 +7843,7 @@ body::-webkit-scrollbar,
             }
         }, 4000);
 
-        const cloudBase = 'https://milella-suite-un8j.onrender.com';
+        const cloudBase = window.SUITE_CLOUD_URL;
         const isLocal = (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
         const apiUrl = (isLocal ? '' : cloudBase) + '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(testoGuidaArrivederci);
 
@@ -8671,7 +8530,7 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
                     if (st.sessionId !== mySession) return;
                     if (statusEl) statusEl.textContent = `🎙️ Elsa HD sta parlando (${i + 1}/${segments.length})...`;
                     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                    const base = isLocal ? '' : 'https://milella-suite-un8j.onrender.com';
+                    const base = isLocal ? '' : window.SUITE_CLOUD_URL;
                     const url = `${base}/api/tts-umano?voice=elsa&text=${encodeURIComponent(segments[i])}`;
                     const audioRes = await fetch(url);
                     if (!audioRes.ok) throw new Error('HTTP ' + audioRes.status);
@@ -9280,6 +9139,156 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
             setInterval(controllaOrdineLive, 8000);
         }, 3000);
     })();
+})();
+</script>
+
+<!-- ========================================================================
+     CENTRO BACKUP PROFESSIONALE (PRELIEVO, CREAZIONE E RIPRISTINO)
+     ======================================================================== -->
+<button id="btnApriCentroBackup" type="button" onclick="apriCentroBackup()" title="Apri Centro Backup Suite"
+    style="position:fixed; bottom:18px; right:18px; z-index:9990; display:flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px; border:1.5px solid rgba(56,189,248,0.55); background:linear-gradient(135deg,#0f172a,#1e293b); color:#f8fafc; font-family:'Outfit',sans-serif; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 8px 24px rgba(2,132,199,0.35); transition:transform 0.18s ease;">
+    <span>💾</span><span>Backup</span>
+</button>
+
+<div id="modalCentroBackup" style="display:none; position:fixed; inset:0; z-index:10050; background:rgba(2,6,23,0.78); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; font-family:'Outfit',sans-serif;">
+    <div style="width:100%; max-width:560px; max-height:88vh; overflow-y:auto; background:linear-gradient(180deg,#0f172a,#111827); border:1.5px solid rgba(56,189,248,0.35); border-radius:22px; padding:22px; color:#f1f5f9; box-shadow:0 24px 60px rgba(0,0,0,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+            <div>
+                <div style="font-size:18px; font-weight:800; color:#38bdf8;">💾 Centro Backup Suite</div>
+                <div style="font-size:12px; color:#94a3b8;">Preleva il backup più aggiornato o scegli una data precisa</div>
+            </div>
+            <button type="button" onclick="chiudiCentroBackup()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#e2e8f0; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer;">✕</button>
+        </div>
+
+        <!-- AZIONI RAPIDE -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+            <button type="button" id="btnScaricaUltimoBkp" onclick="scaricaBackup('latest')" style="background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; border:none; border-radius:14px; padding:12px 14px; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(2,132,199,0.35);">
+                ⬇️ Scarica il più aggiornato
+            </button>
+            <button type="button" id="btnCreaBkpOra" onclick="creaBackupAdesso()" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; border-radius:14px; padding:12px 14px; font-weight:800; font-size:13px; cursor:pointer; box-shadow:0 4px 14px rgba(16,185,129,0.35);">
+                ⚡ Crea Backup Ora
+            </button>
+        </div>
+
+        <div id="statoCentroBackup" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:12px; font-size:12.5px; font-weight:600;"></div>
+
+        <!-- LISTA ARCHIVIO -->
+        <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:#94a3b8; margin-bottom:8px;">
+            Archivio Backup Disponibili (gg-mm-aa)
+        </div>
+        <div id="listaBackupSuite" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="padding:16px; text-align:center; color:#94a3b8; font-size:13px;">Caricamento backup...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    function mostraMessaggioBkp(testo, tipo) {
+        const el = document.getElementById('statoCentroBackup');
+        if (!el) return;
+        el.style.display = 'block';
+        el.textContent = testo;
+        if (tipo === 'ok') {
+            el.style.background = 'rgba(16,185,129,0.16)';
+            el.style.border = '1px solid rgba(16,185,129,0.45)';
+            el.style.color = '#6ee7b7';
+        } else if (tipo === 'err') {
+            el.style.background = 'rgba(239,68,68,0.16)';
+            el.style.border = '1px solid rgba(239,68,68,0.45)';
+            el.style.color = '#fca5a5';
+        } else {
+            el.style.background = 'rgba(56,189,248,0.14)';
+            el.style.border = '1px solid rgba(56,189,248,0.4)';
+            el.style.color = '#7dd3fc';
+        }
+    }
+
+    async function caricaListaBackup() {
+        const box = document.getElementById('listaBackupSuite');
+        if (!box) return;
+        box.innerHTML = '<div style="padding:14px; text-align:center; color:#94a3b8; font-size:13px;">Caricamento elenco backup...</div>';
+        try {
+            const res = await fetch('/api/suite/backups?t=' + Date.now(), { cache: 'no-store' });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error || 'Errore lettura backup');
+            const list = data.backups || [];
+            if (!list.length) {
+                box.innerHTML = '<div style="padding:16px; text-align:center; color:#94a3b8; font-size:13px; background:rgba(255,255,255,0.03); border-radius:12px;">Nessun backup presente. Clicca <b>⚡ Crea Backup Ora</b> per creare il primo!</div>';
+                return;
+            }
+            box.innerHTML = list.map((b, idx) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 13px; border-radius:14px; background:${idx === 0 ? 'rgba(56,189,248,0.10)' : 'rgba(255,255,255,0.04)'}; border:1px solid ${idx === 0 ? 'rgba(56,189,248,0.4)' : 'rgba(255,255,255,0.08)'};">
+                    <div style="min-width:0;">
+                        <div style="font-weight:800; font-size:14px; color:#f8fafc; display:flex; align-items:center; gap:6px;">
+                            <span>📁 ${b.name}</span>
+                            ${idx === 0 ? '<span style="font-size:10px; background:#0284c7; color:#fff; padding:2px 7px; border-radius:999px;">PIÙ RECENTE</span>' : ''}
+                        </div>
+                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">
+                            Aggiornato: ${b.updatedAt} • ${b.files} file (${b.sizeKB} KB)
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button type="button" onclick="scaricaBackup('${b.name}')" style="background:#0284c7; color:#fff; border:none; border-radius:10px; padding:7px 11px; font-size:12px; font-weight:700; cursor:pointer;">⬇️ ZIP</button>
+                        <button type="button" onclick="ripristinaBackup('${b.name}')" style="background:rgba(245,158,11,0.18); color:#fbbf24; border:1px solid rgba(245,158,11,0.45); border-radius:10px; padding:7px 11px; font-size:12px; font-weight:700; cursor:pointer;">♻️ Ripristina</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) {
+            box.innerHTML = '<div style="padding:14px; text-align:center; color:#fca5a5; font-size:13px;">Impossibile leggere i backup: ' + err.message + '</div>';
+        }
+    }
+
+    window.apriCentroBackup = function() {
+        const m = document.getElementById('modalCentroBackup');
+        if (!m) return;
+        m.style.display = 'flex';
+        const st = document.getElementById('statoCentroBackup');
+        if (st) st.style.display = 'none';
+        caricaListaBackup();
+    };
+
+    window.chiudiCentroBackup = function() {
+        const m = document.getElementById('modalCentroBackup');
+        if (m) m.style.display = 'none';
+    };
+
+    window.scaricaBackup = function(nome) {
+        mostraMessaggioBkp('Preparazione archivio ZIP in corso...', 'info');
+        window.location.href = '/api/suite/backups/download/' + encodeURIComponent(nome);
+        setTimeout(() => mostraMessaggioBkp('✅ Download avviato! Controlla la cartella Download del browser.', 'ok'), 1200);
+    };
+
+    window.creaBackupAdesso = async function() {
+        const btn = document.getElementById('btnCreaBkpOra');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Creazione...'; }
+        mostraMessaggioBkp('Creazione backup in corso...', 'info');
+        try {
+            const res = await fetch('/api/suite/backups/create', { method: 'POST' });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error || 'Errore');
+            mostraMessaggioBkp('✅ Backup "' + data.name + '" creato e aggiornato con successo!', 'ok');
+            caricaListaBackup();
+        } catch (err) {
+            mostraMessaggioBkp('❌ Errore creazione backup: ' + err.message, 'err');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '⚡ Crea Backup Ora'; }
+        }
+    };
+
+    window.ripristinaBackup = async function(nome) {
+        if (!confirm('Vuoi davvero ripristinare "' + nome + '"?\n\nPer sicurezza verrà salvata prima una copia dei dati attuali in PRE_RIPRISTINO.')) return;
+        mostraMessaggioBkp('Ripristino di "' + nome + '" in corso...', 'info');
+        try {
+            const res = await fetch('/api/suite/backups/restore/' + encodeURIComponent(nome), { method: 'POST' });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.error || 'Errore');
+            mostraMessaggioBkp('✅ Ripristino di "' + nome + '" completato! Ricarico la pagina...', 'ok');
+            setTimeout(() => window.location.reload(), 1600);
+        } catch (err) {
+            mostraMessaggioBkp('❌ Errore ripristino: ' + err.message, 'err');
+        }
+    };
 })();
 </script>
 </body>
