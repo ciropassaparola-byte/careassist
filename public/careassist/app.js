@@ -6924,7 +6924,7 @@ function renderTerapie() {
         })()}
           <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; align-items:center;">
             ${t.scortaAggiornataIl
-              ? `<span style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; ${t.scortaAggiornataIl === oggiIsoDesk ? 'background:#dcfce7; color:#15803d; border:1px solid #86efac;' : 'background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;'}">${t.scortaAggiornataIl === oggiIsoDesk ? '✓ Agg. oggi (' + formattaDataScortaIt(t.scortaAggiornataIl) + ')' : '🕒 Agg. ' + formattaDataScortaIt(t.scortaAggiornataIl)}</span>`
+              ? `<span onclick="apriQuadroAffidabilitaTerapie()" title="Apri Quadro Affidabilità & Storico (Inserito il / Aggiornato il)" style="cursor:pointer; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; ${t.scortaAggiornataIl === oggiIsoDesk ? 'background:#dcfce7; color:#15803d; border:1px solid #86efac;' : 'background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;'}">${t.scortaAggiornataIl === oggiIsoDesk ? '✓ Agg. oggi (' + formattaDataScortaIt(t.scortaAggiornataIl) + ')' : '🕒 Agg. ' + formattaDataScortaIt(t.scortaAggiornataIl)}</span>`
               : ''}
             <button type="button" onclick="modificaScortaRapida('${t.id}')" style="background:#eff6ff; color:#0284c7; border:1px solid #93c5fd; border-radius:6px; padding:3px 9px; font-size:11px; font-weight:800; cursor:pointer;" title="Modifica la scorta reale contata e registra la data di oggi">✏️ Aggiorna Scorta</button>
           </div>
@@ -9730,16 +9730,25 @@ function salvaModificaScortaRapida() {
 
   var isPen = (typeof isFarmacoPennaIniettabile === 'function') && isFarmacoPennaIniettabile(t);
   var oggiIso = (typeof getOggiIsoLocale === 'function') ? getOggiIsoLocale() : new Date().toISOString().split('T')[0];
+  var oraIso = new Date().toISOString();
+  var scortaPrima = isPen ? (t.penneScorta != null ? t.penneScorta : t.scorta) : t.scorta;
+  if (!t.inseritoIl) t.inseritoIl = t.dataInserimento || t.createdAt || t.scortaAggiornataIl || oggiIso;
   t.scorta = nuovoVal;
   t.scortaAggiornataIl = oggiIso;
+  t.scortaAggiornataAt = oraIso;
   if (isPen) t.penneScorta = nuovoVal;
+  if (typeof registraAuditAffidabilita === 'function') {
+    registraAuditAffidabilita(p, t, 'Aggiorna Scorta', scortaPrima, nuovoVal, isPen ? 'penne' : 'cpr');
+  }
 
   var cleanNome = (t.farmaco || '').replace(/\s*\(\d+ª?\s*dose[^)]*\)/gi, '').trim().toLowerCase();
   (p.terapie || []).forEach(function (item) {
     var n = (item.farmaco || '').replace(/\s*\(\d+ª?\s*dose[^)]*\)/gi, '').trim().toLowerCase();
     if (n.length > 2 && (n === cleanNome || cleanNome.indexOf(n) >= 0 || n.indexOf(cleanNome) >= 0)) {
+      if (!item.inseritoIl) item.inseritoIl = item.dataInserimento || item.createdAt || item.scortaAggiornataIl || oggiIso;
       item.scorta = nuovoVal;
       item.scortaAggiornataIl = oggiIso;
+      item.scortaAggiornataAt = oraIso;
       if (isPen) item.penneScorta = nuovoVal;
     }
   });
@@ -38101,3 +38110,151 @@ window.ascoltaScheda118Vocale = ascoltaScheda118Vocale;
 
 
 // Chiusura sessione pulita senza spegnimento del server in navigazione
+
+// ==============================================================================
+// QUADRO AFFIDABILITA & STORICO TRACCIABILITA (INSERITO IL / AGGIORNATO IL)
+// ==============================================================================
+function registraAuditAffidabilita(paziente, terapia, azione, prima, dopo, unita) {
+  try {
+    if (!paziente || !terapia) return;
+    if (!Array.isArray(paziente.auditAffidabilita)) paziente.auditAffidabilita = [];
+    paziente.auditAffidabilita.unshift({
+      timestamp: new Date().toISOString(),
+      farmaco: terapia.farmaco || 'Farmaco',
+      azione: azione || 'Aggiornamento',
+      prima: prima != null ? prima : '-',
+      dopo: dopo != null ? dopo : '-',
+      unita: unita || 'cpr'
+    });
+    if (paziente.auditAffidabilita.length > 60) {
+      paziente.auditAffidabilita = paziente.auditAffidabilita.slice(0, 60);
+    }
+  } catch (e) {}
+}
+window.registraAuditAffidabilita = registraAuditAffidabilita;
+
+function formattaDataOraAffidabilita(val) {
+  if (!val) return '<span style="color:#94a3b8;">Storico iniziale</span>';
+  var s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    var p = s.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    return d.toLocaleDateString('it-IT') + ' <small style="color:#64748b;">' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</small>';
+  }
+  return s;
+}
+
+async function apriQuadroAffidabilitaTerapie() {
+  var p = (typeof getActivePaziente === 'function') ? getActivePaziente() : null;
+  if (!p && Array.isArray(window.pazienti) && window.pazienti.length) p = window.pazienti[0];
+  if (!p) {
+    if (typeof showToast === 'function') showToast('Seleziona prima un assistito.', 'warning');
+    return;
+  }
+
+  var existing = document.getElementById('modal-quadro-affidabilita');
+  if (existing) existing.remove();
+
+  var terapie = Array.isArray(p.terapie) ? p.terapie : [];
+  var audit = Array.isArray(p.auditAffidabilita) ? p.auditAffidabilita : [];
+  var oggiIso = (typeof getOggiIsoLocale === 'function') ? getOggiIsoLocale() : new Date().toISOString().split('T')[0];
+
+  var righeFarmaci = terapie.map(function (t) {
+    var ins = t.inseritoIl || t.dataInserimento || t.createdAt || t.dataInizio || '';
+    var agg = t.scortaAggiornataAt || t.scortaAggiornataIl || t.updatedAt || '';
+    var isOggi = (t.scortaAggiornataIl === oggiIso);
+    var isPen = (typeof isFarmacoPennaIniettabile === 'function') && isFarmacoPennaIniettabile(t);
+    var scortaVal = isPen ? (t.penneScorta != null ? t.penneScorta : (t.scorta || 0)) : (t.scorta != null ? t.scorta : 0);
+    var unita = isPen ? 'penne' : 'cpr';
+    return '<tr style="border-bottom:1px solid #e2e8f0;">'
+      + '<td style="padding:9px 8px; font-weight:800; color:#0f172a;">' + (t.farmaco || '-') + '</td>'
+      + '<td style="padding:9px 8px; font-size:12px; color:#334155;">' + formattaDataOraAffidabilita(ins) + '</td>'
+      + '<td style="padding:9px 8px; font-size:12px;">'
+      + (agg
+          ? '<span style="padding:2px 8px; border-radius:6px; font-weight:700; ' + (isOggi ? 'background:#dcfce7; color:#15803d;' : 'background:#f1f5f9; color:#334155;') + '">' + formattaDataOraAffidabilita(agg) + '</span>'
+          : '<span style="color:#94a3b8;">Non ancora verificata</span>')
+      + '</td>'
+      + '<td style="padding:9px 8px; font-weight:800; color:#0284c7; text-align:right; white-space:nowrap;">' + scortaVal + ' ' + unita + '</td>'
+      + '</tr>';
+  }).join('');
+
+  var righeAudit = audit.length > 0
+    ? audit.slice(0, 25).map(function (ev) {
+        return '<tr style="border-bottom:1px solid #e2e8f0;">'
+          + '<td style="padding:7px 8px; font-size:11.5px; white-space:nowrap;">' + formattaDataOraAffidabilita(ev.timestamp) + '</td>'
+          + '<td style="padding:7px 8px; font-weight:700; color:#0f172a; font-size:12px;">' + (ev.farmaco || '-') + '</td>'
+          + '<td style="padding:7px 8px; font-size:12px; color:#475569;">' + (ev.azione || 'Modifica') + '</td>'
+          + '<td style="padding:7px 8px; font-size:12px; font-weight:800; text-align:right; white-space:nowrap;"><span style="color:#64748b;">' + ev.prima + '</span> → <span style="color:#15803d;">' + ev.dopo + ' ' + (ev.unita || 'cpr') + '</span></td>'
+          + '</tr>';
+      }).join('')
+    : '<tr><td colspan="4" style="padding:14px; text-align:center; color:#64748b; font-size:12px;">Nessuna modifica registrata in questa cronologia: dalla prossima modifica scorta ogni variazione comparirà qui con data, ora e valore prima/dopo.</td></tr>';
+
+  var modal = document.createElement('div');
+  modal.id = 'modal-quadro-affidabilita';
+  modal.className = 'modal-overlay active';
+  modal.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99995; display:flex; align-items:center; justify-content:center; padding:14px;';
+  modal.innerHTML = ''
+    + '<div style="background:#ffffff; border-radius:18px; width:100%; max-width:780px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(2,6,23,0.45);">'
+    + '  <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); color:#ffffff; padding:15px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px;">'
+    + '    <div>'
+    + '      <div style="font-size:16px; font-weight:900;">🛡️ Quadro Affidabilità &amp; Tracciabilità Terapie</div>'
+    + '      <div style="font-size:12px; color:#bae6fd; margin-top:2px;">Assistito: <strong>' + (p.nome || '') + '</strong> • Controllo Inserito il / Aggiornato il &amp; Stato Database</div>'
+    + '    </div>'
+    + '    <button type="button" onclick="document.getElementById(\'modal-quadro-affidabilita\').remove()" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:10px; width:36px; height:36px; font-size:16px; font-weight:800; cursor:pointer;">✕</button>'
+    + '  </div>'
+    + '  <div style="padding:16px 18px; overflow-y:auto; flex:1;">'
+    + '    <div id="qa-db-banner" style="padding:11px 14px; border-radius:12px; background:#eff6ff; border:1.5px solid #93c5fd; color:#1e3a8a; font-size:12.5px; font-weight:700; margin-bottom:14px;">⏳ Verifica stato Database Permanente in corso...</div>'
+    + '    <div style="font-size:13px; font-weight:900; color:#0f172a; margin-bottom:8px;">📋 Riepilogo Farmaci: Inserito il &amp; Aggiornato il (' + terapie.length + ')</div>'
+    + '    <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:16px;">'
+    + '      <table style="width:100%; border-collapse:collapse; text-align:left;">'
+    + '        <thead><tr style="background:#f8fafc; border-bottom:1.5px solid #cbd5e1; font-size:11.5px; color:#475569; text-transform:uppercase;">'
+    + '          <th style="padding:9px 8px;">Farmaco</th><th style="padding:9px 8px;">Inserito il</th><th style="padding:9px 8px;">Aggiornato il</th><th style="padding:9px 8px; text-align:right;">Scorta</th>'
+    + '        </tr></thead>'
+    + '        <tbody>' + (righeFarmaci || '<tr><td colspan="4" style="padding:14px; text-align:center; color:#64748b;">Nessun farmaco in terapia.</td></tr>') + '</tbody>'
+    + '      </table>'
+    + '    </div>'
+    + '    <div style="font-size:13px; font-weight:900; color:#0f172a; margin-bottom:8px;">🕒 Registro Cronologico Modifiche Scorte</div>'
+    + '    <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:12px;">'
+    + '      <table style="width:100%; border-collapse:collapse; text-align:left;">'
+    + '        <thead><tr style="background:#f8fafc; border-bottom:1.5px solid #cbd5e1; font-size:11.5px; color:#475569; text-transform:uppercase;">'
+    + '          <th style="padding:8px;">Data &amp; Ora</th><th style="padding:8px;">Farmaco</th><th style="padding:8px;">Azione</th><th style="padding:8px; text-align:right;">Variazione</th>'
+    + '        </tr></thead>'
+    + '        <tbody>' + righeAudit + '</tbody>'
+    + '      </table>'
+    + '    </div>'
+    + '  </div>'
+    + '  <div style="padding:12px 18px; border-top:1px solid #e2e8f0; background:#f8fafc; display:flex; justify-content:flex-end; gap:10px;">'
+    + '    <button type="button" onclick="window.print()" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:10px; padding:9px 14px; font-weight:800; font-size:12.5px; cursor:pointer;">🖨️ Stampa Report</button>'
+    + '    <button type="button" onclick="document.getElementById(\'modal-quadro-affidabilita\').remove()" style="background:#0284c7; color:#ffffff; border:none; border-radius:10px; padding:9px 18px; font-weight:800; font-size:12.5px; cursor:pointer;">Chiudi</button>'
+    + '  </div>'
+    + '</div>';
+
+  modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+
+  try {
+    var res = await fetch('/api/db-status?t=' + Date.now(), { cache: 'no-store' });
+    var st = await res.json();
+    var banner = document.getElementById('qa-db-banner');
+    if (banner) {
+      if (st && st.mongoConnected) {
+        banner.style.background = '#dcfce7';
+        banner.style.borderColor = '#4ade80';
+        banner.style.color = '#14532d';
+        banner.innerHTML = '🟢 <strong>AFFIDABILITÀ MASSIMA — Database Permanente MongoDB Atlas ATTIVO!</strong><br><span style="font-weight:600; font-size:11.5px;">Ogni inserimento e aggiornamento è salvato in modo permanente sul Cloud e non si perde mai ad alcun riavvio o aggiornamento.</span>';
+      } else {
+        banner.style.background = '#fef3c7';
+        banner.style.borderColor = '#fbbf24';
+        banner.style.color = '#78350f';
+        banner.innerHTML = '⚠️ <strong>Modalità File Locale JSON:</strong> il server sta salvando su disco locale (non su MongoDB Atlas).';
+      }
+    }
+  } catch (e) {
+    var banner2 = document.getElementById('qa-db-banner');
+    if (banner2) banner2.innerHTML = 'ℹ️ Stato server non verificabile (modalità offline).';
+  }
+}
+window.apriQuadroAffidabilitaTerapie = apriQuadroAffidabilitaTerapie;

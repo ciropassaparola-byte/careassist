@@ -301,6 +301,14 @@ app.use(express.json({ limit: '100mb' }));
 
 // Endpoint leggero di Healthcheck e Keep-Alive H24 (risposta immediata)
 app.get('/ping', (req, res) => res.status(200).send('PONG'));
+app.get(['/api/db-status', '/careassist/api/db-status'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+        mongoConnected: Boolean(mongoDb),
+        mode: mongoDb ? 'MongoDB Atlas Permanente' : 'Modalità Locale (File JSON)',
+        serverTime: new Date().toISOString()
+    });
+});
 app.get('/api/suite/version-info', (req, res) => {
     res.json({
         deployId: "DEPLOY_1793707183892",
