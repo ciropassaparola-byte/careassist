@@ -11661,18 +11661,18 @@ button[onclick*="mostraGuidaContestuale"],
   color: #0f172a !important; /* Testo sempre scuro e perfettamente leggibile */
 }
 
-/* Modali specifiche con header colorato: testo coordinato e contrasto nitido */
+/* Modale Diuresi: sfondo crema chiaro con titolo scuro ad alto contrasto */
 #modal-diuresi .modal-header,
 .modal-header[style*="#fff7ed"] {
-  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
-  color: #ffffff !important;
-  border-bottom: 2px solid #9a3412 !important;
+  background: #fff7ed !important;
+  color: #9a3412 !important;
+  border-bottom: 1.5px solid #fed7aa !important;
 }
 #modal-diuresi .modal-title,
 #modal-diuresi .modal-title span,
 .modal-header[style*="#fff7ed"] .modal-title,
 .modal-header[style*="#fff7ed"] .modal-title span {
-  color: #ffffff !important;
+  color: #9a3412 !important;
   font-weight: 800 !important;
 }
 
