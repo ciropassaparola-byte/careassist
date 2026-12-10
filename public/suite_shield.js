@@ -161,7 +161,7 @@
                 position: fixed;
                 bottom: 16px;
                 left: 16px;
-                z-index: 950;
+                z-index: 99980;
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
@@ -250,20 +250,57 @@
                 position: fixed;
                 bottom: 54px;
                 left: 16px;
-                z-index: 951;
-                width: 280px;
-                max-width: calc(100vw - 32px);
+                z-index: 99990;
+                width: 315px;
+                max-width: calc(100vw - 28px);
+                max-height: 76vh;
+                overflow-y: auto;
                 background: linear-gradient(145deg, #07172c 0%, #0f2544 100%);
-                border: 1.5px solid rgba(56, 189, 248, 0.4);
+                border: 1.5px solid rgba(56, 189, 248, 0.45);
                 border-radius: 16px;
                 padding: 13px 14px;
                 color: #f8fafc;
                 font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
                 font-size: 12px;
-                box-shadow: 0 16px 40px rgba(2, 6, 23, 0.7);
+                box-shadow: 0 20px 50px rgba(2, 6, 23, 0.85);
                 display: none;
             }
             #suite-sync-popover.open { display: block; }
+            .suite-sync-help-box {
+                background: rgba(15, 23, 42, 0.65);
+                border: 1px solid rgba(56, 189, 248, 0.25);
+                border-radius: 11px;
+                padding: 9px 10px;
+                margin-bottom: 9px;
+                font-size: 11.2px;
+                line-height: 1.45;
+                color: #cbd5e1;
+            }
+            .suite-sync-help-box summary {
+                cursor: pointer;
+                font-weight: 800;
+                color: #7dd3fc;
+                list-style: none;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .suite-sync-help-box summary::-webkit-details-marker { display: none; }
+            .suite-sync-goto-btn {
+                display: block;
+                width: 100%;
+                margin-top: 7px;
+                padding: 8px 10px;
+                border: none;
+                border-radius: 10px;
+                background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                color: #0b0f19;
+                font-weight: 800;
+                font-size: 11.5px;
+                text-align: center;
+                cursor: pointer;
+                box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+            }
             @media (max-width: 900px) {
                 #suite-bottom-dock { bottom: 84px; left: 12px; }
                 #suite-sync-popover { bottom: 122px; left: 12px; }
@@ -312,22 +349,26 @@
         document.head.appendChild(syncStyle);
 
         const PENDING_KEYS = [
-            { key: 'salute_pending_sync', label: 'Progetto Salute' },
-            { key: 'veicoli_pending_sync', label: 'Flotta & Veicoli' },
-            { key: 'ricette_sync_pending', label: 'Il Ricettario' },
-            { key: 'inventario_sync_pending', label: 'Inventario Attrezzi' },
-            { key: 'posizioni_sync_pending', label: 'Posizioni Inventario' },
-            { key: 'careassist_pending_sync', label: 'CareAssist Pro' },
-            { key: 'careassist_sync_pending', label: 'CareAssist Pro' }
+            { key: 'salute_pending_sync', label: 'Progetto Salute', url: '/salute/' },
+            { key: 'veicoli_pending_sync', label: 'Flotta & Veicoli', url: '/veicoli_mobile/' },
+            { key: 'ricette_sync_pending', label: 'Il Ricettario', url: '/ricettario/' },
+            { key: 'inventario_sync_pending', label: 'Inventario Attrezzi', url: '/inventario.html' },
+            { key: 'posizioni_sync_pending', label: 'Posizioni Inventario', url: '/inventario.html' },
+            { key: 'careassist_pending_sync', label: 'CareAssist Pro', url: '/careassist/' },
+            { key: 'careassist_sync_pending', label: 'CareAssist Pro', url: '/careassist/' }
         ];
 
         function getPendingModules() {
             const found = [];
+            const seen = new Set();
             try {
                 PENDING_KEYS.forEach(item => {
                     const val = localStorage.getItem(item.key);
                     if (val === 'true' || val === '1') {
-                        if (!found.includes(item.label)) found.push(item.label);
+                        if (!seen.has(item.label)) {
+                            seen.add(item.label);
+                            found.push({ label: item.label, url: item.url });
+                        }
                     }
                 });
             } catch (e) {}
@@ -403,7 +444,19 @@
                     <strong style="color:#bae6fd;font-size:12.5px;">📡 Stato Dati & Cloud</strong>
                     <button type="button" id="suite-sync-close" style="background:none;border:none;color:#94a3b8;font-size:15px;cursor:pointer;">✕</button>
                 </div>
-                <div id="suite-sync-detail" style="color:#e2e8f0;line-height:1.45;margin-bottom:10px;">Verifica in corso...</div>
+                <div id="suite-sync-detail" style="color:#e2e8f0;line-height:1.45;margin-bottom:9px;">Verifica in corso...</div>
+                <div id="suite-sync-actions" style="margin-bottom:9px;"></div>
+                <details class="suite-sync-help-box" id="suite-sync-help">
+                    <summary><span>ℹ️ A cosa serve? (Guida rapida)</span><span style="font-size:10px;opacity:0.8;">▼</span></summary>
+                    <div style="margin-top:7px;">
+                        Questo pannello controlla che tutti i dati della Suite siano <strong>al sicuro e allineati tra PC, Cellulare e Cloud</strong>.<br><br>
+                        🟢 <strong>Cloud OK:</strong> tutto sincronizzato.<br>
+                        🟡 <strong>In attesa:</strong> c'è una modifica locale da inviare al Cloud.<br>
+                        🔴 <strong>Offline:</strong> lavori senza rete, nulla va perso.<br><br>
+                        <em style="color:#bae6fd;">Esempio pratico:</em> se vedi <strong>In attesa per Progetto Salute</strong>, tocca il pulsante arancione qui sopra per aprire quel modulo: la modifica sale subito sul Cloud e il pallino torna verde!
+                    </div>
+                </details>
+                <button type="button" id="suite-sync-voice-btn" style="width:100%;background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;border-radius:10px;padding:7px 10px;font-weight:800;font-size:11.5px;cursor:pointer;margin-bottom:7px;">🔊 Ascolta guida vocale (Elsa HD)</button>
                 <button type="button" id="suite-large-text-btn" style="width:100%;background:rgba(255,255,255,0.08);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:7px 10px;font-weight:800;font-size:11.5px;cursor:pointer;margin-bottom:7px;">👓 Occhiali / Testo Grande: OFF</button>
                 <button type="button" id="suite-sync-now-btn" style="width:100%;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:none;border-radius:10px;padding:8px 10px;font-weight:800;font-size:11.5px;cursor:pointer;">🔄 Verifica & Sincronizza Ora</button>
             `;
@@ -416,17 +469,125 @@
                 window.toggleSuiteLargeText();
             });
 
+            let syncVoiceActive = false;
+            let syncVoiceSession = 0;
+            let syncVoiceAudio = null;
+            let syncVoiceObjUrls = [];
+
+            function stopSyncVoice() {
+                syncVoiceSession++;
+                syncVoiceActive = false;
+                if (syncVoiceAudio) {
+                    try { syncVoiceAudio.pause(); syncVoiceAudio.src = ''; } catch (e) {}
+                    syncVoiceAudio = null;
+                }
+                syncVoiceObjUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+                syncVoiceObjUrls = [];
+                try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+                const vBtn = document.getElementById('suite-sync-voice-btn');
+                if (vBtn) {
+                    vBtn.textContent = '🔊 Ascolta guida vocale (Elsa HD)';
+                    vBtn.style.background = 'linear-gradient(135deg,#059669,#10b981)';
+                }
+            }
+
+            async function playElsaSegments(segments, mySession) {
+                for (let i = 0; i < segments.length; i++) {
+                    if (mySession !== syncVoiceSession) return;
+                    const text = segments[i];
+                    const url = `/api/tts-umano?voice=elsa&text=${encodeURIComponent(text)}`;
+                    const res = await fetch(url);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const blob = await res.blob();
+                    if (!blob || blob.size < 200) throw new Error('Audio vuoto');
+                    if (mySession !== syncVoiceSession) return;
+                    const objUrl = URL.createObjectURL(blob);
+                    syncVoiceObjUrls.push(objUrl);
+                    await new Promise((resolve, reject) => {
+                        if (mySession !== syncVoiceSession) return resolve();
+                        const audio = new Audio(objUrl);
+                        syncVoiceAudio = audio;
+                        const vBtn = document.getElementById('suite-sync-voice-btn');
+                        if (vBtn) {
+                            vBtn.textContent = '🔇 Ferma voce (Elsa HD)';
+                            vBtn.style.background = 'linear-gradient(135deg,#dc2626,#ef4444)';
+                        }
+                        audio.onended = () => resolve();
+                        audio.onerror = () => reject(new Error('Errore riproduzione audio'));
+                        audio.play().catch(reject);
+                    });
+                }
+                if (mySession === syncVoiceSession) stopSyncVoice();
+            }
+
+            document.getElementById('suite-sync-voice-btn')?.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                if (syncVoiceActive) {
+                    stopSyncVoice();
+                    return;
+                }
+                const pendingNow = getPendingModules();
+                const labels = pendingNow.map(m => m.label).join(' e ');
+                const segments = [
+                    'Benvenuto nel pannello Stato Dati e Cloud della Suite Milella. Questo semaforo ti assicura che tutti i dati siano sempre salvati e allineati tra computer, cellulare e Cloud.'
+                ];
+                if (pendingNow.length > 0) {
+                    segments.push(`In questo momento il pallino è giallo perché c'è una modifica salvata sul dispositivo in attesa di invio per ${labels}. Per risolvere subito, tocca il pulsante arancione qui sopra per aprire ${pendingNow[0].label}: la modifica salirà automaticamente sul Cloud e il pallino tornerà verde.`);
+                } else if (navigator.onLine === false) {
+                    segments.push('In questo momento sei offline, ma puoi continuare a lavorare tranquillamente: appena torna la connessione, la Suite sincronizzerà tutto in automatico.');
+                } else {
+                    segments.push('In questo momento il pallino è verde, quindi tutto è al sicuro e perfettamente sincronizzato. Come esempio, se un giorno vedessi il pallino giallo con scritto In attesa per Progetto Salute o Il Ricettario, ti basterà aprire quel modulo dal pulsante che comparirà qui dentro e il pallino tornerà subito verde.');
+                }
+
+                const mySession = ++syncVoiceSession;
+                syncVoiceActive = true;
+                const vBtn = document.getElementById('suite-sync-voice-btn');
+                if (vBtn) {
+                    vBtn.textContent = '⏳ Caricamento voce Elsa HD...';
+                    vBtn.style.background = 'linear-gradient(135deg,#d97706,#f59e0b)';
+                }
+
+                try {
+                    await playElsaSegments(segments, mySession);
+                } catch (err) {
+                    if (mySession !== syncVoiceSession) return;
+                    // Fallback offline se il server TTS non è raggiungibile
+                    if ('speechSynthesis' in window) {
+                        try {
+                            window.speechSynthesis.cancel();
+                            const utter = new SpeechSynthesisUtterance(segments.join(' '));
+                            utter.lang = 'it-IT';
+                            utter.rate = 0.98;
+                            utter.onend = () => { if (mySession === syncVoiceSession) stopSyncVoice(); };
+                            utter.onerror = () => { if (mySession === syncVoiceSession) stopSyncVoice(); };
+                            if (vBtn) {
+                                vBtn.textContent = '🔇 Ferma guida vocale';
+                                vBtn.style.background = 'linear-gradient(135deg,#dc2626,#ef4444)';
+                            }
+                            window.speechSynthesis.speak(utter);
+                        } catch (e2) {
+                            stopSyncVoice();
+                        }
+                    } else {
+                        stopSyncVoice();
+                    }
+                }
+            });
+
             pill.addEventListener('click', (ev) => {
                 ev.stopPropagation();
                 pop.classList.toggle('open');
+                if (!pop.classList.contains('open')) stopSyncVoice();
                 checkSyncState();
             });
             document.getElementById('suite-sync-close')?.addEventListener('click', (ev) => {
                 ev.stopPropagation();
+                stopSyncVoice();
                 pop.classList.remove('open');
             });
             document.addEventListener('click', (ev) => {
                 if (pop.classList.contains('open') && !pop.contains(ev.target) && ev.target !== pill) {
+                    stopSyncVoice();
                     pop.classList.remove('open');
                 }
             });
@@ -441,7 +602,10 @@
                 checking = true;
                 const textEl = document.getElementById('suite-sync-pill-text');
                 const detailEl = document.getElementById('suite-sync-detail');
+                const actionsEl = document.getElementById('suite-sync-actions');
                 const pending = getPendingModules();
+                const pendingNames = pending.map(m => m.label);
+                if (actionsEl) actionsEl.innerHTML = '';
 
                 if (window.location.protocol === 'file:') {
                     pill.className = 'state-local';
@@ -474,14 +638,28 @@
                     if (textEl) textEl.textContent = pending.length ? `Offline (${pending.length})` : 'Offline';
                     if (detailEl) {
                         detailEl.innerHTML = pending.length
-                            ? `🔴 <strong>Connessione assente.</strong><br>Modifiche salvate sul dispositivo in attesa di invio: <span style="color:#fde68a;">${pending.join(', ')}</span>.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`
+                            ? `🔴 <strong>Connessione assente.</strong><br>Modifiche salvate sul dispositivo in attesa di invio: <span style="color:#fde68a;">${pendingNames.join(', ')}</span>.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`
                             : `🔴 <strong>Server non raggiungibile.</strong> Puoi continuare a lavorare offline in sicurezza.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`;
                     }
                 } else if (pending.length > 0) {
                     pill.className = 'state-pending';
                     if (textEl) textEl.textContent = `In attesa (${pending.length})`;
                     if (detailEl) {
-                        detailEl.innerHTML = `🟡 <strong>Rete attiva:</strong> ci sono modifiche locali in coda per <span style="color:#fde68a;">${pending.join(', ')}</span>.<br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`;
+                        detailEl.innerHTML = `🟡 <strong>Rete attiva:</strong> c'è una modifica salvata in coda per <span style="color:#fde68a;">${pendingNames.join(', ')}</span>.<br><span style="color:#bae6fd;font-size:11px;">👉 Tocca il pulsante qui sotto per aprire il modulo e completare subito l'invio al Cloud:</span><br><small style="color:#94a3b8;">Ultimo controllo: ${nowStr}</small>`;
+                    }
+                    if (actionsEl) {
+                        pending.forEach(mod => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'suite-sync-goto-btn';
+                            btn.textContent = `➡️ Apri ${mod.label} per sincronizzare`;
+                            btn.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                stopSyncVoice();
+                                window.location.href = mod.url;
+                            });
+                            actionsEl.appendChild(btn);
+                        });
                     }
                 } else {
                     pill.className = 'state-ok';
