@@ -954,11 +954,11 @@ if (btnSpeakCuriosita) {
             ChefVoicePlayer.stop();
             return;
         }
-        const fullText = normalizzaTestoCulinario(`${recipe.titolo}. Storia e curiosità: ${recipe.curiosita}`);
-        const chunks = spezzaTestoNaturale(fullText, 390);
+        const fullText = normalizzaTestoCulinario(`${recipe.titolo}. ${recipe.curiosita}`);
+        const chunks = spezzaTestoNaturale(fullText, 220);
         const segs = chunks.map(t => ({ label: '📜 Storia & Curiosità', text: t }));
         btnSpeakCuriosita.classList.add('is-playing');
-        btnSpeakCuriosita.textContent = `⏹️ Ferma ${getActiveChefVoice().label}`;
+        btnSpeakCuriosita.textContent = `⏳ Carico ${getActiveChefVoice().label} HD...`;
         ChefVoicePlayer.playSegments(segs, 'curiosita', recipe.id);
     });
 }
@@ -1656,7 +1656,8 @@ function getActiveChefVoice() {
 
 function normalizzaTestoCulinario(rawStr) {
     let txt = String(rawStr || "");
-    txt = txt.replace(/[🍽️🥕🔥✨👨‍🍳👩‍🍳⏱️🥘👥💶🍳📅🏳️❤️🤍🔊⏸️⏹️➔•*]/g, " ");
+    txt = txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, " ");
+    txt = txt.replace(/[➔•*]/g, " ");
     txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*(gr\.?|g)\b/gi, "$1 grammi");
     txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*kg\b/gi, "$1 chili");
     txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*ml\b/gi, "$1 millilitri");
@@ -1977,6 +1978,16 @@ const ChefVoicePlayer = {
             }
         }
 
+        // Sblocca elemento Audio sincrono dentro il gesto utente (risolve blocco autoplay Android/iOS dopo fetch)
+        if (!this.sharedAudio) {
+            this.sharedAudio = new Audio();
+        }
+        try {
+            this.sharedAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+            const unlockP = this.sharedAudio.play();
+            if (unlockP && typeof unlockP.catch === "function") unlockP.catch(() => {});
+        } catch (e) {}
+
         try {
             for (let i = 0; i < segments.length; i++) {
                 if (this.sessionId !== mySession) return;
@@ -1990,9 +2001,17 @@ const ChefVoicePlayer = {
                 const audioUrl = await this.fetchSegmentUrl(seg.text, voiceId);
                 if (this.sessionId !== mySession) return;
 
+                if (mode === "curiosita") {
+                    const btnCur = document.getElementById("btnSpeakCuriosita");
+                    if (btnCur) btnCur.textContent = `⏹️ Ferma ${vName} HD`;
+                }
+
                 await new Promise((resolve, reject) => {
-                    const aud = new Audio(audioUrl);
-                    aud.playbackRate = 0.96;
+                    const aud = this.sharedAudio || new Audio();
+                    aud.onended = null;
+                    aud.onerror = null;
+                    aud.src = audioUrl;
+                    aud.playbackRate = 1.0;
                     this.audio = aud;
                     aud.onended = () => resolve();
                     aud.onerror = () => reject(new Error("Errore audio"));
