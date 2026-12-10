@@ -9127,12 +9127,14 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
         setTimeout(() => { window.aggiornaStatoAllineamentoUsbCloud(); }, 1200);
     });
 
-    // 🔄 AUTO-AGGIORNAMENTO SCHERMO IN TEMPO REALE (ZERO F5)
+    // 🔄 AUTO-AGGIORNAMENTO SCHERMO IN TEMPO REALE (ZERO F5, SENZA CHIUDERE MODALI O CHIEDERE PIN)
     (function avviaAutoRefreshOrdine() {
         let ultimaFirma = null;
         async function controllaOrdineLive() {
             try {
                 if (document.hidden) return;
+                const modalProgetti = document.getElementById('modalGestioneProgetti');
+                if (modalProgetti && modalProgetti.style.display && modalProgetti.style.display !== 'none') return;
                 const elAttivo = document.activeElement;
                 if (elAttivo && (elAttivo.tagName === 'INPUT' || elAttivo.tagName === 'TEXTAREA' || elAttivo.isContentEditable)) return;
                 const res = await fetch('/api/progetti/lista?t=' + Date.now(), { cache: 'no-store' });
@@ -9145,7 +9147,9 @@ window.fermaVoceQrElsa = fermaVoceQrElsa;
                     ultimaFirma = firma;
                 } else if (firma !== ultimaFirma) {
                     ultimaFirma = firma;
-                    window.location.reload();
+                    if (typeof caricaProgettiDinamici === 'function') {
+                        await caricaProgettiDinamici();
+                    }
                 }
             } catch (e) {}
         }
