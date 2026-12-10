@@ -38198,15 +38198,27 @@ async function apriQuadroAffidabilitaTerapie() {
   modal.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99995; display:flex; align-items:center; justify-content:center; padding:14px;';
   modal.innerHTML = ''
     + '<div style="background:#ffffff; border-radius:18px; width:100%; max-width:780px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(2,6,23,0.45);">'
-    + '  <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); color:#ffffff; padding:15px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px;">'
-    + '    <div>'
+    + '  <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); color:#ffffff; padding:15px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">'
+    + '    <div style="flex:1; min-width:220px;">'
     + '      <div style="font-size:16px; font-weight:900;">🛡️ Quadro Affidabilità &amp; Tracciabilità Terapie</div>'
     + '      <div style="font-size:12px; color:#bae6fd; margin-top:2px;">Assistito: <strong>' + (p.nome || '') + '</strong> • Controllo Inserito il / Aggiornato il &amp; Stato Database</div>'
     + '    </div>'
-    + '    <button type="button" onclick="document.getElementById(\'modal-quadro-affidabilita\').remove()" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:10px; width:36px; height:36px; font-size:16px; font-weight:800; cursor:pointer;">✕</button>'
+    + '    <div style="display:flex; align-items:center; gap:8px;">'
+    + '      <button type="button" id="btn-qa-elsa-voice" onclick="ascoltaGuidaQuadroAffidabilita()" style="background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.3); border-radius:10px; padding:7px 12px; font-size:12px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 3px 10px rgba(16,185,129,0.35);">🔊 A cosa serve (Elsa HD)</button>'
+    + '      <button type="button" onclick="chiudiQuadroAffidabilitaTerapie()" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:10px; width:36px; height:36px; font-size:16px; font-weight:800; cursor:pointer;">✕</button>'
+    + '    </div>'
     + '  </div>'
     + '  <div style="padding:16px 18px; overflow-y:auto; flex:1;">'
-    + '    <div id="qa-db-banner" style="padding:11px 14px; border-radius:12px; background:#eff6ff; border:1.5px solid #93c5fd; color:#1e3a8a; font-size:12.5px; font-weight:700; margin-bottom:14px;">⏳ Verifica stato Database Permanente in corso...</div>'
+    + '    <div id="qa-db-banner" style="padding:11px 14px; border-radius:12px; background:#eff6ff; border:1.5px solid #93c5fd; color:#1e3a8a; font-size:12.5px; font-weight:700; margin-bottom:12px;">⏳ Verifica stato Database Permanente in corso...</div>'
+    + '    <details style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px 13px; margin-bottom:14px; font-size:12px; color:#334155; line-height:1.5;">'
+    + '      <summary style="cursor:pointer; font-weight:800; color:#0369a1; display:flex; align-items:center; justify-content:space-between; list-style:none;"><span>💡 A cosa serve questo pannello? (Spiegazione rapida)</span><span style="font-size:11px;">▼</span></summary>'
+    + '      <div style="margin-top:8px;">'
+    + '        Questa schermata certifica l\'<strong>affidabilità dei salvataggi</strong> e la <strong>tracciabilità delle scorte</strong> per ogni assistito:<br>'
+    + '        • <strong>Stato Database in alto:</strong> indica se i dati stanno salvando sul <strong>Cloud permanente MongoDB Atlas</strong> (verde) oppure su <strong>file locale del PC/USB</strong> (giallo).<br>'
+    + '        • <strong>Inserito il / Aggiornato il:</strong> mostra quando il farmaco è stato registrato e l\'esatta data e ora dell\'ultima verifica della scorta reale.<br>'
+    + '        • <strong>Registro Cronologico:</strong> conserva lo storico di ogni modifica (<em>valore prima → valore dopo</em>), stampabile con un clic per il responsabile o il medico.'
+    + '      </div>'
+    + '    </details>'
     + '    <div style="font-size:13px; font-weight:900; color:#0f172a; margin-bottom:8px;">📋 Riepilogo Farmaci: Inserito il &amp; Aggiornato il (' + terapie.length + ')</div>'
     + '    <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:16px;">'
     + '      <table style="width:100%; border-collapse:collapse; text-align:left;">'
@@ -38228,16 +38240,18 @@ async function apriQuadroAffidabilitaTerapie() {
     + '  </div>'
     + '  <div style="padding:12px 18px; border-top:1px solid #e2e8f0; background:#f8fafc; display:flex; justify-content:flex-end; gap:10px;">'
     + '    <button type="button" onclick="window.print()" style="background:#e2e8f0; color:#0f172a; border:none; border-radius:10px; padding:9px 14px; font-weight:800; font-size:12.5px; cursor:pointer;">🖨️ Stampa Report</button>'
-    + '    <button type="button" onclick="document.getElementById(\'modal-quadro-affidabilita\').remove()" style="background:#0284c7; color:#ffffff; border:none; border-radius:10px; padding:9px 18px; font-weight:800; font-size:12.5px; cursor:pointer;">Chiudi</button>'
+    + '    <button type="button" onclick="chiudiQuadroAffidabilitaTerapie()" style="background:#0284c7; color:#ffffff; border:none; border-radius:10px; padding:9px 18px; font-weight:800; font-size:12.5px; cursor:pointer;">Chiudi</button>'
     + '  </div>'
     + '</div>';
 
-  modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.remove(); });
+  modal.addEventListener('click', function (ev) { if (ev.target === modal) chiudiQuadroAffidabilitaTerapie(); });
   document.body.appendChild(modal);
 
+  window._qaMongoConnected = null;
   try {
     var res = await fetch('/api/db-status?t=' + Date.now(), { cache: 'no-store' });
     var st = await res.json();
+    window._qaMongoConnected = Boolean(st && st.mongoConnected);
     var banner = document.getElementById('qa-db-banner');
     if (banner) {
       if (st && st.mongoConnected) {
@@ -38249,7 +38263,7 @@ async function apriQuadroAffidabilitaTerapie() {
         banner.style.background = '#fef3c7';
         banner.style.borderColor = '#fbbf24';
         banner.style.color = '#78350f';
-        banner.innerHTML = '⚠️ <strong>Modalità File Locale JSON:</strong> il server sta salvando su disco locale (non su MongoDB Atlas).';
+        banner.innerHTML = '⚠️ <strong>Modalità File Locale JSON:</strong> il server sta salvando su disco locale del PC/USB (sul Cloud Render è attivo MongoDB Atlas permanente).';
       }
     }
   } catch (e) {
@@ -38258,3 +38272,94 @@ async function apriQuadroAffidabilitaTerapie() {
   }
 }
 window.apriQuadroAffidabilitaTerapie = apriQuadroAffidabilitaTerapie;
+
+var _qaVoiceSession = 0;
+var _qaVoiceActive = false;
+var _qaVoiceAudio = null;
+var _qaVoiceUrls = [];
+
+function fermaGuidaQuadroAffidabilita() {
+  _qaVoiceSession++;
+  _qaVoiceActive = false;
+  if (_qaVoiceAudio) {
+    try { _qaVoiceAudio.pause(); _qaVoiceAudio.src = ''; } catch (e) {}
+  }
+  _qaVoiceUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+  _qaVoiceUrls = [];
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  var btn = document.getElementById('btn-qa-elsa-voice');
+  if (btn) {
+    btn.textContent = '🔊 A cosa serve (Elsa HD)';
+    btn.style.background = 'linear-gradient(135deg,#10b981 0%,#059669 100%)';
+  }
+}
+window.fermaGuidaQuadroAffidabilita = fermaGuidaQuadroAffidabilita;
+
+function chiudiQuadroAffidabilitaTerapie() {
+  fermaGuidaQuadroAffidabilita();
+  var m = document.getElementById('modal-quadro-affidabilita');
+  if (m) m.remove();
+}
+window.chiudiQuadroAffidabilitaTerapie = chiudiQuadroAffidabilitaTerapie;
+
+async function ascoltaGuidaQuadroAffidabilita() {
+  if (_qaVoiceActive) {
+    fermaGuidaQuadroAffidabilita();
+    return;
+  }
+  var mySession = ++_qaVoiceSession;
+  _qaVoiceActive = true;
+  var btn = document.getElementById('btn-qa-elsa-voice');
+  if (btn) {
+    btn.textContent = '⏳ Carico Elsa HD...';
+    btn.style.background = 'linear-gradient(135deg,#d97706 0%,#f59e0b 100%)';
+  }
+
+  if (!_qaVoiceAudio) _qaVoiceAudio = new Audio();
+  try {
+    _qaVoiceAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    var up = _qaVoiceAudio.play();
+    if (up && typeof up.catch === 'function') up.catch(function () {});
+  } catch (e) {}
+
+  var statoDbFrase = window._qaMongoConnected === true
+    ? 'In alto il bollino verde conferma che il database permanente MongoDB Atlas è attivo, quindi ogni dato salvato è al sicuro sul Cloud e non si perde mai.'
+    : 'In alto il banner giallo indica che in questo momento stai lavorando sul file locale del computer, mentre sul Cloud online è attivo il database permanente MongoDB Atlas.';
+
+  var segments = [
+    'Benvenuto nel Quadro Affidabilità e Tracciabilità delle Terapie di CareAssist Pro. Questa schermata serve a verificare con certezza quando ogni farmaco è stato inserito e quando la sua scorta è stata aggiornata.',
+    statoDbFrase + ' Nella tabella centrale trovi le colonne Inserito il e Aggiornato il con data e ora precise. In basso, il Registro Cronologico conserva ogni singola variazione di scorta, pronta anche da stampare per il responsabile o per il medico.'
+  ];
+
+  try {
+    for (var i = 0; i < segments.length; i++) {
+      if (mySession !== _qaVoiceSession) return;
+      var url = '/api/tts-umano?voice=elsa&text=' + encodeURIComponent(segments[i]);
+      var res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var blob = await res.blob();
+      if (!blob || blob.size < 200) throw new Error('Audio vuoto');
+      if (mySession !== _qaVoiceSession) return;
+      var objUrl = URL.createObjectURL(blob);
+      _qaVoiceUrls.push(objUrl);
+      await new Promise(function (resolve, reject) {
+        if (mySession !== _qaVoiceSession) return resolve();
+        _qaVoiceAudio.onended = null;
+        _qaVoiceAudio.onerror = null;
+        _qaVoiceAudio.src = objUrl;
+        _qaVoiceAudio.playbackRate = 1.0;
+        if (btn) {
+          btn.textContent = '🔇 Ferma Elsa HD';
+          btn.style.background = 'linear-gradient(135deg,#dc2626 0%,#ef4444 100%)';
+        }
+        _qaVoiceAudio.onended = function () { resolve(); };
+        _qaVoiceAudio.onerror = function () { reject(new Error('Errore audio')); };
+        _qaVoiceAudio.play().catch(reject);
+      });
+    }
+    if (mySession === _qaVoiceSession) fermaGuidaQuadroAffidabilita();
+  } catch (err) {
+    if (mySession === _qaVoiceSession) fermaGuidaQuadroAffidabilita();
+  }
+}
+window.ascoltaGuidaQuadroAffidabilita = ascoltaGuidaQuadroAffidabilita;
