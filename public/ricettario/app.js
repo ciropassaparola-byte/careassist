@@ -1665,6 +1665,8 @@ function normalizzaTestoCulinario(rawStr) {
     txt = txt.replace(/\bq\.?\s*b\.?\b/gi, "quanto basta");
     txt = txt.replace(/\bcucch\.?\b/gi, "cucchiai");
     txt = txt.replace(/\bEVO\b/g, "extravergine d'oliva");
+    txt = txt.replace(/\ba\.?\s*C\.?/g, "avanti Cristo");
+    txt = txt.replace(/\bd\.?\s*C\.?/g, "dopo Cristo");
     txt = txt.replace(/(\d+(?:[.,]\d+)?)\s*°\s*C?\b/gi, "$1 gradi");
     txt = txt.replace(/\s+/g, " ").trim();
     return txt;
