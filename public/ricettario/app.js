@@ -356,23 +356,26 @@ function createRecipeCard(r) {
     const isShop = shoppingListRecipeIds.has(r.id);
     const shopClass = isShop ? 'active' : '';
 
+    const isRaccontoCard = String(r.titolo || '').includes('Racconto') || String(r.titolo || '').trim().startsWith('📜');
     const card = document.createElement('div');
-    card.className = 'recipe-card';
+    card.className = isRaccontoCard ? 'recipe-card recipe-card-racconto' : 'recipe-card';
     card.dataset.recipeId = r.id;
     const activeVoiceLabel = (typeof getActiveChefVoice === 'function') ? getActiveChefVoice().label : 'Elsa';
+    const badgeLabel = isRaccontoCard ? '📖 RACCONTO DELLA TRADIZIONE' : r.categoria;
+    const curBtnLabel = isRaccontoCard ? `📖 Leggi & Ascolta il Racconto (${activeVoiceLabel} HD)` : '📜 Curiosità';
     card.innerHTML = `
         <button class="card-shop-btn ${shopClass}" onclick="toggleShoppingList('${r.id}', event)" title="Aggiungi alla spesa">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
         </button>
         <button class="card-plan-btn" onclick="openAssignDayModal('${r.id}', event)" title="Pianifica Menu">📅</button>
         <button class="card-fav-btn ${favClass}" onclick="toggleFavorite('${r.id}', event)">${isFav}</button>
-        <span class="card-badge">${r.categoria}</span>
+        <span class="card-badge">${badgeLabel}</span>
         <div class="card-img-wrapper">
             <img src="${r.foto || '/ricettario/hero_banner.jpg'}" alt="${r.titolo}" class="card-image" onerror="ricettaImgFallback(this)">
             <button type="button" class="card-zoom-btn" title="Vedi foto a tutto schermo" onclick="openPhotoLightboxFromCard('${r.id}', event)">🔍</button>
             <button type="button" class="card-voice-btn" title="Ascolta ricetta con ${activeVoiceLabel}" onclick="speakRecipeFromCard('${r.id}', event)">🔊</button>
             <div class="card-hover-overlay">
-                <span class="btn-scopri">Scopri Ricetta</span>
+                <span class="btn-scopri">${isRaccontoCard ? 'Apri Racconto' : 'Scopri Ricetta'}</span>
             </div>
         </div>
         <div class="card-content">
@@ -383,7 +386,7 @@ function createRecipeCard(r) {
                 <span>🍽️ ${r.porzioni || '-'} px</span>
                 ${isRecipeHealthy(r) ? '<span class="card-healthy-pill">💚 Dieta OK</span>' : ''}
             </div>
-            ${(r.curiosita && r.curiosita.trim()) ? `<button type="button" class="card-curiosita-btn" onclick="openCuriositaModal('${r.id}', event)" title="Leggi storia e curiosità di questo piatto">📜 Curiosità</button>` : ''}
+            ${(r.curiosita && r.curiosita.trim()) ? `<button type="button" class="card-curiosita-btn" onclick="openCuriositaModal('${r.id}', event)" title="Leggi storia e curiosità di questo piatto">${curBtnLabel}</button>` : ''}
         </div>
     `;
     card.addEventListener('click', () => openViewModal(r));

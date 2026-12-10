@@ -2856,3 +2856,34 @@ html.dark-mode .curiosita-modal-body {
     border-left-color: #60a5fa;
     color: #e2e8f0;
 }
+
+/* --- Cornice Dorata Speciale per la Card "Racconto della Tradizione" --- */
+.recipe-card.recipe-card-racconto {
+    border: 2.5px solid #d97706 !important;
+    background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%) !important;
+    box-shadow: 0 12px 30px rgba(217, 119, 6, 0.25), 0 0 0 3px rgba(251, 191, 36, 0.22) !important;
+}
+.recipe-card.recipe-card-racconto .card-badge {
+    background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px;
+    box-shadow: 0 3px 10px rgba(180, 83, 9, 0.4);
+}
+.recipe-card.recipe-card-racconto .card-title {
+    color: #78350f !important;
+}
+.recipe-card.recipe-card-racconto .card-curiosita-btn {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+}
+html.dark-mode .recipe-card.recipe-card-racconto {
+    background: linear-gradient(160deg, #2b1d07 0%, #1c1408 100%) !important;
+    border-color: #f59e0b !important;
+}
+html.dark-mode .recipe-card.recipe-card-racconto .card-title {
+    color: #fde68a !important;
+}
