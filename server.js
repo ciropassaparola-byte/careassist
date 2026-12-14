@@ -1523,23 +1523,54 @@ app.use((req, res, next) => {
 });
 
 app.get('/manifest.json', (req, res) => {
-    const host = ((req.headers && req.headers.host) || req.hostname || '').toLowerCase();
-    const isP2 = host.includes('milella-suite-un8j');
+    const host = ((req.headers && req.headers.host) || req.hostname || '').toLowerCase().split(':')[0];
+    let num = parseInt(process.env.SUITE_PROFILO_NUM || '', 10);
+    if (!(num >= 1 && num <= 9)) {
+        num = 0;
+        try {
+            const cfg = leggiCloudAttivo();
+            const profili = Array.isArray(cfg.profili) ? cfg.profili : [];
+            const idx = profili.findIndex(p => {
+                const pHost = String(p.url || '').toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
+                return pHost && pHost === host;
+            });
+            if (idx >= 0) {
+                const m = String(profili[idx].nome || '').match(/(\d+)/);
+                num = m ? parseInt(m[1], 10) : (idx + 1);
+            }
+        } catch (e) {}
+        if (!(num >= 1 && num <= 9)) {
+            if (host.includes('milella-suite-41ff') || host.includes('milella-suite-un8j')) num = 2;
+            else num = 1;
+        }
+    }
+    const meta = [
+        { emoji: '🔵', color: '#0284c7', png: '/suite_mc_p1_blue.png' },
+        { emoji: '🟢', color: '#10b981', png: '/suite_mc_p2_green.png' },
+        { emoji: '🟡', color: '#d97706', png: '/api/cloud/icon/3.svg' },
+        { emoji: '🟣', color: '#9333ea', png: '/api/cloud/icon/4.svg' },
+        { emoji: '🩵', color: '#0d9488', png: '/api/cloud/icon/5.svg' },
+        { emoji: '🔴', color: '#e11d48', png: '/api/cloud/icon/6.svg' },
+        { emoji: '🟠', color: '#ea580c', png: '/api/cloud/icon/7.svg' },
+        { emoji: '🔷', color: '#4f46e5', png: '/api/cloud/icon/8.svg' },
+        { emoji: '⚫', color: '#334155', png: '/api/cloud/icon/9.svg' }
+    ][(num - 1) % 9];
+    const isSvg = meta.png.endsWith('.svg');
     const manifest = {
-        name: isP2 ? "Suite C. Milella 2 (5GB Attivo)" : "Suite C. Milella 1 (Primario)",
-        short_name: isP2 ? "🟢 Suite 2 (5GB)" : "🔵 Suite 1",
+        name: `Suite C. Milella • Profilo ${num}`,
+        short_name: `${meta.emoji} Suite ${num}`,
         description: "Piattaforma Aziendale Unificata C. Milella",
         start_url: "/launcher.html",
         scope: "/",
         display: "standalone",
         orientation: "any",
         background_color: "#040914",
-        theme_color: isP2 ? "#10b981" : "#0284c7",
+        theme_color: meta.color,
         icons: [
             {
-                src: isP2 ? "/suite_mc_p2_green.png" : "/suite_mc_p1_blue.png",
-                sizes: "512x512",
-                type: "image/png",
+                src: meta.png,
+                sizes: isSvg ? "any" : "512x512",
+                type: isSvg ? "image/svg+xml" : "image/png",
                 purpose: "any maskable"
             }
         ]

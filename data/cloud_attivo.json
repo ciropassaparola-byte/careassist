@@ -1,11 +1,17 @@
 {
-  "url": "https://milella-suite.onrender.com",
+  "url": "https://milella-suite-41ff.onrender.com",
   "profili": [
     {
-      "id": "cloud_principale",
-      "nome": "Cloud Principale (Render)",
-      "account": "Account Attivo",
+      "id": "cloud_1797239798630",
+      "nome": "Cloud 1 (ciromilella3)",
+      "account": "Render Attivo",
       "url": "https://milella-suite.onrender.com"
+    },
+    {
+      "id": "cloud_1797237843856",
+      "nome": "Cloud 2 (ciromilella1)",
+      "account": "Render Attivo",
+      "url": "https://milella-suite-41ff.onrender.com"
     }
   ]
 }
