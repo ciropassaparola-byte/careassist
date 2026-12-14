@@ -25,6 +25,30 @@
         }
         return ((idx || 0) % 9) + 1;
       }
+      function _creaIconaProfiloSvgDataUrl(num) {
+        var n = Math.max(1, Math.min(9, parseInt(num, 10) || 1));
+        var palette = [
+          { ring: '#0284c7', pill: '#0369a1' },
+          { ring: '#16a34a', pill: '#15803d' },
+          { ring: '#d97706', pill: '#b45309' },
+          { ring: '#9333ea', pill: '#7e22ce' },
+          { ring: '#0d9488', pill: '#0f766e' },
+          { ring: '#e11d48', pill: '#be123c' },
+          { ring: '#ea580c', pill: '#c2410c' },
+          { ring: '#4f46e5', pill: '#3730a3' },
+          { ring: '#0f172a', pill: '#334155' }
+        ];
+        var col = palette[(n - 1) % palette.length];
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">'
+          + '<circle cx="128" cy="128" r="120" fill="#fff7ed" stroke="' + col.ring + '" stroke-width="14"/>'
+          + '<circle cx="128" cy="128" r="103" fill="none" stroke="#fb7185" stroke-width="3" opacity="0.7"/>'
+          + '<text x="128" y="134" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="84" fill="#dc2626" letter-spacing="-2">MC</text>'
+          + '<text x="128" y="166" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="22" fill="#b91c1c" letter-spacing="2">SUITE M.C.</text>'
+          + '<rect x="34" y="180" width="188" height="46" rx="23" fill="' + col.pill + '" stroke="#ffffff" stroke-width="4"/>'
+          + '<text x="128" y="211" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="25" fill="#ffffff" letter-spacing="1">PROFILO ' + n + '</text>'
+          + '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
       function _applicaIconaProfiloCloudAttivo() {
         try {
           var profili = Array.isArray(window.SUITE_CLOUD_PROFILI) ? window.SUITE_CLOUD_PROFILI : [];
@@ -32,7 +56,7 @@
           var targetUrl = (isRender ? window.location.origin : (window.SUITE_CLOUD_CONFIGURATO || window.SUITE_CLOUD_URL || '')).replace(/\/+$/, '');
           var foundIdx = profili.findIndex(function (p) { return String(p.url || '').replace(/\/+$/, '') === targetUrl; });
           var num = foundIdx >= 0 ? _calcolaNumeroProfiloCloud(profili[foundIdx].nome, foundIdx) : 1;
-          var iconUrl = '/api/cloud/icon/' + num + '.svg';
+          var iconUrl = _creaIconaProfiloSvgDataUrl(num);
           document.title = 'Suite C. Milella • Profilo ' + num;
           var appleTitle = document.querySelector("meta[name='apple-mobile-web-app-title']");
           if (appleTitle) appleTitle.content = 'Suite ' + num;
@@ -3571,7 +3595,7 @@ body::-webkit-scrollbar,
             html += '<div id="cardCloud' + p.id + '" style="background:rgba(255,255,255,' + (attivo ? '0.07' : '0.04') + '); border:' + (attivo ? '2px solid ' + col : '1.5px solid rgba(148,163,184,0.25)') + '; border-radius:18px; padding:12px 16px; transition:all 0.2s;">' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">' +
                 '<div style="display:flex; align-items:center; gap:10px;">' +
-                '<img src="/api/cloud/icon/' + numProf + '.svg" alt="Profilo ' + numProf + '" style="width:42px; height:42px; border-radius:50%; flex-shrink:0; box-shadow:0 3px 10px rgba(0,0,0,0.4);">' +
+                '<img src="' + (typeof _creaIconaProfiloSvgDataUrl === 'function' ? _creaIconaProfiloSvgDataUrl(numProf) : '') + '" alt="Profilo ' + numProf + '" style="width:46px; height:46px; border-radius:50%; flex-shrink:0; box-shadow:0 3px 10px rgba(0,0,0,0.4);">' +
                 '<div>' +
                 '<div style="font-size:13.5px; font-weight:900; color:#fff; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
                 '<span>' + p.nome + '</span>' +
