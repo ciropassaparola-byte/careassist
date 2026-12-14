@@ -324,6 +324,137 @@ app.get(['/api/db-status', '/careassist/api/db-status'], (req, res) => {
         serverTime: new Date().toISOString()
     });
 });
+
+// ==============================================================================
+// GESTIONE AUTONOMA CANALI CLOUD (cloud_attivo.json + QR + SYNC AUTOMATICO)
+// ==============================================================================
+const cloudAttivoPath = path.join(__dirname, 'data', 'cloud_attivo.json');
+function readCloudAttivoConfig() {
+    const fallback = {
+        url: 'https://milella-suite.onrender.com',
+        profili: [{ id: 'cloud_principale', nome: 'Cloud Principale (Render)', account: 'Account Attivo', url: 'https://milella-suite.onrender.com' }]
+    };
+    try {
+        if (fs.existsSync(cloudAttivoPath)) {
+            const parsed = JSON.parse(fs.readFileSync(cloudAttivoPath, 'utf8') || '{}');
+            if (parsed && typeof parsed === 'object') {
+                if (!Array.isArray(parsed.profili) || !parsed.profili.length) parsed.profili = fallback.profili;
+                if (!parsed.url) parsed.url = parsed.profili[0].url;
+                return parsed;
+            }
+        }
+    } catch (e) {}
+    return fallback;
+}
+function saveCloudAttivoConfig(cfg) {
+    const cleanUrl = String(cfg.url || '').trim().replace(/\/+$/, '');
+    cfg.url = cleanUrl || 'https://milella-suite.onrender.com';
+    safeWriteAtomic(cloudAttivoPath, JSON.stringify(cfg, null, 2));
+    // Aggiorna automaticamente anche gli script di sincronizzazione USB <-> Cloud se presenti su disco!
+    try {
+        const hostOnly = cfg.url.replace(/^https?:\/\//, '');
+        const ps1Candidates = [
+            path.join(__dirname, '..', 'auto_allineamento_suite.ps1'),
+            path.join(__dirname, 'auto_allineamento_suite.ps1')
+        ];
+        ps1Candidates.forEach(p => {
+            if (fs.existsSync(p)) {
+                let txt = fs.readFileSync(p, 'utf8');
+                const next = txt.replace(/\$CloudUrl\s*=\s*"https:\/\/[^"]+"/g, `$CloudUrl    = "${cfg.url}"`);
+                if (next !== txt) fs.writeFileSync(p, next, 'utf8');
+            }
+        });
+        const syncCandidates = [
+            path.join(__dirname, '..', 'sincronizzazione_intelligente.js'),
+            path.join(__dirname, 'sincronizzazione_intelligente.js')
+        ];
+        syncCandidates.forEach(p => {
+            if (fs.existsSync(p)) {
+                let txt = fs.readFileSync(p, 'utf8');
+                let next = txt
+                    .replace(/const CLOUD_URL_GET\s*=\s*'https:\/\/[^']+'/g, `const CLOUD_URL_GET = '${cfg.url}/api/suite/backup-completo'`)
+                    .replace(/const CLOUD_URL_POST\s*=\s*'https:\/\/[^']+'/g, `const CLOUD_URL_POST = '${cfg.url}/api/suite/ripristina-backup'`)
+                    .replace(/new URL\('https:\/\/[^']+\/api\/auth\/login'\)/g, `new URL('${cfg.url}/api/auth/login')`)
+                    .replace(/hostname:\s*'[^']*onrender\.com'/g, `hostname: '${hostOnly}'`);
+                if (next !== txt) fs.writeFileSync(p, next, 'utf8');
+            }
+        });
+    } catch (syncUpdErr) {}
+}
+
+app.get('/cloud_config.js', (req, res) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    const cfg = readCloudAttivoConfig();
+    res.send(
+        `window.SUITE_CLOUD_URL = ${JSON.stringify(cfg.url)};\n` +
+        `window.SUITE_CLOUD_CONFIGURATO = ${JSON.stringify(cfg.url)};\n` +
+        `window.SUITE_CLOUD_PROFILI = ${JSON.stringify(cfg.profili)};\n`
+    );
+});
+
+app.get('/api/cloud/attivo', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, ...readCloudAttivoConfig() });
+});
+
+app.post('/api/cloud/attivo', express.json(), (req, res) => {
+    try {
+        const rawUrl = String((req.body && req.body.url) || '').trim().replace(/\/+$/, '');
+        if (!/^https?:\/\/.+/.test(rawUrl)) {
+            return res.status(400).json({ success: false, error: 'Indirizzo URL non valido (deve iniziare con https://)' });
+        }
+        const cfg = readCloudAttivoConfig();
+        cfg.url = rawUrl;
+        if (!cfg.profili.some(p => (p.url || '').replace(/\/+$/, '') === rawUrl)) {
+            cfg.profili.unshift({
+                id: 'cloud_' + Date.now(),
+                nome: (req.body && req.body.nome) ? String(req.body.nome).trim() : 'Nuovo Cloud Render',
+                account: (req.body && req.body.account) ? String(req.body.account).trim() : 'Account Attivo',
+                url: rawUrl
+            });
+        }
+        saveCloudAttivoConfig(cfg);
+        res.json({ success: true, ...cfg });
+    } catch (e) {
+        res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+app.post('/api/cloud/profili', express.json(), (req, res) => {
+    try {
+        const { azione, id, nome, account, url, attivaSubito } = req.body || {};
+        const cfg = readCloudAttivoConfig();
+        if (azione === 'add') {
+            const cleanUrl = String(url || '').trim().replace(/\/+$/, '');
+            if (!/^https?:\/\/.+/.test(cleanUrl)) {
+                return res.status(400).json({ success: false, error: 'Inserisci un indirizzo valido (es. https://tuo-sito.onrender.com)' });
+            }
+            const cleanNome = String(nome || 'Cloud Render').trim();
+            const cleanAccount = String(account || 'Render Free').trim();
+            const existing = cfg.profili.find(p => (p.url || '').replace(/\/+$/, '') === cleanUrl);
+            if (existing) {
+                existing.nome = cleanNome;
+                existing.account = cleanAccount;
+            } else {
+                cfg.profili.unshift({ id: 'cloud_' + Date.now(), nome: cleanNome, account: cleanAccount, url: cleanUrl });
+            }
+            if (attivaSubito !== false) cfg.url = cleanUrl;
+            saveCloudAttivoConfig(cfg);
+            return res.json({ success: true, ...cfg });
+        } else if (azione === 'delete') {
+            cfg.profili = cfg.profili.filter(p => String(p.id) !== String(id));
+            if (cfg.profili.length > 0 && !cfg.profili.some(p => p.url === cfg.url)) {
+                cfg.url = cfg.profili[0].url;
+            }
+            saveCloudAttivoConfig(cfg);
+            return res.json({ success: true, ...cfg });
+        }
+        return res.status(400).json({ success: false, error: 'Azione non valida' });
+    } catch (e) {
+        res.status(500).json({ success: false, error: e.message });
+    }
+});
 app.get('/api/suite/version-info', (req, res) => {
     res.json({
         deployId: "DEPLOY_1793707183892",

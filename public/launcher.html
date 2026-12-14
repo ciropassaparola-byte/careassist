@@ -1964,6 +1964,24 @@ body::-webkit-scrollbar,
                 <!-- SCHEDE PROFILI CLOUD: create automaticamente da cloud_attivo.json -->
                 <div id="elencoProfiliCloud" style="display:flex; flex-direction:column; gap:10px;"></div>
 
+                <!-- GESTIONE AUTONOMA ACCOUNT CLOUD (AGGIUNGI / SOSTITUISCI INDIRIZZO SENZA CODICE) -->
+                <details id="boxGestioneCloudAutonomo" style="background:rgba(15,23,42,0.75); border:1.5px solid rgba(56,189,248,0.4); border-radius:16px; padding:11px 14px;">
+                    <summary style="cursor:pointer; font-size:12.5px; font-weight:900; color:#7dd3fc; list-style:none; display:flex; align-items:center; justify-content:space-between;">
+                        <span>➕ Aggiungi o Cambia Indirizzo Cloud (Autonomo)</span>
+                        <span style="font-size:10px; opacity:0.85;">▼ Apri</span>
+                    </summary>
+                    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="font-size:11px; color:#cbd5e1; line-height:1.4;">
+                            Se un account Render viene chiuso, incolla qui il nuovo indirizzo: aggiornerà in 1 clic <strong>QR Code</strong>, <strong>Regia Cloud</strong> e <strong>Sincronizzazione USB</strong>!
+                        </div>
+                        <input type="text" id="inputNuovoCloudNome" placeholder="Nome canale (es. Cloud Principale 2)" style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.35); background:rgba(255,255,255,0.08); color:#fff; font-size:12px; font-weight:600; box-sizing:border-box;">
+                        <input type="url" id="inputNuovoCloudUrl" placeholder="https://nuovo-indirizzo.onrender.com" style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid rgba(56,189,248,0.45); background:rgba(255,255,255,0.08); color:#fff; font-size:12px; font-family:monospace; box-sizing:border-box;">
+                        <button type="button" onclick="aggiungiProfiloCloudAutonomo()" style="width:100%; padding:9px 12px; border:none; border-radius:11px; background:linear-gradient(135deg,#10b981 0%,#059669 100%); color:#ffffff; font-weight:900; font-size:12px; cursor:pointer; box-shadow:0 4px 12px rgba(16,185,129,0.35);">
+                            💾 Salva &amp; Attiva Subito (Aggiorna QR + Sync)
+                        </button>
+                    </div>
+                </details>
+
                 <!-- SCHEDA SERVER LOCALE USB (Porta 3000) -->
                 <div id="cardCloudLocal" style="background:rgba(255,255,255,0.03); border:1.5px solid rgba(148,163,184,0.25); border-radius:18px; padding:12px 16px; transition:all 0.2s;">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
@@ -2983,7 +3001,7 @@ body::-webkit-scrollbar,
         if (!isPaginaLocale()) return window.location.origin + '/launcher.html';
         var cloud = (window.SUITE_CLOUD_CONFIGURATO || window.SUITE_CLOUD_URL || '').replace(/\/+$/, '');
         if (!cloud || /\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(cloud)) {
-            cloud = 'https://milella-suite-iv93.onrender.com';
+            cloud = 'https://milella-suite.onrender.com';
         }
         return cloud + '/launcher.html';
     }
@@ -3553,12 +3571,65 @@ body::-webkit-scrollbar,
                 '<div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Account: <strong>' + (p.account || '-') + '</strong> (5 GB)</div></div>' +
                 '<span id="liveStatus' + p.id + '" style="font-size:11px; font-weight:800; color:#94a3b8; background:rgba(148,163,184,0.15); border:1px solid rgba(148,163,184,0.3); padding:3px 8px; border-radius:10px;">' + (attivo ? '🟢 IN USO' : '⏳ Riserva') + '</span></div>' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-                '<div style="font-size:11px; color:' + (attivo ? '#4ade80' : '#64748b') + '; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:240px; font-weight:bold;">' + host + '</div>' +
+                '<div style="font-size:11px; color:' + (attivo ? '#4ade80' : '#64748b') + '; font-family:monospace; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:210px; font-weight:bold;">' + host + '</div>' +
+                '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
                 (attivo ? '<span style="font-size:11.5px; font-weight:900; color:' + col + ';">✔ Attivo</span>' :
-                '<button type="button" onclick="impostaCanaleCloudAttivo(\'' + p.url + '\', \'' + p.nome + '\')" style="background:' + col + '; color:#0b0f19; font-weight:900; font-size:12px; padding:7px 15px; border:none; border-radius:12px; cursor:pointer; flex-shrink:0;">Attiva con 1 Clic ➔</button>') +
-                '</div></div>';
+                '<button type="button" onclick="impostaCanaleCloudAttivo(\'' + p.url + '\', \'' + p.nome + '\')" style="background:' + col + '; color:#0b0f19; font-weight:900; font-size:12px; padding:7px 13px; border:none; border-radius:12px; cursor:pointer;">Attiva ➔</button>') +
+                '<button type="button" onclick="eliminaProfiloCloudAutonomo(\'' + p.id + '\', \'' + String(p.nome || '').replace(/'/g, '') + '\')" title="Elimina questo canale Cloud (es. se account sospeso)" style="background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.35); border-radius:9px; padding:5px 8px; font-size:11px; font-weight:800; cursor:pointer;">🗑️</button>' +
+                '</div></div></div>';
         });
-        box.innerHTML = html || '<div style="color:#94a3b8; font-size:12px;">Nessun profilo in cloud_attivo.json</div>';
+        box.innerHTML = html || '<div style="color:#94a3b8; font-size:12px;">Nessun profilo salvato. Usa il riquadro qui sotto per aggiungere il tuo indirizzo Render.</div>';
+    }
+    async function aggiungiProfiloCloudAutonomo() {
+        var nomeEl = document.getElementById('inputNuovoCloudNome');
+        var urlEl = document.getElementById('inputNuovoCloudUrl');
+        var nome = (nomeEl && nomeEl.value ? nomeEl.value.trim() : '') || 'Cloud Principale (Render)';
+        var url = (urlEl && urlEl.value ? urlEl.value.trim() : '').replace(/\/+$/, '');
+        if (!/^https?:\/\/.+/.test(url)) {
+            alert('Inserisci un indirizzo valido che inizi con https:// (es. https://milella-suite.onrender.com)');
+            return;
+        }
+        try {
+            var res = await fetch('/api/cloud/profili', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ azione: 'add', nome: nome, account: 'Render Attivo', url: url, attivaSubito: true })
+            });
+            var data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || ('HTTP ' + res.status));
+            window.SUITE_CLOUD_URL = data.url;
+            window.SUITE_CLOUD_CONFIGURATO = data.url;
+            window.SUITE_CLOUD_PROFILI = data.profili || [];
+            if (nomeEl) nomeEl.value = '';
+            if (urlEl) urlEl.value = '';
+            var det = document.getElementById('boxGestioneCloudAutonomo');
+            if (det) det.open = false;
+            disegnaProfiliCloud();
+            if (typeof aggiornaIndicatoriCanaleInUso === 'function') aggiornaIndicatoriCanaleInUso();
+            if (typeof mostraToastNotifica === 'function') mostraToastNotifica('✅ Nuovo Cloud salvato! QR Code e Sincronizzazione aggiornati.');
+        } catch (e) {
+            alert('Errore salvataggio canale Cloud: ' + e.message);
+        }
+    }
+    async function eliminaProfiloCloudAutonomo(id, nome) {
+        if (!confirm('Vuoi eliminare il canale "' + nome + '" dalla Cabina di Regia?')) return;
+        try {
+            var res = await fetch('/api/cloud/profili', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ azione: 'delete', id: id })
+            });
+            var data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || ('HTTP ' + res.status));
+            window.SUITE_CLOUD_URL = data.url;
+            window.SUITE_CLOUD_CONFIGURATO = data.url;
+            window.SUITE_CLOUD_PROFILI = data.profili || [];
+            disegnaProfiliCloud();
+            if (typeof aggiornaIndicatoriCanaleInUso === 'function') aggiornaIndicatoriCanaleInUso();
+            if (typeof mostraToastNotifica === 'function') mostraToastNotifica('🗑️ Canale eliminato.');
+        } catch (e) {
+            alert('Errore eliminazione: ' + e.message);
+        }
     }
     const CLOUD_LOCALE    = 'http://localhost:3000';
 
