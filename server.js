@@ -477,6 +477,17 @@ app.post('/api/cloud/profili', express.json(), (req, res) => {
             }
             saveCloudAttivoConfig(cfg);
             return res.json({ success: true, ...cfg });
+        } else if (azione === 'reorder') {
+            const ordineIds = Array.isArray(req.body && req.body.ordineIds) ? req.body.ordineIds.map(String) : [];
+            if (ordineIds.length > 0) {
+                const map = new Map(cfg.profili.map(p => [String(p.id), p]));
+                const nuovi = [];
+                ordineIds.forEach(oid => { if (map.has(oid)) { nuovi.push(map.get(oid)); map.delete(oid); } });
+                map.forEach(p => nuovi.push(p));
+                cfg.profili = nuovi;
+                saveCloudAttivoConfig(cfg);
+            }
+            return res.json({ success: true, ...cfg });
         }
         return res.status(400).json({ success: false, error: 'Azione non valida' });
     } catch (e) {
