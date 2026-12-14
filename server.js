@@ -393,6 +393,34 @@ app.get('/cloud_config.js', (req, res) => {
     );
 });
 
+// Icona dinamica rotonda SUITE M.C. numerata (PROFILO 1..7)
+app.get('/api/cloud/icon/:num.svg', (req, res) => {
+    const n = Math.max(1, Math.min(9, parseInt(req.params.num, 10) || 1));
+    const palette = [
+        { ring: '#0284c7', pill: '#0369a1' }, // 1 Blu
+        { ring: '#16a34a', pill: '#15803d' }, // 2 Verde
+        { ring: '#d97706', pill: '#b45309' }, // 3 Oro
+        { ring: '#9333ea', pill: '#7e22ce' }, // 4 Viola
+        { ring: '#0d9488', pill: '#0f766e' }, // 5 Turchese
+        { ring: '#e11d48', pill: '#be123c' }, // 6 Corallo
+        { ring: '#ea580c', pill: '#c2410c' }, // 7 Arancio
+        { ring: '#4f46e5', pill: '#3730a3' }, // 8 Indaco
+        { ring: '#0f172a', pill: '#334155' }  // 9 Slate
+    ];
+    const col = palette[(n - 1) % palette.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <circle cx="128" cy="128" r="120" fill="#fff7ed" stroke="${col.ring}" stroke-width="14"/>
+  <circle cx="128" cy="128" r="103" fill="none" stroke="#fb7185" stroke-width="3" opacity="0.7"/>
+  <text x="128" y="136" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="84" fill="#dc2626" letter-spacing="-2">MC</text>
+  <text x="128" y="168" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="22" fill="#b91c1c" letter-spacing="2">SUITE M.C.</text>
+  <rect x="40" y="182" width="176" height="44" rx="22" fill="${col.pill}" stroke="#ffffff" stroke-width="4"/>
+  <text x="128" y="211" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#ffffff" letter-spacing="1">PROFILO ${n}</text>
+</svg>`;
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(svg);
+});
+
 app.get('/api/cloud/attivo', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json({ success: true, ...readCloudAttivoConfig() });
