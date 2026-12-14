@@ -3607,10 +3607,52 @@ body::-webkit-scrollbar,
                 '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
                 (attivo ? '<span style="font-size:11.5px; font-weight:900; color:' + col + ';">✔ Attivo</span>' :
                 '<button type="button" onclick="impostaCanaleCloudAttivo(\'' + p.url + '\', \'' + p.nome + '\')" style="background:' + col + '; color:#0b0f19; font-weight:900; font-size:12px; padding:7px 13px; border:none; border-radius:12px; cursor:pointer;">Attiva ➔</button>') +
-                '<button type="button" onclick="eliminaProfiloCloudAutonomo(\'' + p.id + '\', \'' + String(p.nome || '').replace(/'/g, '') + '\')" title="Elimina questo canale Cloud (es. se account sospeso)" style="background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.35); border-radius:9px; padding:5px 8px; font-size:11px; font-weight:800; cursor:pointer;">🗑️</button>' +
+                '<button type="button" onclick="eliminaProfiloCloudAutonomo(\'' + p.id + '\', \'' + String(p.nome || '').replace(/'/g, '') + '\', \'' + String(p.url || '').replace(/'/g, '') + '\', ' + numProf + ')" title="Elimina questo canale Cloud (es. se account sospeso)" style="background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.35); border-radius:9px; padding:5px 8px; font-size:11px; font-weight:800; cursor:pointer;">🗑️</button>' +
                 '</div></div></div>';
         });
         box.innerHTML = html || '<div style="color:#94a3b8; font-size:12px;">Nessun profilo salvato. Usa il riquadro qui sotto per aggiungere il tuo indirizzo Render.</div>';
+    }
+    function _mostraConfermaEleganteCloud(opts) {
+        return new Promise(function(resolve) {
+            var old = document.getElementById('modalConfermaEleganteCloud');
+            if (old) old.remove();
+            var overlay = document.createElement('div');
+            overlay.id = 'modalConfermaEleganteCloud';
+            overlay.style.cssText = 'position:fixed; inset:0; z-index:2147483646; background:rgba(5,10,22,0.78); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:18px; opacity:0; transition:opacity 0.18s ease;';
+            var iconaHtml = opts.numProf
+                ? '<img src="' + _creaIconaProfiloSvgDataUrl(opts.numProf) + '" alt="Profilo" style="width:60px; height:60px; border-radius:50%; border:2px solid rgba(248,113,113,0.55); box-shadow:0 6px 20px rgba(0,0,0,0.45); background:#fff; margin-bottom:10px;">'
+                : '<div style="width:54px; height:54px; border-radius:50%; background:rgba(239,68,68,0.15); border:1.5px solid rgba(248,113,113,0.45); display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 10px;">🗑️</div>';
+            var hostHtml = opts.url ? ('<div style="font-family:monospace; font-size:11.5px; color:#94a3b8; background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.2); border-radius:10px; padding:6px 12px; margin:10px auto 0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + String(opts.url).replace(/^https?:\/\//, '') + '</div>') : '';
+            overlay.innerHTML =
+                '<div id="cardConfermaEleganteCloud" style="width:100%; max-width:390px; background:linear-gradient(160deg, #0f1b2e 0%, #0b1322 100%); border:1px solid rgba(251,191,36,0.35); border-radius:22px; padding:24px 22px 20px; box-shadow:0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04) inset; text-align:center; color:#f8fafc; font-family:inherit; transform:scale(0.95); transition:transform 0.18s ease;">' +
+                '<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(239,68,68,0.14); border:1px solid rgba(248,113,113,0.35); color:#fca5a5; font-size:10.5px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; padding:4px 12px; border-radius:999px; margin-bottom:14px;">⚠️ Cabina di Regia Cloud</div>' +
+                '<div>' + iconaHtml + '</div>' +
+                '<div style="font-size:17px; font-weight:900; color:#ffffff; line-height:1.25;">' + (opts.titolo || 'Eliminare questo canale?') + '</div>' +
+                '<div style="font-size:14px; font-weight:800; color:#fbbf24; margin-top:6px;">' + (opts.nome || '') + '</div>' +
+                hostHtml +
+                '<div style="font-size:12px; color:#cbd5e1; line-height:1.45; margin-top:12px;">' + (opts.sottoTesto || 'I dati salvati sul Cloud non vengono cancellati: rimuovi solo il collegamento da questa lista.') + '</div>' +
+                '<div style="display:flex; gap:10px; margin-top:20px;">' +
+                '<button type="button" id="btnAnnullaConfCloud" style="flex:1; padding:11px 14px; border-radius:13px; border:1px solid rgba(148,163,184,0.3); background:rgba(30,41,59,0.85); color:#e2e8f0; font-size:13px; font-weight:800; cursor:pointer;">Annulla</button>' +
+                '<button type="button" id="btnOkConfCloud" style="flex:1; padding:11px 14px; border-radius:13px; border:1px solid rgba(248,113,113,0.5); background:linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); color:#ffffff; font-size:13px; font-weight:900; cursor:pointer; box-shadow:0 8px 20px rgba(239,68,68,0.32);">🗑️ Sì, Elimina</button>' +
+                '</div></div>';
+            document.body.appendChild(overlay);
+            requestAnimationFrame(function() {
+                overlay.style.opacity = '1';
+                var card = document.getElementById('cardConfermaEleganteCloud');
+                if (card) card.style.transform = 'scale(1)';
+            });
+            function chiudi(esito) {
+                document.removeEventListener('keydown', onKey);
+                overlay.style.opacity = '0';
+                setTimeout(function() { if (overlay.parentNode) overlay.remove(); }, 160);
+                resolve(esito);
+            }
+            function onKey(ev) { if (ev.key === 'Escape') chiudi(false); }
+            document.addEventListener('keydown', onKey);
+            overlay.addEventListener('click', function(ev) { if (ev.target === overlay) chiudi(false); });
+            document.getElementById('btnAnnullaConfCloud').onclick = function() { chiudi(false); };
+            document.getElementById('btnOkConfCloud').onclick = function() { chiudi(true); };
+        });
     }
     async function aggiungiProfiloCloudAutonomo() {
         var nomeEl = document.getElementById('inputNuovoCloudNome');
@@ -3618,7 +3660,8 @@ body::-webkit-scrollbar,
         var nome = (nomeEl && nomeEl.value ? nomeEl.value.trim() : '') || 'Cloud Principale (Render)';
         var url = (urlEl && urlEl.value ? urlEl.value.trim() : '').replace(/\/+$/, '');
         if (!/^https?:\/\/.+/.test(url)) {
-            alert('Inserisci un indirizzo valido che inizi con https:// (es. https://milella-suite.onrender.com)');
+            if (typeof mostraToastNotifica === 'function') mostraToastNotifica('⚠️ Inserisci un indirizzo valido che inizi con https://');
+            else alert('Inserisci un indirizzo valido che inizi con https:// (es. https://milella-suite.onrender.com)');
             return;
         }
         try {
@@ -3640,11 +3683,18 @@ body::-webkit-scrollbar,
             if (typeof aggiornaIndicatoriCanaleInUso === 'function') aggiornaIndicatoriCanaleInUso();
             if (typeof mostraToastNotifica === 'function') mostraToastNotifica('✅ Nuovo Cloud salvato! QR Code e Sincronizzazione aggiornati.');
         } catch (e) {
-            alert('Errore salvataggio canale Cloud: ' + e.message);
+            if (typeof mostraToastNotifica === 'function') mostraToastNotifica('❌ Errore salvataggio Cloud: ' + e.message);
+            else alert('Errore salvataggio canale Cloud: ' + e.message);
         }
     }
-    async function eliminaProfiloCloudAutonomo(id, nome) {
-        if (!confirm('Vuoi eliminare il canale "' + nome + '" dalla Cabina di Regia?')) return;
+    async function eliminaProfiloCloudAutonomo(id, nome, url, numProf) {
+        var ok = await _mostraConfermaEleganteCloud({
+            titolo: 'Vuoi eliminare questo canale?',
+            nome: nome,
+            url: url,
+            numProf: numProf
+        });
+        if (!ok) return;
         try {
             var res = await fetch('/api/cloud/profili', {
                 method: 'POST',
