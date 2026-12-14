@@ -52,6 +52,8 @@ let mongoDb = null;
 let mongoCollection = null;
 let isMongoReady = false;
 const memoryCache = new Map();
+const memoryCacheTimestamps = new Map();
+const CLOUD_CACHE_TTL_MS = 3000;
 
 async function initCloudDatabase() {
     const mongoUri = process.env.MONGODB_URI;
@@ -69,6 +71,13 @@ async function initCloudDatabase() {
     }
 
     try {
+        // Fix DNS Windows/router per record SRV di MongoDB Atlas (evita querySrv ECONNREFUSED in locale)
+        try {
+            const dns = require('dns');
+            if (process.platform === 'win32' && typeof dns.setServers === 'function') {
+                dns.setServers(['8.8.8.8', '1.1.1.1']);
+            }
+        } catch (dnsErr) {}
         console.log('[DATABASE] Connessione a MongoDB Atlas in corso...');
         mongoClient = new MongoClient(mongoUri, {
             serverSelectionTimeoutMS: 8000,
@@ -101,21 +110,27 @@ async function initCloudDatabase() {
 }
 
 async function cloudGet(key, defaultVal) {
-    if (memoryCache.has(key)) return memoryCache.get(key);
     if (isMongoReady && mongoCollection) {
+        const lastTs = memoryCacheTimestamps.get(key) || 0;
+        if (memoryCache.has(key) && (Date.now() - lastTs) < CLOUD_CACHE_TTL_MS) {
+            return memoryCache.get(key);
+        }
         try {
             const doc = await mongoCollection.findOne({ _id: key });
             if (doc && doc.data !== undefined) {
                 memoryCache.set(key, doc.data);
+                memoryCacheTimestamps.set(key, Date.now());
                 return doc.data;
             }
         } catch(e){}
     }
+    if (memoryCache.has(key)) return memoryCache.get(key);
     return defaultVal;
 }
 
 async function cloudSet(key, data, localFilePath) {
     memoryCache.set(key, data);
+    memoryCacheTimestamps.set(key, Date.now());
 
     if (localFilePath) {
         try {
