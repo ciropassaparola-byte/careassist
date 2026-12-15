@@ -15,8 +15,8 @@ const renderData = path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'data');
 const careassistUsbPath = path.join(suiteDir, 'public', 'careassist', 'careassist_database.json');
 const careassistRenderPath = path.join(suiteDir, 'AGGIORNAMENTO_RENDER', 'public', 'careassist', 'careassist_database.json');
 
-const CLOUD_URL_GET = 'https://milella-suite-un8j.onrender.com/api/suite/backup-completo';
-const CLOUD_URL_POST = 'https://milella-suite-un8j.onrender.com/api/suite/ripristina-backup';
+const CLOUD_URL_GET = 'https://careassist-suite-weuj.onrender.com/api/suite/backup-completo';
+const CLOUD_URL_POST = 'https://careassist-suite-weuj.onrender.com/api/suite/ripristina-backup';
 
 console.log('================================================================================');
 console.log('   🔄 SINCRONIZZAZIONE INTELLIGENTE BIDIREZIONALE: USB <--> WEB CLOUD');
@@ -46,7 +46,7 @@ function getAdminPinLocale() {
 function getCloudAdminToken() {
     return new Promise((resolve) => {
         const body = JSON.stringify({ codice: getAdminPinLocale() });
-        const urlObj = new URL('https://milella-suite-un8j.onrender.com/api/auth/login');
+        const urlObj = new URL('https://careassist-suite-weuj.onrender.com/api/auth/login');
         const req = https.request({
             hostname: urlObj.hostname,
             port: 443,
@@ -231,7 +231,16 @@ function mergeCareAssist(localCA, cloudCA) {
                     }
                 }
             });
-            fusedP.terapie = Array.from(terMap.values());
+            const _oggiIso = (() => {
+                const d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            })();
+            fusedP.terapie = Array.from(terMap.values()).map(t => {
+                if (t && t.fattoOggi && t.fattoOggiGiorno && t.fattoOggiGiorno !== _oggiIso) {
+                    return { ...t, fattoOggi: false, saltatoOggi: false };
+                }
+                return t;
+            });
 
             // 3. Fondi Visite senza perdere modifiche mobile o PC
             const cVis = Array.isArray(cP.visite) ? cP.visite : [];
