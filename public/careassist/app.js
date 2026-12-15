@@ -17571,6 +17571,21 @@ function verificaCambioDataAutomatico() {
     AppData.ultimoGiornoOperativo = oggiStr;
     saveDb();
   }
+
+  // Doppia cintura di sicurezza: anche a giorno invariato, azzera eventuali spunte rimaste da giorni passati
+  var _puliteStale = 0;
+  (AppData.pazienti || []).forEach(function (p) {
+    (p.terapie || []).forEach(function (t) {
+      if (t && t.fattoOggi && t.fattoOggiGiorno && t.fattoOggiGiorno !== oggiStr) {
+        t.fattoOggi = false;
+        t.saltatoOggi = false;
+        _puliteStale++;
+      }
+    });
+  });
+  if (_puliteStale > 0) {
+    saveDb();
+  }
 }
 
 function apriModalSmartphone() {
