@@ -8272,9 +8272,18 @@ async function eliminaAuditSingolo(logId, farmacoId) {
   const autorizzato = await chiediPukSicurezza();
   if (!autorizzato) return;
 
-  p.registrazioni = (p.registrazioni || []).filter(r => r.id !== logId);
+  const rec = (p.registrazioni || []).find(r => String(r.id) === String(logId));
+  if (rec && typeof cestinoAggiungi === 'function') {
+    const t = (p.terapie || []).find(item => String(item.id) === String(farmacoId));
+    const nomeFarm = (t && t.farmaco) || rec.farmaco || 'Dose / Somministrazione';
+    const dett = (rec.ora || rec.data || '') + (rec.desc || rec.testo ? ' · ' + String(rec.desc || rec.testo).slice(0, 100) : '');
+    cestinoAggiungi('annotazione', 'Dose: ' + nomeFarm, dett.trim(), [rec], p);
+  }
+
+  p.registrazioni = (p.registrazioni || []).filter(r => String(r.id) !== String(logId));
   saveDb();
-  showToast('Voce di test rimossa con successo.');
+  if (typeof cestinoAggiornaBadge === 'function') cestinoAggiornaBadge();
+  showToast('Dose rimossa e spostata nel Cestino (ripristinabile in 1 clic). 🗑️', 'info');
   mostraAuditFarmaco(farmacoId);
 }
 
